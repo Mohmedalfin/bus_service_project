@@ -243,3 +243,6 @@ Status: READY_FOR_REVIEW | BLOCKED | IN_PROGRESS
 ```
 
 Perbarui `docs/progress/development-progress.md` dan `docs/progress/decision-log.md` ketika file tersebut sudah tersedia sesuai tahap dokumentasi. Bedakan keputusan usulan dengan keputusan yang benar-benar disetujui. Jangan mengarang hasil test, status file, atau hasil integrasi eksternal.
+
+
+Use available agent skills selectively based on the active task. Apply Karpathy Guidelines, DRY, KISS, YAGNI, SOLID, and Separation of Concerns proportionately. Always inspect existing implementations before introducing new code, utilities, dependencies, or business logic. Preserve microservice ownership and avoid unnecessary abstractions. Load only relevant PRD sections, source files, and skill references using progressive disclosure. Prefer targeted searches, minimal diffs, concise tool outputs, and single-agent execution unless delegation provides measurable benefits. Use Code Simplifier for focused post-implementation reviews, Systematic Debugging for failures, and Verification Before Completion before reporting success. Never sacrifice correctness, security, transaction integrity, or required testing to reduce token consumption.
