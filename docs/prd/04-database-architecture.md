@@ -874,15 +874,4 @@ Traceability: BR-USR → user schema; BR-TRN/SRC/SEAT → transport schema, lock
 
 Open decisions: exact MySQL version, Node/runtime pin, chosen collation and isolation verification; UUID vs alternate identifier optimization (UUID proposed); account idempotency public scope contract; retention policy; provider order ID size, checkout token requirements and encryption, trusted provider expiry/status/paid_at evidence; QR at-rest handling; precise canonical payload/error contracts. Refresh token persistence is not included; if PRD-06 selects stateful refresh/revocation, add table only in User domain through reviewed schema revision. No new business state invented by technical job, operation, case and reservation records; they are explicit physical support states. No implementation or sandbox integration claims.
 
-## 17. Review gate and AI Agent instructions
-
-- [ ] Preserve 8 microservices, 1 gateway, 5 logical databases and 1 public web service.
-- [ ] Review proposed physical types, IDs, indexes, constraints and operational settings.
-- [ ] Validate all local FK targets, ordered migrations, nullability and status invariants against actual MySQL version.
-- [ ] Do not generate or execute SQL yet solely from this PRD; wait for implementation phase authorization.
-- [ ] Preserve original operation IDs and evidence through retries, restart and lost response.
-- [ ] No cross-database SQL, no payment bypass, no unconditional expiry release or ticket duplication.
-- [ ] Report conflicts with earlier approved rules before changing them; never silently rewrite previous PRDs.
-- [ ] On Phase 01, produce actual migration SQL, migration ledger, seed/provision commands, ERD if needed and test evidence; report any untested scenarios accurately.
-
 **Checkpoint:** PRD-04 READY_FOR_REVIEW. Next `05-api-contract.md`. This file is a detailed physical schema specification, not a migration execution report. No existing project files, databases or external provider settings changed.
