@@ -1,0 +1,29 @@
+{
+  "name": "travel-booking-microservices",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backend sistem pemesanan tiket travel dan bus terjadwal berbasis microservices",
+  "engines": {
+    "node": ">=18.8.0",
+    "npm": ">=8.18.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "lint": "eslint apps packages scripts tests",
+    "test": "node scripts/run-tests.js",
+    "test:smoke": "node scripts/smoke-test.js",
+    "test:db": "node scripts/run-db-tests.js",
+    "db:preflight": "node scripts/db/preflight.js",
+    "db:provision": "node scripts/db/provision.js",
+    "db:migrate": "node scripts/db/migrate.js",
+    "db:seed": "node scripts/db/seed.js",
+    "db:verify": "node scripts/db/verify.js",
+    "start:all": "node scripts/start-all.js"
+  },
+  "devDependencies": {
+    "eslint": "8.57.1"
+  }
+}

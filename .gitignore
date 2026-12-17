@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Environment variables (never commit secrets)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Keys and secrets
+keys/
+secrets/
+*.pem
+*.key
+
+# Postman real environments (allow example templates only)
+postman/*.postman_environment.json
+!postman/*.example.postman_environment.json
+
+# Logs and test outputs
+logs/
+*.log
+npm-debug.log*
+coverage/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

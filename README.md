@@ -2,7 +2,7 @@
 
 Backend sistem pemesanan tiket travel dan bus terjadwal dengan Express.js, MySQL, REST API, dan Midtrans Sandbox. Dikembangkan sebagai studi kasus tugas kelompok arsitektur microservices kategori E-commerce.
 
-**Status project: perancangan / dokumentasi awal.** Repository aplikasi, schema MySQL, endpoint, dependency dan script eksekusi belum diverifikasi atau diimplementasikan melalui dokumen ini. Panduan instalasi teknis akan dilengkapi pada fase terkait; jangan menganggap perintah atau endpoint yang direncanakan sudah tersedia.
+**Status project: Phase 00 scaffold aktif (`READY_FOR_REVIEW`).** Monorepo npm workspaces, 9 proses Express scaffold (`:3000–3008`), shared utilities (`packages/shared-utils`), `.env.example` per service, lint/test/smoke scripts, serta file migrasi SQL awal sudah tersedia. Endpoint bisnis (`/api/v1/*`, `/internal/v1/*`), DB runtime pool, autentikasi JWT, dan integrasi Midtrans belum diaktifkan hingga fase pemiliknya.
 
 ## 1. Overview
 
@@ -173,12 +173,34 @@ Pada tahap ini hanya `AGENTS.md` dan `README.md` yang disiapkan. Struktur di ata
 
 ## 7. Getting started — persiapan lokal
 
-### Prasyarat
+### Prasyarat aktual (Phase 00)
 
-- Node.js dan npm versi yang kompatibel (dikunci pada Phase 00).
-- MySQL Server dan MySQL client.
+- Node.js `v18.8.0` (tercatat di `.nvmrc`, `engines.node >= 18.8.0`) dan npm `8.18.0`.
+- Express.js `5.3.0`, `dotenv@16.4.7`, ESLint `8.57.1` (terkunci di `package-lock.json`).
+- MySQL Server `8.0.30` (Laragon, port `3306`, InnoDB) untuk Phase 01 ke atas.
 - Git dan Postman.
-- Akun Midtrans Sandbox pada fase integrasi pembayaran.
+- Akun Midtrans Sandbox pada Phase 06.
+
+### Perintah yang sudah diverifikasi (Phase 00 & Phase 01)
+
+```bash
+npm ci
+npm run lint
+npm test
+npm run test:smoke
+npm run db:preflight -- --env=dev
+npm run db:provision -- --env=dev        # dry-run plan (tambah --apply untuk eksekusi)
+npm run db:migrate -- --env=dev
+npm run db:verify -- --env=dev
+npm run db:seed -- --env=dev
+npm run test:db
+npm run start --workspace apps/api-gateway
+npm run start:all
+```
+
+- `GET /health/live` mengembalikan `200 { "status": "UP" }` pada semua 9 scaffold.
+- `GET /health/ready` mengembalikan `503 { "status": "NOT_READY" }` hingga dependensi bisnis masing-masing service diaktifkan pada fase berikutnya.
+- Rute `/api/v1/*` dan `/internal/v1/*` yang belum diimplementasi mengembalikan `404` dengan error envelope tersanitasi.
 
 Pemeriksaan awal yang bersifat read-only dan dapat dijalankan apabila tool sudah terpasang:
 

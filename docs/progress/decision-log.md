@@ -1,0 +1,9 @@
+# Decision Log
+
+| ID | Tanggal | Keputusan | Status | Referensi |
+|---|---|---|---|---|
+| DEC-001 | 2026-12-16 | Inisialisasi struktur monorepo menggunakan npm workspaces (`apps/*`, `packages/*`) dengan Node.js >=18.8.0 dan module system CommonJS (`"type": "commonjs"`). | PROPOSED | `docs/prd/03-system-architecture.md` §13 |
+| DEC-002 | 2026-12-16 | Target database engine diverifikasi pada MySQL 8.0.30 (Laragon, port 3306) dengan InnoDB, `utf8mb4_0900_ai_ci`, `CHECK` constraints aktif, dan 5 schema terisolasi sesuai PRD-04. | APPROVED_LOCAL | `docs/prd/04-database-architecture.md` |
+| DEC-003 | 2026-12-17 | Pin baseline Phase 00 pada Node.js `v18.8.0` / npm `8.18.0` (CommonJS), `express@5.3.0`, `dotenv@16.4.7`, `eslint@8.57.1`, test runner built-in `node:test`, dan `packages/shared-utils` untuk infrastruktur generik. | PROPOSED | `docs/implemen/00-project-initialization.md` (INIT-D01–09) |
+| DEC-004 | 2026-12-17 | Phase 01 DB Foundation: `mysql2@3.27.0` (5 persistence apps + shared-utils), `argon2@0.45.3` (`user-service`), 5 dev + 5 `_test` schemas (64 tabel), 20 akun terisolasi (`*_app` / `*_migrator` `@127.0.0.1`), `READ-COMMITTED` + `UTC +00:00` + `bigNumberStrings` + `dateStrings`, advisory lock `GET_LOCK`, dan `FOR UPDATE SKIP LOCKED` terverifikasi pada MySQL `8.0.30`. | VERIFIED_LOCAL | `docs/implemen/01-database-foundation.md` (FDB-D01–11, RD-D03) |
+| DEC-005 | 2026-12-17 | Phase 02 API Gateway Foundation: `jsonwebtoken@9.0.3` (kompatibel Node `v18.8.0` CommonJS) untuk RS256 Access JWT (`at+jwt`, TTL 900s) & Service/Actor JWS (`svc+jwt`/`actor+jwt`, TTL ≤60s), security response headers bawaan tanpa `helmet@9` (yang butuh Node >=22), strict recursive JSON validator (anti duplicate-key & prototype pollution), bounded local rate limiter, dan `GATEWAY_ENABLED_OWNERS` default kosong. | VERIFIED_LOCAL | `docs/implemen/02-api-gateway-foundation.md` (GW-D01–10, RD-D07) |
