@@ -89,9 +89,34 @@ function loadServiceTrustRegistryFromFile(filePath) {
   return createServiceTrustRegistry(parsed);
 }
 
+function validateRsaPrivateKeyPem(pem, label) {
+  if (typeof pem !== 'string' || !pem.includes('PRIVATE KEY')) {
+    throw new Error(`Invalid RSA private key PEM for ${label}`);
+  }
+  const keyObj = crypto.createPrivateKey(pem);
+  if (keyObj.asymmetricKeyType !== 'rsa') {
+    throw new Error(`Private key for ${label} must be RSA`);
+  }
+  const modulusLength = keyObj.asymmetricKeyDetails && keyObj.asymmetricKeyDetails.modulusLength;
+  if (!modulusLength || modulusLength < MIN_RSA_MODULUS_BITS) {
+    throw new Error(`RSA private key for ${label} must be at least ${MIN_RSA_MODULUS_BITS} bits`);
+  }
+  return pem;
+}
+
+function loadRsaPrivateKeyFromFile(filePath, label = 'private_key') {
+  if (!filePath || typeof filePath !== 'string') {
+    throw new Error(`Private key file path is required for ${label}`);
+  }
+  const pem = fs.readFileSync(filePath, 'utf8');
+  return validateRsaPrivateKeyPem(pem, label);
+}
+
 module.exports = {
   MIN_RSA_MODULUS_BITS,
   validateRsaPublicKeyPem,
+  validateRsaPrivateKeyPem,
+  loadRsaPrivateKeyFromFile,
   createPublicKeyRing,
   loadPublicKeyRingFromFile,
   createServiceTrustRegistry,

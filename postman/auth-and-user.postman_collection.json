@@ -1,0 +1,105 @@
+{
+  "info": {
+    "name": "Travel & Bus Booking - Phase 03 Auth & User Service",
+    "_postman_id": "a3f7f4d2-8e62-4c88-9b70-030303030303",
+    "description": "Demonstrasi endpoint publik Phase 03 (PUB-01 s/d PUB-07) melalui API Gateway. Jangan masukkan kredensial asli ke dalam file ini.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "PUB-01 Register Customer",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{register_idempotency_key}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Customer Demo\",\n  \"email\": \"{{customer_email}}\",\n  \"password\": \"{{customer_password}}\",\n  \"phone\": \"+6281234567890\"\n}"
+        },
+        "url": "{{gateway_base_url}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "PUB-02 Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{login_email}}\",\n  \"password\": \"{{login_password}}\"\n}"
+        },
+        "url": "{{gateway_base_url}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "PUB-03 Get Own Profile",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ],
+        "url": "{{gateway_base_url}}/api/v1/users/me"
+      }
+    },
+    {
+      "name": "PUB-04 Update Own Profile",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Customer Demo Updated\",\n  \"phone\": \"+628199999999\"\n}"
+        },
+        "url": "{{gateway_base_url}}/api/v1/users/me"
+      }
+    },
+    {
+      "name": "PUB-05 Admin Provision Operator",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{admin_access_token}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{operator_idempotency_key}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Operator Terminal Baru\",\n  \"email\": \"{{operator_email}}\",\n  \"password\": \"{{operator_password}}\",\n  \"phone\": \"+6281333444555\"\n}"
+        },
+        "url": "{{gateway_base_url}}/api/v1/admin/users/operators"
+      }
+    },
+    {
+      "name": "PUB-06 Admin List Operators",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{admin_access_token}}" }
+        ],
+        "url": "{{gateway_base_url}}/api/v1/admin/users/operators?page=1&limit=20"
+      }
+    },
+    {
+      "name": "PUB-07 Admin Update Operator Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{admin_access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"DISABLED\"\n}"
+        },
+        "url": "{{gateway_base_url}}/api/v1/admin/users/operators/{{operator_id}}/status"
+      }
+    }
+  ]
+}

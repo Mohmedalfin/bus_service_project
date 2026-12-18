@@ -10,7 +10,12 @@ async function main() {
   });
   const app = createApp({ config, logger });
 
-  await startServiceServer({ app, config, logger });
+  await startServiceServer({
+    app,
+    config,
+    logger,
+    onClose: () => app.closeResources()
+  });
 }
 
 if (require.main === module) {

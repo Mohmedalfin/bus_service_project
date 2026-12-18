@@ -1,5 +1,10 @@
 const { createBaseApp, createLogger } = require('@travel-booking/shared-utils');
 const { loadConfig } = require('./config/env');
+const { createUserClient } = require('./clients/user.client');
+const { createAccessTokenService } = require('./services/access-token.service');
+const { createAuthService } = require('./services/auth.service');
+const { createAuthController } = require('./controllers/auth.controller');
+const { createAuthRouter } = require('./routes/auth.routes');
 
 function createApp(options = {}) {
   const config = options.config || loadConfig({ loadEnvFile: false });
@@ -8,13 +13,41 @@ function createApp(options = {}) {
     level: config.logLevel
   });
 
-  // Phase 00 scaffold: readiness stays false (503) until owner activation phase.
-  const isReady = options.isReady || (() => false);
+  const userClient = options.userClient || createUserClient({
+    userServiceUrl: config.userServiceUrl,
+    timeoutMs: config.internalHttpTimeoutMs,
+    serviceSigningKey: config.serviceSigningKey,
+    serviceAssertionTtlSeconds: config.serviceAssertionTtlSeconds
+  });
+
+  const accessTokenService = createAccessTokenService({
+    accessSigningKey: config.accessSigningKey,
+    ttlSeconds: config.accessJwtTtlSeconds
+  });
+
+  const authService = createAuthService({
+    userClient,
+    accessTokenService
+  });
+
+  const authController = createAuthController({ authService });
+
+  const defaultIsReady = async () => {
+    if (!config.accessSigningKey || !config.serviceSigningKey) {
+      return false;
+    }
+    return userClient.probeReadiness();
+  };
+
+  const isReady = options.isReady || defaultIsReady;
 
   return createBaseApp({
     config,
     logger,
-    isReady
+    isReady,
+    mountRoutes(expressApp) {
+      expressApp.use('/api/v1/auth', createAuthRouter({ authController }));
+    }
   });
 }
 

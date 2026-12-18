@@ -3,7 +3,7 @@ const { loadConfig } = require('./config/env');
 const { createApp } = require('./app');
 
 async function main() {
-  const config = loadConfig();
+  const config = loadConfig({ loadEnvFile: true });
   const logger = createLogger({
     serviceName: config.serviceName,
     level: config.logLevel
@@ -15,8 +15,7 @@ async function main() {
 
 if (require.main === module) {
   main().catch((err) => {
-    const message = err && err.name === 'ConfigError' ? err.message : 'Service startup failed';
-    process.stderr.write(`${message}\n`);
+    console.error(`[ticket-validation-service] failed to start: ${err.message}`);
     process.exit(1);
   });
 }

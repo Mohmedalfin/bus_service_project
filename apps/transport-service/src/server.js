@@ -8,9 +8,14 @@ async function main() {
     serviceName: config.serviceName,
     level: config.logLevel
   });
-  const app = createApp({ config, logger });
+  const app = createApp({ config, logger, startWorker: true });
 
-  await startServiceServer({ app, config, logger });
+  await startServiceServer({
+    app,
+    config,
+    logger,
+    onClose: () => app.closeResources()
+  });
 }
 
 if (require.main === module) {

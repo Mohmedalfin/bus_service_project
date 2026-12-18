@@ -1,11 +1,14 @@
 class AppError extends Error {
-  constructor({ code, message, statusCode = 500, retryable = false, details = undefined }) {
+  constructor({ code, message, statusCode = 500, retryable = false, details = undefined, retryAfterSeconds = undefined }) {
     super(message);
     this.name = 'AppError';
     this.code = code;
     this.statusCode = statusCode;
     this.retryable = Boolean(retryable);
     this.details = details;
+    if (Number.isInteger(retryAfterSeconds) && retryAfterSeconds > 0) {
+      this.retryAfterSeconds = retryAfterSeconds;
+    }
   }
 }
 
@@ -49,6 +52,10 @@ function createErrorHandler(logger) {
 
     if (isKnownAppError && Array.isArray(err.details) && err.details.length > 0) {
       errorPayload.details = err.details;
+    }
+
+    if (isKnownAppError && Number.isInteger(err.retryAfterSeconds) && err.retryAfterSeconds > 0) {
+      res.setHeader('Retry-After', String(err.retryAfterSeconds));
     }
 
     res.status(statusCode).json({

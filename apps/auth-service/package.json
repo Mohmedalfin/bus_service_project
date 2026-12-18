@@ -6,7 +6,7 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test tests/health.test.js"
+    "test": "node --test tests"
   },
   "dependencies": {
     "@travel-booking/shared-utils": "0.1.0",

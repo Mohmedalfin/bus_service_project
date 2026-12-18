@@ -30,6 +30,7 @@ const security = require('./security/key-registry');
 const accessJwt = require('./security/access-jwt');
 const serviceJws = require('./security/service-jws');
 const actorJws = require('./security/actor-jws');
+const httpJson = require('./http-json');
 
 module.exports = {
   SERVICE_REGISTRY,
@@ -65,5 +66,6 @@ module.exports = {
   ...security,
   ...accessJwt,
   ...serviceJws,
-  ...actorJws
+  ...actorJws,
+  ...httpJson
 };

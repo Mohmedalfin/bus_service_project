@@ -21,6 +21,7 @@
     "db:migrate": "node scripts/db/migrate.js",
     "db:seed": "node scripts/db/seed.js",
     "db:verify": "node scripts/db/verify.js",
+    "keys:dev": "node scripts/generate-dev-keys.js",
     "start:all": "node scripts/start-all.js"
   },
   "devDependencies": {
