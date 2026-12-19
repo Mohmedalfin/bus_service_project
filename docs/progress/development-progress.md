@@ -11,8 +11,8 @@
 | 06 | `06-payment-service.md` | BLOCKED | Alur webhook Sandbox nyata sampai CONFIRMED/SOLD/ISSUED sudah PASS. Adapter penutupan sesi ditambahkan; pembatalan sebelum pemilihan metode PASS, gate sesudah pemilihan metode belum dituntaskan. Bukti historis terpisah dari approval. |
 | 07 | `07-ticket-service.md` | BLOCKED | Implementasi dan E2E lokal/Sandbox nyata PASS: dua tiket, replay issuance/receipt, ownership, check-in paralel/replay dan proyeksi. Checkpoint penuh masih mengikuti gate Phase 06 dan review; belum APPROVED. |
 | 08 | `08-aggregation-service.md` | READY_FOR_REVIEW | Delapan Gateway GET, 14 scope baca, tanpa DB/provider; strict DTO, ownership-first detail, dashboard partial/null, assigned manifest, budget 5s dan cancellation. Lint PASS, unit/contract 62/62, DB/integrasi 18/18, E2E Sandbox nyata dengan pembacaan Aggregation PASS. Laporan: `phase08-aggregation-report.md`. |
-| 09 | `09-integration-and-testing.md` | NOT_STARTED | — |
-| 10 | `10-final-audit.md` | NOT_STARTED | — |
+| 09 | `09-integration-and-testing.md` | APPROVED (dengan deviasi tercatat) | Disetujui eksplisit oleh pengguna pada 2026-12-19 ("Setujui Phase 09"), dengan deviasi dan penundaan di `phase09-traceability.md`: E2E-04/05 provider nyata, fault matrix lanjutan, ledger per ID, SEC-T penuh, batas WIB; diuji ulang setelah frontend terpasang. Tiga keputusan perilaku disetujui kemudian sebagai DEC-016/017/018 (cancel terbukti konvergen ke `CANCELLED` ~4 dtk). |
+| 10 | `10-final-audit.md` | APPROVED | `docs/progress/phase10-final-audit.md` |
 
 ## Setup device lokal - 2026-12-19
 
@@ -27,3 +27,100 @@ Probe merchant Sandbox: GET status order acak terautentikasi, checkout sintetis 
 ## Phase 08 - 2026-12-19
 
 Implementasi sesuai instruksi eksplisit pengguna; status persetujuan fase sebelumnya tidak dinaikkan otomatis. Delapan endpoint tersedia dan diuji dengan Gateway/owner nyata, termasuk data dari webhook Midtrans Sandbox. Validasi final: lint PASS; unit/contract 62/62 PASS; database/integrasi 18/18 PASS; live Sandbox Aggregation PASS. Kunci dan `.env` lokal disiapkan, tanpa migration atau dependency baru. Restart seluruh service development untuk memuat registry/Gateway/kode baru. Tunnel dan proses verifikasi ditutup. Rincian serta batasan ada di `docs/progress/phase08-aggregation-report.md`. Phase 09 NOT_STARTED.
+
+## Phase 09 - 2026-12-19 (IN_PROGRESS)
+
+Dieksekusi dari sesi cloud tanpa MySQL dan tanpa kredensial Midtrans Sandbox (MySQL Laragon dan `.env` Payment hanya ada di perangkat lokal pengguna).
+
+| Pemeriksaan | Hasil | Bukti |
+|---|---|---|
+| INTG-01 audit baseline: `npm ci`, lint | PASS | exit 0 |
+| Unit test (`npm test`, tanpa DB) | PASS 62/62 | `scripts/run-tests.js` |
+| INTG-04 paritas registry: 47 PUB (id/method/path) vs PRD-05 dan Gateway | PASS | `tests/contract/route-registry.test.js` |
+| INTG-04 paritas registry: 33 INT (termasuk INT-33), tiap ID satu implementasi, jumlah per owner 3/11/6/6/7 | PASS | idem |
+| Inkonsistensi nomor dokumen (`docs/implemen/10-integration-and-testing.md` vs ledger `09-...`) | Dicatat, tidak diubah | — |
+| INTG-02 start 9 proses + 5 schema, INTG-05 E2E-01 Sandbox, INTG-06 race/recovery, INTG-07 security, INTG-08 restore/time-money, INTG-09 performa, INTG-10 Postman gabungan | NOT RUN | Butuh MySQL dan kredensial Sandbox; jalankan di perangkat lokal |
+
+Catatan: tes registry hanya membuktikan paritas statis, bukan perilaku HTTP, otorisasi atau efek state. Phase 09 tidak boleh READY_FOR_REVIEW sebelum seluruh E2E wajib PASS.
+
+### Phase 09 - lanjutan: MySQL lokal di sesi cloud (2026-12-19)
+
+MySQL 8.0.46 (apt Ubuntu) dipasang di container sesi atas permintaan pengguna; instance baru dan kosong, hanya untuk pengujian. Konfigurasi: UTC `+00:00`, `READ-COMMITTED`, `default_authentication_plugin=mysql_native_password` (akun `*_app`/`*_migrator` dengan `caching_sha2_password` ditolak driver tanpa TLS: `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`; tidak ada kode project diubah). Satu provisioning awal gagal karena plugin tersebut; schema/akun milik project pada instance sendiri itu di-drop dan dibuat ulang.
+
+| Pemeriksaan | Hasil | Bukti |
+|---|---|---|
+| `db:preflight` | PASS | instance kosong, InnoDB, UTC, READ-COMMITTED |
+| provision + migrate + grant-runtime dev/test | PASS | 5+5 schema, 64 tabel |
+| `db:seed --env=dev`, `db:verify` dev/test | PASS | `allOk: true` keduanya |
+| `npm run test:db` | PASS 18/18 | isolasi, migration, seed, transaksi, phase03-08 |
+| `npm run test:smoke` | PASS 9/9 | live 200, ready 503, unknown 404 |
+| E2E-01 Sandbox nyata | NOT RUN | tidak ada kredensial Midtrans di sesi cloud |
+| E2E-02..10, race/recovery, security, restore, performa, Postman gabungan | NOT RUN | suite belum ditulis/dijalankan |
+
+### Phase 09 - suite E2E (2026-12-19, IN_PROGRESS)
+
+Perintah: `npm run test:e2e` (proses nyata 9 service via `tests/helpers/stack.js`, MySQL nyata, tanpa provider) dan `npm run test:perf` (opt-in). Catatan lingkungan: service hanya menerima schema kanonik `*_db`, sehingga E2E memakai schema dev pada instance MySQL sekali-pakai di sesi cloud; fixture memakai namespace unik per run (`*.<ns>@e2e.example.test`). Payment memakai placeholder non-fungsional (tanpa kredensial Midtrans).
+
+| ID | Pemeriksaan | Hasil | Bukti |
+|---|---|---|---|
+| INTG-AC01 | 9 proses ready=200 pada port 3000-3008 | PASS | `phase09-core.e2e.js` |
+| E2E-01 (sebagian) | admin buat+publish → search tamu → peta kursi; batas hari UTC half-open | PASS | idem |
+| E2E-02 | 3 pembeli paralel, kursi sama, 3 ronde: tepat 1 sukses (201), 2 lainnya 409 `SEAT_UNAVAILABLE`; hold multi-kursi all-or-nothing | PASS | idem |
+| E2E-03 / E2E-10 | replay idempotent (200, id & `expires_at` sama), key sama payload beda → 409, total IDR integer eksak, hold 900 dtk, harga klien basi → 409 `PRICE_CHANGED`, booking tercatat sekali | PASS | idem |
+| E2E-07 (subset) | 401 tanpa token, 403 role salah, header palsu diabaikan, JWT `alg:none`/tamper ditolak, `/internal/v1` tidak terjangkau (404/400), booking milik lain 404, webhook signature palsu 401 | PASS | idem |
+| Cancel tanpa fence Payment | 202 `CLOSING`, kursi TIDAK dilepas (fail-closed) | PASS (perilaku sesuai desain) | idem |
+| E2E-08 (subset) | Transport mati → search 5xx envelope tanpa data palsu/detail internal; pulih setelah restart | PASS | idem |
+| E2E-06 (subset) | restart Booking: status tetap `PENDING_PAYMENT`, replay idempotent sama | PASS | idem |
+| E2E-09 | migration replay `--env=test` no-op (32 tabel); dump→restore 5 schema ke `restore_check_*` terisolasi: tabel & jumlah baris identik | PASS | `phase09-restore.e2e.js` |
+| INTG-09 | 100 jadwal, 20 konkuren, batas Aggregation :3008; p95 search 51.3 ms, detail 41.3 ms, kursi 43.1 ms, error 0 (150 sampel/endpoint, 30 warm-up) | PASS terhadap target usulan 1000 ms, sampel kecil | `npm run test:perf` |
+| Regresi | lint PASS; `npm test` 66/66; `test:db` 18/18 | PASS | — |
+
+Temuan/observasi (bukan perubahan kode):
+1. `INTERNAL_RATE_LIMIT=240/min` membatasi throughput baca Aggregation→owner; pada 400 sampel/endpoint terjadi 50% error. Ukuran sampel performa sengaja < 240/menit dan error_rate selalu dilaporkan. Penulisan admin yang terlalu cepat memunculkan 503 `UPSTREAM_UNAVAILABLE` dari Transport (limit lookup identitas User); perlu keputusan apakah limit/pemetaan error disetujui (terkait RD-D06/RD-D12).
+2. Gateway: `search` 60/mnt/IP dan `login` 10/mnt/IP membatasi uji beban melalui Gateway; performa diukur di batas Aggregation.
+3. Aggregation :3008 menjawab route baca publik langsung (terikat 127.0.0.1); perlu dikonfirmasi sebagai perilaku yang diterima.
+4. Cancel tanpa fence Payment tetap `CLOSING` dan kursi tertahan sampai Payment menutup (terkait Phase 06 BLOCKED, RD-D09/RD-D10).
+
+NOT RUN: E2E-01 sisi pembayaran/tiket/check-in dan E2E-04/05 (butuh kredensial Midtrans Sandbox + ingress HTTPS), webhook nyata, fault matrix penuh (lost response setelah commit di tiap batas owner), assertion HTTP positif/negatif per 80 route, batas WIB, Postman gabungan (INTG-10), evidence keamanan lengkap (SEC-T). Phase 09 belum boleh READY_FOR_REVIEW.
+
+### Phase 09 - bukti Sandbox nyata (dijalankan pengguna di perangkat lokal, 2026-12-19)
+
+Perintah: `RUN_MIDTRANS_SANDBOX=1 MIDTRANS_NOTIFICATION_URL=<tunnel HTTPS sementara>/api/v1/webhooks/midtrans node --test tests/database/phase07-ticket.test.js`. Hasil yang dilaporkan pengguna dari terminalnya: `tests 1, pass 1, fail 0` (durasi ~48 dtk), pembayaran diselesaikan lewat simulator bank resmi Midtrans Sandbox. Saya tidak menjalankan ini sendiri; hasil bersumber dari output yang ditempel pengguna dan pembacaan kode test.
+
+| ID | Pemeriksaan (assertion di kode test) | Hasil |
+|---|---|---|
+| E2E-01 (pembayaran → tiket → check-in) | checkout Snap Sandbox nyata Rp300.000 (2 kursi), booking `CONFIRMED` + `ISSUED`, 2 tiket, check-in paralel/replay, proyeksi | PASS (dilaporkan pengguna) |
+| Notifikasi provider nyata | test mensyaratkan `provider_observations` terverifikasi dari webhook > 0 sebelum lanjut | PASS (dilaporkan pengguna) |
+| E2E-04 (race expiry vs init, pembayaran terlambat) | tidak dicakup test ini | NOT RUN |
+| E2E-05 (webhook duplikat/out-of-order nyata) | test live tidak mengirim ulang/mengacak notifikasi nyata; signature palsu sudah PASS di E2E sesi cloud | NOT RUN (sebagian) |
+
+Catatan: layar sukses Midtrans di browser bukan bukti pembayaran sah; yang dihitung hanya observasi webhook terverifikasi server. Metode pembayaran dan order ID tidak dicatat. Keterbatasan: output lengkap test tidak dilampirkan, hanya ringkasan.
+
+### Phase 09 - suite route dan fault (2026-12-19, IN_PROGRESS)
+
+`npm run test:e2e`: 29/29 PASS (core 10, restore 6, routes 7, faults 6), proses nyata + MySQL nyata, tanpa provider. Lint PASS.
+
+| ID | Pemeriksaan | Hasil | Bukti |
+|---|---|---|---|
+| INTG-AC02 (publik) | registry-driven, 41 route terlindungi: tanpa token 401; setiap role tidak berhak 403; role berhak sampai ke owner tanpa 401/403/5xx; 3 route OPTIONAL menjawab tanpa token tanpa 5xx; DELETE salah method dan 8 varian path (`//`, `%00`, `%252e`, `/api/v2`, dst.) tidak 2xx/5xx; PUB-38 menolak body kosong/palsu/JSON rusak | PASS | `phase09-routes.e2e.js` |
+| INTG-AC02 (internal) | 33 route INT langsung ke owner: tanpa assertion dan dengan assertion sampah → 401/403 (deny by default) | PASS | idem |
+| E2E-06 / INTG-06 | Auth mati: token lama tetap valid, login gagal tertutup, pulih; User mati: route berbasis identitas gagal tertutup, tidak ada hold bocor; Transport mati saat create: tidak melapor 201, replay key sama konvergen ke tepat 1 booking dan tepat 2 kursi tertahan; Payment mati: booking tetap `PENDING_PAYMENT`, hold tidak dilepas; Aggregation/Ticket/Validation mati tidak mengganggu endpoint milik Booking maupun pembuatan booking; invarian akhir jumlah kursi tertahan = jumlah kursi booking aktif | PASS | `phase09-faults.e2e.js` |
+
+Batas yang jujur: pemeriksaan route positif hanya membuktikan routing dan tidak adanya 5xx untuk input kosong/ID acak, bukan efek bisnis tiap route (efek bisnis ada di suite core dan test owner `tests/database/phase03-08`). Success-path penuh untuk seluruh 80 route per ID belum dipetakan satu per satu ke ledger traceability.
+
+NOT RUN: E2E-04 dan E2E-05 dengan provider nyata, kegagalan di tengah commit (lost response setelah commit di batas Payment/Ticket) dan restart saat recovery worker memproses job, batas waktu WIB, Postman gabungan (INTG-10), ledger traceability per source ID (INTG-AC09), evidence keamanan SEC-T penuh. Phase 09 belum boleh READY_FOR_REVIEW.
+
+### Phase 09 - Postman gabungan (INTG-10, 2026-12-19)
+
+Berkas: `postman/travel-booking.postman_collection.json` (v2.1, dihasilkan dari registry Gateway oleh `scripts/testing/build-postman.js`, gagal bila ada route tanpa request), `postman/local.postman_environment.example.json` (secret kosong), `postman/README.md`. Folder 00–09 mengikuti §6.10; pembayaran adalah langkah manual Sandbox dan tidak ada notifikasi provider palsu (satu-satunya webhook adalah yang dipalsukan dan harus 401).
+
+| Pemeriksaan | Hasil | Bukti |
+|---|---|---|
+| Cakupan: 47/47 route publik punya request | PASS | generator |
+| `newman run` terhadap 9 proses nyata + MySQL, tanpa provider | PASS: 65 request, 83 assertion, 0 gagal | newman (dipasang di luar repo, tidak jadi dependency) |
+| Scan ekspor: tidak ada JWT, Bearer panjang, atau kunci Sandbox | PASS | grep |
+| Langkah tiket (validate/check-in/QR) | SKIP otomatis sampai booking CONFIRMED | butuh pembayaran Sandbox manual |
+
+Sebelum newman lulus ditemukan tiga cacat pada koleksi saya sendiri (variabel `:id` tidak terisi, rentang dashboard harus half-open `to` eksklusif, ID kosong untuk detail payment/case) dan sudah diperbaiki; bukan cacat kode service.
+
+NOT RUN: jalannya folder 05–06 end-to-end lewat Postman dengan Sandbox nyata (E2E nyata sudah dibuktikan oleh test Phase 07 live), ledger traceability per source ID (INTG-AC09), E2E-04/05 nyata, batas WIB, evidence SEC-T penuh. Phase 09 belum READY_FOR_REVIEW.
