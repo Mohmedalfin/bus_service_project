@@ -1,0 +1,95 @@
+{
+  "info": {
+    "name": "Travel & Bus Booking - Phase 04 Transport Admin",
+    "_postman_id": "b4c8e5f1-9d73-4a99-8c81-040404040404",
+    "description": "Demonstrasi endpoint publik Admin Transport Phase 04 (PUB-08 s/d PUB-25) melalui API Gateway. Tanpa kredensial asli.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "PUB-08 Create Fleet",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{admin_access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fleet_code\": \"BUS-DEMO-01\",\n  \"name\": \"Executive Bus 01\",\n  \"vehicle_type\": \"BUS\",\n  \"capacity\": 4,\n  \"seats\": [\n    { \"seat_label\": \"1A\", \"sort_order\": 1 },\n    { \"seat_label\": \"1B\", \"sort_order\": 2 },\n    { \"seat_label\": \"2A\", \"sort_order\": 3 },\n    { \"seat_label\": \"2B\", \"sort_order\": 4 }\n  ]\n}"
+        },
+        "url": "{{gateway_base_url}}/api/v1/admin/fleets"
+      }
+    },
+    {
+      "name": "PUB-09 List Fleets",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{admin_access_token}}" }],
+        "url": "{{gateway_base_url}}/api/v1/admin/fleets?page=1&limit=20"
+      }
+    },
+    {
+      "name": "PUB-13 Create Route",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{admin_access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"route_code\": \"JKT-BDG-01\",\n  \"origin_city\": \"Jakarta\",\n  \"destination_city\": \"Bandung\",\n  \"boarding_point\": \"Terminal Kampung Rambutan\",\n  \"dropping_point\": \"Terminal Leuwi Panjang\"\n}"
+        },
+        "url": "{{gateway_base_url}}/api/v1/admin/routes"
+      }
+    },
+    {
+      "name": "PUB-17 Create Draft Schedule",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{admin_access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"route_id\": \"{{route_id}}\",\n  \"fleet_id\": \"{{fleet_id}}\",\n  \"departure_at\": \"2027-01-15T01:00:00Z\",\n  \"arrival_at\": \"2027-01-15T04:00:00Z\",\n  \"unit_price\": 150000\n}"
+        },
+        "url": "{{gateway_base_url}}/api/v1/admin/schedules"
+      }
+    },
+    {
+      "name": "PUB-21 Publish Schedule",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{admin_access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{gateway_base_url}}/api/v1/admin/schedules/{{schedule_id}}/publish"
+      }
+    },
+    {
+      "name": "PUB-24 Assign Operator",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{admin_access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{gateway_base_url}}/api/v1/admin/schedules/{{schedule_id}}/operators/{{operator_id}}"
+      }
+    },
+    {
+      "name": "PUB-25 Revoke Operator",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{admin_access_token}}" }],
+        "url": "{{gateway_base_url}}/api/v1/admin/schedules/{{schedule_id}}/operators/{{operator_id}}"
+      }
+    }
+  ]
+}

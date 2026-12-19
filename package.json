@@ -1,25 +1,30 @@
 {
   "name": "travel-booking-microservices",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
-  "description": "Travel & bus booking microservices (backend-only). Phase 00: scaffold only.",
-  "type": "module",
+  "description": "Backend sistem pemesanan tiket travel dan bus terjadwal berbasis microservices",
+  "engines": {
+    "node": ">=18.8.0",
+    "npm": ">=8.18.0"
+  },
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
-  "engines": {
-    "node": "^22.13.0 || >=24",
-    "npm": ">=10"
-  },
   "scripts": {
-    "lint": "eslint .",
-    "test": "npm run test --workspaces --if-present && node --test \"tests/**/*.test.js\"",
-    "test:smoke": "node scripts/smoke.js"
+    "lint": "eslint apps packages scripts tests",
+    "test": "node scripts/run-tests.js",
+    "test:smoke": "node scripts/smoke-test.js",
+    "test:db": "node scripts/run-db-tests.js",
+    "db:preflight": "node scripts/db/preflight.js",
+    "db:provision": "node scripts/db/provision.js",
+    "db:migrate": "node scripts/db/migrate.js",
+    "db:seed": "node scripts/db/seed.js",
+    "db:verify": "node scripts/db/verify.js",
+    "keys:dev": "node scripts/generate-dev-keys.js",
+    "start:all": "node scripts/start-all.js"
   },
   "devDependencies": {
-    "@eslint/js": "10.0.1",
-    "eslint": "10.17.0",
-    "globals": "17.15.0"
+    "eslint": "8.57.1"
   }
 }

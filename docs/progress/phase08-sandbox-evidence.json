@@ -1,0 +1,16 @@
+{
+  "verified_at": "2026-12-19T11:06:13.446Z",
+  "booking_id": "8b322a06-d438-4428-9e0b-9ef6aa9d5d37",
+  "order_id": "BKG-8b322a06-d438-4428-9e0b-9ef6aa9d5d37",
+  "provider": "MIDTRANS_SANDBOX",
+  "webhook_verified": true,
+  "booking_status": "CONFIRMED",
+  "issuance_status": "ISSUED",
+  "ticket_count": 2,
+  "concurrent_checkin_winners": 1,
+  "issuance_replay": "PASS",
+  "ownership": "PASS",
+  "manifest": "PASS",
+  "metrics": "PASS",
+  "aggregation_read_suite": "PASS"
+}

@@ -13,13 +13,11 @@
 | Scope | Aggregation :3008; PUB-26–28, PUB-43–47; read-only composition |
 
 ## 1. Objective
-
 Implementasikan Aggregation Service sebagai satu microservice independen yang menyediakan read model untuk pelanggan, admin, dan operator. Service mengonsumsi projection resmi dari service pemilik data, bukan mengakses MySQL secara langsung. Search dan history merupakan facade terhadap domain owner; detail booking dan dashboard merupakan komposisi multi-source yang membuktikan pola Aggregation sesuai tugas akademik. Jangan memecah domain Transport kembali hanya agar search tampak memiliki banyak dependensi.
 
 Target: pencarian perjalanan terjadwal, seat map, riwayat dan detail booking, daftar booking admin, dashboard periodik dan manifest operator tersedia melalui Gateway. Response harus membedakan data kosong, data historis, kondisi operasional terkini, dan kegagalan sumber. Dokumen ini adalah spesifikasi implementasi, bukan instruksi eksekusi sekarang.
 
 ## 2. Prerequisites and approved decisions
-
 - [ ] Pengguna memberikan instruksi eksplisit untuk Phase 08; Phase 00–07 APPROVED berdasarkan bukti aktual.
 - [ ] Semua service pemilik dan gateway dapat dijalankan dengan schema serta security contract yang disetujui; seluruh projection yang diperlukan tersedia.
 - [ ] Verifikasi seed sintetis, data transaksi hasil alur bisnis, kredensial test terpisah, jam UTC dan konversi Asia/Jakarta.
@@ -43,7 +41,6 @@ Target: pencarian perjalanan terjadwal, seat map, riwayat dan detail booking, da
 Jika terdapat konflik antar dokumen, catat sumber, dampak dan usulan pada decision log. Perubahan kontrak, akses atau schema memerlukan persetujuan terlebih dahulu.
 
 ## 3. Reference documents and traceability
-
 | Reference | Usage |
 |---|---|
 | [AGENTS.md](../../AGENTS.md) | Workflow dan batasan agent |
@@ -69,7 +66,6 @@ Jika terdapat konflik antar dokumen, catat sumber, dampak dan usulan pada decisi
 Traceability: RD-08; BP-07/15/17/18; FR-SRC-01–04, FR-AGG-01–05, FR-CHK-06; DB-T36; ARCH-T21/22; API-TEST-08/09/31–33/37; SEC-T27/45/46. Gunakan ID ini pada evidence test; jangan menghitung test lintas dokumen sebagai hasil independen.
 
 ## 4. Scope and out of scope
-
 | Implement now | Defer / prohibit |
 |---|---|
 | Public search, trip detail dan seat projection | Reservasi, perubahan harga atau jadwal |
@@ -81,7 +77,6 @@ Traceability: RD-08; BP-07/15/17/18; FR-SRC-01–04, FR-AGG-01–05, FR-CHK-06; 
 | Real HTTP integration dan isolated fault fixtures | Fabricated success, production payment |
 
 ## 5. Pre-implementation audit
-
 1. Baca referensi di §3, progress dan decision log. Periksa branch, git status, npm lockfile, versi runtime, struktur common package, baseline lint/test dan bukti gate terdahulu.
 2. Cocokkan route registry PUB-26–28 dan PUB-43–47; pastikan GET `/bookings` tidak mengalihkan POST booking, dan GET detail tidak menangkap status/payment/tickets milik service lain.
 3. Periksa endpoint owner §6.3 dengan HTTP aktual, scope, response schema, pagination, time metadata, role dan service key. Jika belum tersedia atau kontrak berbeda, laporkan blocker; perubahan owner dibatasi koreksi yang disetujui, bukan redesign.
@@ -89,7 +84,6 @@ Traceability: RD-08; BP-07/15/17/18; FR-SRC-01–04, FR-AGG-01–05, FR-CHK-06; 
 5. Audit log sanitization, key registry, timeout, request tracing, fixture test dan isolation. Tidak mengubah data dev untuk membuat test berhasil.
 
 ## 6. Technical specification and owner contracts
-
 ### 6.1 Topology
 
 ```mermaid
@@ -111,7 +105,6 @@ flowchart LR
 Hanya owner memiliki koneksi database. Gateway memvalidasi route dan access JWT awal; Aggregation memvalidasi ulang. Midtrans tidak dipanggil dari Aggregation; fakta pembayaran berasal dari Payment. Auth signing dan Ticket Validation bukan dependency langsung untuk membaca projection. Semua komunikasi internal menggunakan REST dan kredensial service yang sesuai.
 
 ### 6.2 Public API registry
-
 Prefix `/api/v1` melalui Gateway; implementasikan path yang sama pada service sesuai proxy Phase 02. Semua GET tanpa body, dengan exact query allowlist. Gunakan DTO dan envelope PRD-05 §3/4, tidak mengubah field name atau status code.
 
 | ID | Method/path | Access | Query | Response `data` |
@@ -128,7 +121,6 @@ Prefix `/api/v1` melalui Gateway; implementasikan path yang sama pada service se
 Tidak ada POST/PATCH/PUT/DELETE atau `/internal/v1` business route di service ini. Health routes mengikuti Phase 00.
 
 ### 6.3 Consumed internal API registry
-
 Prefix `/internal/v1` pada port owner, bukan Gateway. Tabel ini memuat 14 kontrak yang dikonsumsi, bukan 14 endpoint baru. Gunakan exact caller/scope PRD-05/06, termasuk actor assertion jika diperlukan.
 
 | ID | Owner:port | Method/path | Use case |
@@ -159,7 +151,6 @@ Service JWT audience = target service, scope = exact allowed read operation, act
 - Use explicit allowlist mapping and runtime schema validation. Unknown extra owner fields are stripped, missing/invalid required fields rejected. No direct spread of owner DTO into public response. Check resource IDs, enums, owner IDs, totals and safe integers against contract. No silent numeric coercion or replacement with defaults.
 
 ### 6.5 Search and trip detail
-
 ```mermaid
 sequenceDiagram
     actor C as Client
@@ -179,11 +170,9 @@ sequenceDiagram
 Search matches configured route origin/destination and departure date; optional BUS/TRAVEL. Owner returns published eligible schedules ordered departure_at ASC, schedule_id ASC, including sold-out when eligible with bookable false. Detail/seat map unavailable or draft follows 404/409 rule from PRD-05; do not leak private schedule. No result only when authoritative owner returns empty result; dependency failure is error. Trip contains `schedule_id,route_id,fleet_id,origin_city,destination_city,boarding_point,dropping_point,fleet_code,fleet_name,vehicle_type,departure_at,arrival_at,unit_price,currency,capacity,available_seats,bookable,status`. SeatPublic contains `schedule_seat_id,seat_label,sort_order,availability` only; HELD/SOLD both UNAVAILABLE, no owner or deadline. No reservation side effect. Booking/Transport revalidate availability and price at hold.
 
 ### 6.6 History and admin booking list
-
 Validate active actor through User INT-03 and JWT role. CUSTOMER filter derived from token `sub`, never arbitrary `customer_id`; ADMIN list supports approved schedule filter. Fetch one Booking INT-19 page, preserve owner scope and order `created_at DESC,id DESC`. DTO BookingHistoryItem = BookingStatus plus historical trip summary (origin/destination/departure, nullable before hold); include `customer_id` only admin where specified. No contact/QR/provider info. All permitted states, including CREATING, FAILED, EXPIRED, CANCELLED, PAYMENT_EXCEPTION; preserve authoritative issuance status. No mandatory per-row calls to Payment, Ticket or Transport. Failed owner returns error, not empty history. No extra N+1 requests on 100-row page.
 
 ### 6.7 Booking detail composition
-
 ```mermaid
 sequenceDiagram
     actor C as Customer or Admin
@@ -234,7 +223,6 @@ Output shape `data:{booking:BookingDetailBase,payment:PaymentSummary|null,ticket
 ```
 
 ### 6.8 Dashboard composition and metric semantics
-
 ```mermaid
 flowchart TD
     A[Admin dashboard request] --> U[Verify active ADMIN]
@@ -286,7 +274,6 @@ Example partial fixture (not actual system data):
 ```
 
 ### 6.9 Operator manifest
-
 ```mermaid
 sequenceDiagram
     actor O as Operator
@@ -312,7 +299,6 @@ sequenceDiagram
 Use current identity and assignment before Ticket lookup; Ticket rechecks actor scope. Stable order seat_label ASC,ticket ID ASC. `ManifestItem:{ticket_number,passenger_name,seat_label,status,checked_in_at}` only. Include ISSUED and USED; `meta.coverage:"ISSUED_TICKETS"` explicitly indicates pending issuance may not be included. No contact, QR, provider fields, arbitrary customer search, full manifest export. ADMIN does not inherit operator access. Valid empty list is possible only after authorized successful read; assignment error or Ticket outage must never be empty list. Manifest is not check-in authority and does not mutate status. Do not add check-in window restriction to manifest unless owner contract requires it.
 
 ### 6.10 Resilience, source classification and deadlines
-
 | Flow | Critical | Optional | Failure behavior |
 |---|---|---|---|
 | Search/detail/seats | Transport, auth if required | None | 503/504 for outage/timeout; 502 invalid DTO |
@@ -339,7 +325,6 @@ AGGREGATION_BUDGET_MS=5000
 Reuse key config from Phase 02/03; no DB_*, Midtrans secrets or access-token private signing key in Aggregation. Validate static upstream URLs and environment at startup. Readiness: valid config/security/routing and required initialization; report dependencies according to approved health contract, not mark all business data available based on process liveness. No synthetic 200 placeholder. Preserve approved graceful shutdown and no new request after shutdown starts.
 
 ## 7. Directory and file structure
-
 ```text
 apps/aggregation-service/
 ├── package.json
@@ -376,7 +361,6 @@ apps/aggregation-service/
 This is a target, not mandatory empty scaffolding. Reuse common validators, HTTP client, JWT/JWS, logger, response and errors. Controller HTTP-only; composer coordinates reads; client encapsulates owner HTTP; mapper constructs explicit DTO. No repository, migration, seed or recovery worker needed for read-only aggregation. Avoid duplicated DTO definitions; share technical schemas only where prior common package policy permits, not owner business logic.
 
 ## 8. Ordered implementation tasks
-
 | ID | Task | Deliverable and verification |
 |---|---|---|
 | AGG-I01 | Context audit and decision gate | Prior gate evidence, contract map, approved config |
@@ -394,11 +378,9 @@ This is a target, not mandatory empty scaffolding. Reuse common validators, HTTP
 Execute sequentially except independent unit tests. Do not mark routes available until owner integration verified. No automatic commit/push, destructive SQL, Phase 09 execution or production connection.
 
 ## 9. Business rules and transaction boundaries
-
 BR-AGG-01–04, FR-SRC and FR-CHK-06 are authoritative. A read model is not a reservation receipt, payment proof, check-in command or authoritative state transition. All queries and metrics reside in owner services; local read transactions there may provide a consistent owner projection but not a global distributed snapshot. Aggregation holds no transaction or durable job. No hidden mutation through GET, no lazy issuance, no recovery triggered by read, no manual reconciliation via dashboard. Failure remediation happens in owner service workflows. Track discrepancy via sanitized operational evidence rather than edit source records.
 
 ## 10. Security requirements
-
 - Reverify RS256 bearer with approved issuer/audience/expiry/key registry; validate current active actor for protected use cases, role and owner before sensitive reads. Wrong role 403; foreign customer booking same 404 as absent; no sensitive fan-out on denial. If current identity unavailable, fail closed.
 - Internal signed Service JWT + required actor assertion follow PRD-06, read-only scopes and per-target audience; never accept arbitrary role/customer/operator from query or untrusted forwarded headers. Owner checks remain mandatory; do not elevate admin to operator.
 - Minimize PII; no QR, checkout URL/token, provider secrets, raw SQL rows, hashes, payment observations, hold owner or reservation deadline in public seat map; no contact in history/manifest. Customer detail only own permitted contact; admin read only required fields. Redact logs, errors, tracing and test reports.
@@ -406,7 +388,6 @@ BR-AGG-01–04, FR-SRC and FR-CHK-06 are authoritative. A read model is not a re
 - Test that direct service access cannot bypass JWT/ownership and that attempted mutation using Aggregation caller identity is rejected by owner. No business DB credentials, access JWT signing key, payment secrets. Use loopback dev and TLS for nonlocal deployment per PRD-06.
 
 ## 11. Testing scenarios and evidence expectations
-
 Run actual HTTP tests through Gateway and direct owner security tests with separate service processes and MySQL test schemas. Use real owner projections with deterministic synthetic fixture, owner queries for independent verification (test harness uses owner-specific credentials, not Aggregation), and labelled HTTP fault fixtures for timeout/malformed response/unavailability. Never change real data or use mock success as Sandbox proof. Record test ID, requirement, command, exit code, expected/actual, sanitized evidence path and PASS/FAIL/BLOCKED/NOT_RUN. Distinguish unit, contract, integration and E2E. All tests below are designs, not run results.
 
 | ID | Scenario | Expected result |
@@ -473,7 +454,6 @@ Run actual HTTP tests through Gateway and direct owner security tests with separ
 For concurrency/fault tests assert HTTP call count and order (authorization first), no downstream requests on denied resource, cancellation/timeout behavior and owner data integrity. Capture redacted JSON for one guest search, customer detail/history, admin dashboard complete and partial, and assigned manifest. Do not store real QR or secret in test report.
 
 ## 12. Acceptance criteria
-
 | ID | Criterion | Evidence |
 |---|---|---|
 | AGG-AC01 | Independent Express service :3008; no database or internal mutation route | Runtime/route audit, dependency check |
@@ -487,11 +467,9 @@ For concurrency/fault tests assert HTTP call count and order (authorization firs
 | AGG-AC09 | Actual integration, no regressions, review evidence recorded | Test commands and results, progress/decision updates |
 
 ## 13. Definition of Done and rollback
-
 All approved scope implemented, nine criteria evidenced, mandatory tests pass or explicitly BLOCKED with user review (not claimed complete). No unapproved schema/API changes, no duplication, no unhandled promise rejection or swallowed dependency error. Run existing lint/test scripts and inspect git diff, route registry, secret scan and dependency inventory. Update README only with actual behavior, `docs/progress/development-progress.md` and `decision-log.md` (create initial records if absent according to roadmap; do not fabricate prior approval). Keep test evidence sanitized. Rollback: deactivate eight Gateway routes via approved registry mechanism, stop Aggregation process, revert only phase-owned changes with user authorization; do not reset owner database or remove earlier work. Any owner projection fixes require independent review and regression tests. Document unresolved failures and safe current state.
 
 ## 14. Approval checkpoint and handoff
-
 Deliver execution report: scope, files changed/reused, routes enabled, environment versions, owner dependency health, acceptance/test summary, sanitized evidence, deviations/risks and decision requests. Mark READY_FOR_REVIEW only after evidence; otherwise BLOCKED or IN_PROGRESS as appropriate. Do not mark APPROVED yourself. Ask user to approve phase before Phase 09 and do not auto-run next phase.
 
 Open verification items: confirm optional-auth handling, exact owner metric cohort semantics, timeout budget feasibility including identity checks and owner rechecks, malformed/mixed upstream failure precedence, and optional live-trip absence metadata. The proposed per-request maximum four concurrent branches and no default retry require validation against actual runtime. If implementation cannot satisfy required auth/owner evidence within budget, request an approved adjustment rather than bypassing checks. Phase 09 integrates all 47 public and 33 internal business routes (including eight Aggregation reads), tests recovery and failure across all owners, and prepares final academic demonstration. No new service or database is required.

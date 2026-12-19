@@ -1,0 +1,48 @@
+{
+  "info": {
+    "name": "Travel & Bus Booking - Phase 05 Booking Service",
+    "_postman_id": "c5d9f6a2-ae84-4b00-9d92-050505050505",
+    "description": "Demonstrasi endpoint publik Booking Service Phase 05 (PUB-29 s/d PUB-31) melalui API Gateway. Tanpa kredensial asli.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "PUB-29 Create Booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{customer_access_token}}" },
+          { "key": "Idempotency-Key", "value": "{{booking_idempotency_key}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"schedule_id\": \"{{schedule_id}}\",\n  \"expected_unit_price\": 150000,\n  \"items\": [\n    {\n      \"schedule_seat_id\": \"{{schedule_seat_id_1}}\",\n      \"seat_label\": \"1A\",\n      \"passenger_name\": \"Penumpang Demo Satu\"\n    }\n  ],\n  \"contact\": {\n    \"name\": \"Pelanggan Demo\",\n    \"email\": \"customer.demo@example.test\",\n    \"phone\": \"+6281234567890\"\n  }\n}"
+        },
+        "url": "{{gateway_base_url}}/api/v1/bookings"
+      }
+    },
+    {
+      "name": "PUB-30 Get Booking Status",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{customer_access_token}}" }
+        ],
+        "url": "{{gateway_base_url}}/api/v1/bookings/{{booking_id}}/status"
+      }
+    },
+    {
+      "name": "PUB-31 Cancel Booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{customer_access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{gateway_base_url}}/api/v1/bookings/{{booking_id}}/cancel"
+      }
+    }
+  ]
+}

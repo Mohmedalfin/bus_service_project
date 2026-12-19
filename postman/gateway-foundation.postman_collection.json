@@ -1,0 +1,44 @@
+{
+  "info": {
+    "name": "Travel & Bus Booking — API Gateway Foundation (Phase 02)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Smoke examples for API Gateway liveness, readiness, protected denial, and disabled owner 503."
+  },
+  "item": [
+    {
+      "name": "Gateway Liveness (200 UP)",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway_base_url}}/health/live"
+      }
+    },
+    {
+      "name": "Gateway Readiness (200 if key ring configured, 503 otherwise)",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway_base_url}}/health/ready"
+      }
+    },
+    {
+      "name": "Denied Internal Path (404 NOT_FOUND)",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway_base_url}}/internal/v1/identities/00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "Protected Route Without Token (401 AUTH_REQUIRED)",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway_base_url}}/api/v1/users/me"
+      }
+    },
+    {
+      "name": "Guest Search While Owner Disabled (503 UPSTREAM_UNAVAILABLE)",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway_base_url}}/api/v1/trips?origin_city=Surabaya&destination_city=Jakarta&date=2026-12-20"
+      }
+    }
+  ]
+}

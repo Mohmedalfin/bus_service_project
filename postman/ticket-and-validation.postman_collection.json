@@ -1,0 +1,70 @@
+{
+  "info": {
+    "name": "Travel & Bus Booking - Phase 07 Ticket & Validation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Public API Gateway endpoints for customer e-tickets (PUB-39, PUB-40) and operator QR validation/check-in (PUB-41, PUB-42). Populate tokens and IDs in your local Postman environment."
+  },
+  "variable": [
+    { "key": "gateway_base_url", "value": "http://127.0.0.1:3000" },
+    { "key": "customer_access_token", "value": "" },
+    { "key": "operator_access_token", "value": "" },
+    { "key": "booking_id", "value": "" },
+    { "key": "ticket_id", "value": "" },
+    { "key": "schedule_id", "value": "" },
+    { "key": "ticket_qr_code", "value": "" },
+    { "key": "checkin_idempotency_key", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "PUB-39 List Customer Booking Tickets (No QR)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{customer_access_token}}" }
+        ],
+        "url": "{{gateway_base_url}}/api/v1/bookings/{{booking_id}}/tickets"
+      }
+    },
+    {
+      "name": "PUB-40 Get Owner Ticket Detail (With Canonical QR)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{customer_access_token}}" }
+        ],
+        "url": "{{gateway_base_url}}/api/v1/tickets/{{ticket_id}}"
+      }
+    },
+    {
+      "name": "PUB-41 Operator Validate Ticket (Read-Only)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{operator_access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"schedule_id\": \"{{schedule_id}}\",\n  \"qr_code\": \"{{ticket_qr_code}}\"\n}"
+        },
+        "url": "{{gateway_base_url}}/api/v1/operator/tickets/validate"
+      }
+    },
+    {
+      "name": "PUB-42 Operator Atomic Check-In (Single-Use)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{operator_access_token}}" },
+          { "key": "Idempotency-Key", "value": "{{checkin_idempotency_key}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"schedule_id\": \"{{schedule_id}}\",\n  \"qr_code\": \"{{ticket_qr_code}}\"\n}"
+        },
+        "url": "{{gateway_base_url}}/api/v1/operator/tickets/check-in"
+      }
+    }
+  ]
+}

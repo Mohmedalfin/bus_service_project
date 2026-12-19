@@ -1,0 +1,58 @@
+{
+  "info": {
+    "name": "Travel & Bus Booking - Phase 06 Payment Service",
+    "_postman_id": "d6e0a7b3-bf95-4c11-ae03-060606060606",
+    "description": "Demonstrasi endpoint publik Payment Service Phase 06 (PUB-32 s/d PUB-38) melalui API Gateway. Tanpa kredensial/secret asli.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "PUB-32 Initiate Payment Checkout",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{customer_access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{gateway_base_url}}/api/v1/bookings/{{booking_id}}/payment"
+      }
+    },
+    {
+      "name": "PUB-33 Get Customer Payment",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customer_access_token}}" }],
+        "url": "{{gateway_base_url}}/api/v1/bookings/{{booking_id}}/payment"
+      }
+    },
+    {
+      "name": "PUB-34 Admin List Payments",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{admin_access_token}}" }],
+        "url": "{{gateway_base_url}}/api/v1/admin/payments?page=1&limit=20"
+      }
+    },
+    {
+      "name": "PUB-36 Admin List Payment Cases",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{admin_access_token}}" }],
+        "url": "{{gateway_base_url}}/api/v1/admin/payment-cases?page=1&limit=20"
+      }
+    },
+    {
+      "name": "PUB-38 Midtrans Sandbox Webhook",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_id\": \"BKG-{{booking_id}}\",\n  \"status_code\": \"200\",\n  \"gross_amount\": \"250000.00\",\n  \"signature_key\": \"{{computed_sha512_signature}}\"\n}"
+        },
+        "url": "{{gateway_base_url}}/api/v1/webhooks/midtrans"
+      }
+    }
+  ]
+}

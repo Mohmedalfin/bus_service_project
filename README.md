@@ -2,7 +2,7 @@
 
 Backend sistem pemesanan tiket travel dan bus terjadwal dengan Express.js, MySQL, REST API, dan Midtrans Sandbox. Dikembangkan sebagai studi kasus tugas kelompok arsitektur microservices kategori E-commerce.
 
-**Status project: perancangan / dokumentasi awal.** Repository aplikasi, schema MySQL, endpoint, dependency dan script eksekusi belum diverifikasi atau diimplementasikan melalui dokumen ini. Panduan instalasi teknis akan dilengkapi pada fase terkait; jangan menganggap perintah atau endpoint yang direncanakan sudah tersedia.
+**Status project:** implementasi backend hingga Aggregation Service tersedia. Status review, bukti test dan batasan integrasi ada di `docs/progress/development-progress.md`; Phase 09 belum dimulai.
 
 ## 1. Overview
 
@@ -173,12 +173,34 @@ Pada tahap ini hanya `AGENTS.md` dan `README.md` yang disiapkan. Struktur di ata
 
 ## 7. Getting started — persiapan lokal
 
-### Prasyarat
+### Prasyarat aktual (Phase 00)
 
-- Node.js dan npm versi yang kompatibel (dikunci pada Phase 00).
-- MySQL Server dan MySQL client.
+- Node.js `v18.8.0` (tercatat di `.nvmrc`, `engines.node >= 18.8.0`) dan npm `8.18.0`.
+- Express.js `5.3.0`, `dotenv@16.4.7`, ESLint `8.57.1` (terkunci di `package-lock.json`).
+- MySQL Server `8.0.30` (Laragon, port `3306`, InnoDB) untuk Phase 01 ke atas.
 - Git dan Postman.
-- Akun Midtrans Sandbox pada fase integrasi pembayaran.
+- Akun Midtrans Sandbox pada Phase 06.
+
+### Perintah yang sudah diverifikasi (Phase 00 & Phase 01)
+
+```bash
+npm ci
+npm run lint
+npm test
+npm run test:smoke
+npm run db:preflight -- --env=dev
+npm run db:provision -- --env=dev        # dry-run plan (tambah --apply untuk eksekusi)
+npm run db:migrate -- --env=dev
+npm run db:verify -- --env=dev
+npm run db:seed -- --env=dev
+npm run test:db
+npm run start --workspace apps/api-gateway
+npm run start:all
+```
+
+- `GET /health/live` mengembalikan `200 { "status": "UP" }` pada semua 9 scaffold.
+- `GET /health/ready` mengembalikan `503 { "status": "NOT_READY" }` hingga dependensi bisnis masing-masing service diaktifkan pada fase berikutnya.
+- Rute `/api/v1/*` dan `/internal/v1/*` yang belum diimplementasi mengembalikan `404` dengan error envelope tersanitasi.
 
 Pemeriksaan awal yang bersifat read-only dan dapat dijalankan apabila tool sudah terpasang:
 
@@ -248,7 +270,7 @@ Spesifikasi detail, kontrol per service, dan diagram keamanan berada pada PRD ke
 | 05 | Booking Service | NOT_STARTED |
 | 06 | Payment Service | NOT_STARTED |
 | 07 | Ticket dan Ticket Validation Service | NOT_STARTED |
-| 08 | Aggregation Service | NOT_STARTED |
+| 08 | Aggregation Service | READY_FOR_REVIEW |
 | 09 | Integration and testing | NOT_STARTED |
 | 10 | Final audit and demo readiness | NOT_STARTED |
 
@@ -265,13 +287,12 @@ Ketika dokumen perancangan dan implementasi dibuat, simpan sesuai struktur `docs
 Setelah dokumentasi utama ini ditinjau, susun `docs/prd/00-project-overview.md`, kemudian kebutuhan produk, aturan bisnis, arsitektur, database, API contract, keamanan, process flow, dan roadmap. Implementasi kode baru dimulai setelah spesifikasi yang diperlukan disetujui.
 # bus_service_project
 
-## Phase 00 — perintah terverifikasi (2026-12-19)
+## Aggregation Service (Phase 08)
 
-```bash
-npm ci
-npm run lint
-npm test
-npm run test:smoke   # menjalankan 9 scaffold di port 3000–3008, lalu menghentikannya
-```
+Delapan endpoint GET melalui Gateway: `/api/v1/trips`, `/trips/:schedule_id`, `/trips/:schedule_id/seats`, `/bookings`, `/bookings/:booking_id`, `/admin/bookings`, `/admin/dashboard`, dan `/operator/schedules/:schedule_id/manifest` (semua memakai prefix `/api/v1`). Service tidak mempunyai database dan hanya membaca 14 kontrak internal resmi.
 
-Jalankan satu service: `npm run start --workspace @bus/api-gateway` setelah menyalin `apps/api-gateway/.env.example` menjadi `.env`. Scaffold hanya menyediakan `/health/live` (200) dan `/health/ready` (503); belum ada endpoint bisnis atau database.
+Jalankan `npm.cmd run keys:dev` untuk menambahkan kunci Aggregation dan scope baca pada registry tanpa meregenerasi kunci service yang lengkap. Pada `apps/aggregation-service/.env`, isi `ACCESS_JWT_PUBLIC_KEYS_FILE=../../keys/access-public-keys.json`, `SERVICE_SIGNING_KEY_FILE=../../keys/aggregation-service-private.pem`, dan `SERVICE_SIGNING_KID=agg-svc-dev-v1`. Aktifkan `aggregation-service` pada `GATEWAY_ENABLED_OWNERS`. Restart service pemilik dan Gateway agar registry/config terbaru dimuat. Tidak ada migration Phase 08.
+
+Search menerima kota, tanggal WIB, pagination dan filter BUS/TRAVEL opsional. Detail booking memerlukan Payment dan Ticket; kegagalan live Transport ditandai sebagai sumber tidak tersedia dengan snapshot historis tetap utuh. Dashboard memakai periode WIB setengah terbuka `from`/`to`, maksimum 366 hari; sumber gagal menghasilkan metrik `null`, sedangkan nol hanya berasal dari pembacaan yang berhasil. Manifest memerlukan operator aktif yang ditugaskan dan mencakup tiket ISSUED/USED dengan metadata `ISSUED_TICKETS`.
+
+Koleksi demonstrasi: `postman/aggregation-service.postman_collection.json`. Verifikasi terfokus: `npm.cmd --workspace @travel-booking/aggregation-service test` dan `node --test tests/database/phase08-aggregation.test.js`. Test database memakai schema test yang sudah diprovision; suite berjalan berurutan karena berbagi antrean recovery. Skenario race di dalam suite tetap paralel.

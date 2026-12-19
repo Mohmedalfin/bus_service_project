@@ -1,14 +1,16 @@
 {
-  "name": "@bus/transport-service",
-  "version": "0.0.0",
+  "name": "@travel-booking/transport-service",
+  "version": "0.1.0",
   "private": true,
-  "type": "module",
+  "type": "commonjs",
+  "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
-    "test": "node --test \"tests/**/*.test.js\""
+    "test": "node --test tests"
   },
   "dependencies": {
-    "@bus/common": "*"
+    "@travel-booking/shared-utils": "0.1.0",
+    "express": "5.3.0",
+    "mysql2": "3.27.0"
   }
 }

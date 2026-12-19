@@ -11,7 +11,7 @@
 | Referensi | `../../AGENTS.md`, `../../README.md`, `00-project-overview.md`, `01-product-requirements.md`, `02-business-rules.md` |
 | Dokumen berikutnya | `04-database-architecture.md` |
 
-> Dokumen desain, bukan izin implementasi. Baseline service dan aturan bisnis terdahulu dipertahankan. Kebijakan operasional PRD-02 yang PROPOSED tetap belum disetujui; keputusan teknis baru di sini juga memerlukan review. Nama endpoint, skema fisik, versi dependency, detail kriptografi dan mapping provider diselesaikan pada PRD terkait.
+> Dokumen desain, bukan izin implementasi. Baseline service dan aturan bisnis terdahulu dipertahankan. Kebijakan operasional PRD-02 yang PROPOSED tetap belum disetujui; keputusan teknis baru di sini juga memerlukan review. Nama e@ndpoint, skema fisik, versi dependency, detail kriptografi dan mapping provider diselesaikan pada PRD terkait.
 
 ## 1. Objective dan prinsip arsitektur
 

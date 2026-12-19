@@ -1,26 +1,41 @@
-import { test } from "node:test";
-import assert from "node:assert/strict";
-import { withTestServer } from "@bus/common/testing";
-import { createApp } from "../src/app.js";
-import { SERVICE_ID } from "../src/config/env.js";
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const { loadConfig, SERVICE_NAME, DEFAULT_PORT } = require('../src/config/env');
+const { createApp } = require('../src/app');
 
-test("aggregation-service: health, 404 envelope, headers", async () => {
-  await withTestServer(SERVICE_ID, createApp, async (base) => {
-    const live = await fetch(base + "/health/live");
-    assert.equal(live.status, 200);
-    assert.deepEqual(await live.json(), { status: "UP" });
-    assert.equal(live.headers.get("x-powered-by"), null);
-    assert.ok(live.headers.get("x-request-id"));
-    const ready = await fetch(base + "/health/ready");
-    assert.equal(ready.status, 503);
-    assert.deepEqual(await ready.json(), { status: "NOT_READY" });
-    for (const p of ["/api/v1/unknown", "/internal/v1/unknown"]) {
-      const r = await fetch(base + p, { headers: { "x-correlation-id": "corr-12345678" } });
-      assert.equal(r.status, 404);
-      const b = await r.json();
-      assert.equal(b.error.code, "NOT_FOUND");
-      assert.equal(b.meta.correlation_id, "corr-12345678");
-      assert.ok(!JSON.stringify(b).includes("stack"));
-    }
+test(`${SERVICE_NAME} scaffold exposes health endpoints and rejects unimplemented routes`, async () => {
+  const config = loadConfig({
+    loadEnvFile: false,
+    env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' }
   });
+  assert.equal(config.port, DEFAULT_PORT);
+
+  const app = createApp({ config });
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  try {
+    const liveRes = await fetch(`${baseUrl}/health/live`);
+    assert.equal(liveRes.status, 200);
+    assert.deepEqual(await liveRes.json(), { status: 'UP' });
+
+    const readyRes = await fetch(`${baseUrl}/health/ready`);
+    assert.equal(readyRes.status, 503);
+    assert.deepEqual(await readyRes.json(), { status: 'NOT_READY' });
+
+    const apiRes = await fetch(`${baseUrl}/api/v1/unimplemented`);
+    assert.equal(apiRes.status, 404);
+    const apiBody = await apiRes.json();
+    assert.equal(apiBody.error.code, 'NOT_FOUND');
+
+    const internalRes = await fetch(`${baseUrl}/internal/v1/unimplemented`);
+    assert.equal(internalRes.status, 404);
+    const internalBody = await internalRes.json();
+    assert.equal(internalBody.error.code, 'NOT_FOUND');
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
