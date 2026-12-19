@@ -1,6 +1,6 @@
 # Phase 09 — Ringkasan traceability alur bisnis (BP-01–20)
 
-Tanggal: 2026-12-19. Status: **READY_FOR_REVIEW dengan deviasi yang dicatat** (bukan APPROVED). Ringkasan ini memetakan proses bisnis PRD-07 ke bukti yang benar-benar dijalankan; ini bukan ledger mesin per test-ID (INTG-AC09 ditunda, lihat bawah).
+Tanggal: 2026-12-19. Status: **APPROVED dengan deviasi yang dicatat** (disetujui pengguna 2026-12-19). Ringkasan ini memetakan proses bisnis PRD-07 ke bukti yang benar-benar dijalankan; ini bukan ledger mesin per test-ID (INTG-AC09 ditunda, lihat bawah).
 
 Sumber bukti: **E2E** = `npm run test:e2e` (29 tes, proses nyata + MySQL, sesi cloud); **PM** = `newman` atas `postman/travel-booking.postman_collection.json` (65 request/83 assertion/0 gagal); **LIVE** = `RUN_MIDTRANS_SANDBOX=1 … phase07-ticket.test.js` dijalankan pengguna di perangkat lokal (hasil dilaporkan pengguna, 1/1 PASS); **OWNER** = `tests/database/phase03–08` via `npm run test:db` (18/18, provider di-stub); **UNIT** = `npm test` (66/66).
 

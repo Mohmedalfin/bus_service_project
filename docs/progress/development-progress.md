@@ -11,7 +11,7 @@
 | 06 | `06-payment-service.md` | BLOCKED | Alur webhook Sandbox nyata sampai CONFIRMED/SOLD/ISSUED sudah PASS. Adapter penutupan sesi ditambahkan; pembatalan sebelum pemilihan metode PASS, gate sesudah pemilihan metode belum dituntaskan. Bukti historis terpisah dari approval. |
 | 07 | `07-ticket-service.md` | BLOCKED | Implementasi dan E2E lokal/Sandbox nyata PASS: dua tiket, replay issuance/receipt, ownership, check-in paralel/replay dan proyeksi. Checkpoint penuh masih mengikuti gate Phase 06 dan review; belum APPROVED. |
 | 08 | `08-aggregation-service.md` | READY_FOR_REVIEW | Delapan Gateway GET, 14 scope baca, tanpa DB/provider; strict DTO, ownership-first detail, dashboard partial/null, assigned manifest, budget 5s dan cancellation. Lint PASS, unit/contract 62/62, DB/integrasi 18/18, E2E Sandbox nyata dengan pembacaan Aggregation PASS. Laporan: `phase08-aggregation-report.md`. |
-| 09 | `09-integration-and-testing.md` | READY_FOR_REVIEW (dengan deviasi tercatat) | Alur dan proses bisnis BP-01–20 dipetakan ke bukti di `phase09-traceability.md`. Penundaan atas keputusan pengguna 2026-12-19: E2E-04/05 dengan provider nyata, fault matrix lanjutan, ledger per ID, SEC-T penuh, batas WIB. Belum APPROVED. |
+| 09 | `09-integration-and-testing.md` | APPROVED (dengan deviasi tercatat) | Disetujui eksplisit oleh pengguna pada 2026-12-19 ("Setujui Phase 09"), dengan deviasi dan penundaan di `phase09-traceability.md`: E2E-04/05 provider nyata, fault matrix lanjutan, ledger per ID, SEC-T penuh, batas WIB; diuji ulang setelah frontend terpasang. Tiga keputusan perilaku (cancel `CLOSING`, rate limit internal, Aggregation langsung) belum disetujui terpisah. |
 | 10 | `10-final-audit.md` | NOT_STARTED | — |
 
 ## Setup device lokal - 2026-12-19
