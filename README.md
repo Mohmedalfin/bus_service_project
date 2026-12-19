@@ -273,7 +273,7 @@ Status per fase mengikuti sumber kebenaran [docs/progress/development-progress.m
 | 07 | Ticket dan Ticket Validation Service | BLOCKED (mengikuti gate Phase 06) |
 | 08 | Aggregation Service | READY_FOR_REVIEW |
 | 09 | Integration and testing | APPROVED dengan deviasi tercatat |
-| 10 | Final audit and demo readiness | IN_PROGRESS |
+| 10 | Final audit and demo readiness | APPROVED |
 
 Pengujian terintegrasi: `npm run test:e2e` (proses nyata + MySQL, tanpa provider), `npm run test:perf` (opt-in), `npm run postman:build` lalu import `postman/travel-booking.postman_collection.json` (lihat `postman/README.md`). Bukti provider Sandbox nyata dijalankan manual: `RUN_MIDTRANS_SANDBOX=1 node --test tests/database/phase07-ticket.test.js` (lihat `docs/SETUP-NEW-DEVICE.md`).
 
