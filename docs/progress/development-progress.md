@@ -42,3 +42,17 @@ Dieksekusi dari sesi cloud tanpa MySQL dan tanpa kredensial Midtrans Sandbox (My
 | INTG-02 start 9 proses + 5 schema, INTG-05 E2E-01 Sandbox, INTG-06 race/recovery, INTG-07 security, INTG-08 restore/time-money, INTG-09 performa, INTG-10 Postman gabungan | NOT RUN | Butuh MySQL dan kredensial Sandbox; jalankan di perangkat lokal |
 
 Catatan: tes registry hanya membuktikan paritas statis, bukan perilaku HTTP, otorisasi atau efek state. Phase 09 tidak boleh READY_FOR_REVIEW sebelum seluruh E2E wajib PASS.
+
+### Phase 09 - lanjutan: MySQL lokal di sesi cloud (2026-12-19)
+
+MySQL 8.0.46 (apt Ubuntu) dipasang di container sesi atas permintaan pengguna; instance baru dan kosong, hanya untuk pengujian. Konfigurasi: UTC `+00:00`, `READ-COMMITTED`, `default_authentication_plugin=mysql_native_password` (akun `*_app`/`*_migrator` dengan `caching_sha2_password` ditolak driver tanpa TLS: `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`; tidak ada kode project diubah). Satu provisioning awal gagal karena plugin tersebut; schema/akun milik project pada instance sendiri itu di-drop dan dibuat ulang.
+
+| Pemeriksaan | Hasil | Bukti |
+|---|---|---|
+| `db:preflight` | PASS | instance kosong, InnoDB, UTC, READ-COMMITTED |
+| provision + migrate + grant-runtime dev/test | PASS | 5+5 schema, 64 tabel |
+| `db:seed --env=dev`, `db:verify` dev/test | PASS | `allOk: true` keduanya |
+| `npm run test:db` | PASS 18/18 | isolasi, migration, seed, transaksi, phase03-08 |
+| `npm run test:smoke` | PASS 9/9 | live 200, ready 503, unknown 404 |
+| E2E-01 Sandbox nyata | NOT RUN | tidak ada kredensial Midtrans di sesi cloud |
+| E2E-02..10, race/recovery, security, restore, performa, Postman gabungan | NOT RUN | suite belum ditulis/dijalankan |
