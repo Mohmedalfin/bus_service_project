@@ -82,3 +82,16 @@ Temuan/observasi (bukan perubahan kode):
 4. Cancel tanpa fence Payment tetap `CLOSING` dan kursi tertahan sampai Payment menutup (terkait Phase 06 BLOCKED, RD-D09/RD-D10).
 
 NOT RUN: E2E-01 sisi pembayaran/tiket/check-in dan E2E-04/05 (butuh kredensial Midtrans Sandbox + ingress HTTPS), webhook nyata, fault matrix penuh (lost response setelah commit di tiap batas owner), assertion HTTP positif/negatif per 80 route, batas WIB, Postman gabungan (INTG-10), evidence keamanan lengkap (SEC-T). Phase 09 belum boleh READY_FOR_REVIEW.
+
+### Phase 09 - bukti Sandbox nyata (dijalankan pengguna di perangkat lokal, 2026-12-19)
+
+Perintah: `RUN_MIDTRANS_SANDBOX=1 MIDTRANS_NOTIFICATION_URL=<tunnel HTTPS sementara>/api/v1/webhooks/midtrans node --test tests/database/phase07-ticket.test.js`. Hasil yang dilaporkan pengguna dari terminalnya: `tests 1, pass 1, fail 0` (durasi ~48 dtk), pembayaran diselesaikan lewat simulator bank resmi Midtrans Sandbox. Saya tidak menjalankan ini sendiri; hasil bersumber dari output yang ditempel pengguna dan pembacaan kode test.
+
+| ID | Pemeriksaan (assertion di kode test) | Hasil |
+|---|---|---|
+| E2E-01 (pembayaran → tiket → check-in) | checkout Snap Sandbox nyata Rp300.000 (2 kursi), booking `CONFIRMED` + `ISSUED`, 2 tiket, check-in paralel/replay, proyeksi | PASS (dilaporkan pengguna) |
+| Notifikasi provider nyata | test mensyaratkan `provider_observations` terverifikasi dari webhook > 0 sebelum lanjut | PASS (dilaporkan pengguna) |
+| E2E-04 (race expiry vs init, pembayaran terlambat) | tidak dicakup test ini | NOT RUN |
+| E2E-05 (webhook duplikat/out-of-order nyata) | test live tidak mengirim ulang/mengacak notifikasi nyata; signature palsu sudah PASS di E2E sesi cloud | NOT RUN (sebagian) |
+
+Catatan: layar sukses Midtrans di browser bukan bukti pembayaran sah; yang dihitung hanya observasi webhook terverifikasi server. Metode pembayaran dan order ID tidak dicatat. Keterbatasan: output lengkap test tidak dilampirkan, hanya ringkasan.
