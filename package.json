@@ -1,0 +1,25 @@
+{
+  "name": "travel-booking-microservices",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Travel & bus booking microservices (backend-only). Phase 00: scaffold only.",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "^22.13.0 || >=24",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "test": "npm run test --workspaces --if-present && node --test \"tests/**/*.test.js\"",
+    "test:smoke": "node scripts/smoke.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.0"
+  }
+}

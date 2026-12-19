@@ -264,3 +264,14 @@ Ketika dokumen perancangan dan implementasi dibuat, simpan sesuai struktur `docs
 
 Setelah dokumentasi utama ini ditinjau, susun `docs/prd/00-project-overview.md`, kemudian kebutuhan produk, aturan bisnis, arsitektur, database, API contract, keamanan, process flow, dan roadmap. Implementasi kode baru dimulai setelah spesifikasi yang diperlukan disetujui.
 # bus_service_project
+
+## Phase 00 — perintah terverifikasi (2026-12-19)
+
+```bash
+npm ci
+npm run lint
+npm test
+npm run test:smoke   # menjalankan 9 scaffold di port 3000–3008, lalu menghentikannya
+```
+
+Jalankan satu service: `npm run start --workspace @bus/api-gateway` setelah menyalin `apps/api-gateway/.env.example` menjadi `.env`. Scaffold hanya menyediakan `/health/live` (200) dan `/health/ready` (503); belum ada endpoint bisnis atau database.

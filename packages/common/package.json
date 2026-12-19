@@ -1,0 +1,17 @@
+{
+  "name": "@bus/common",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Generic infrastructure only (config, errors, logging, HTTP scaffold). No business logic, SQL or shared state.",
+  "exports": {
+    ".": "./src/index.js",
+    "./testing": "./src/testing.js"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  },
+  "dependencies": {
+    "express": "5.3.0"
+  }
+}

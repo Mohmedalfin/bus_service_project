@@ -58,7 +58,7 @@ All initial states are factual defaults for the documentation handoff, not a cla
 
 | Phase | Specification | Depends on | Gate | Scope flag | Status | Commit/ref or diff | Tests | Blocker/deferred | Approval evidence |
 |---|---|---|---|---|---|---|---|---|---|
-| 00 | [00-project-initialization.md](../implementation/00-project-initialization.md) | Design review | RD-00 | ACTIVE | NOT_STARTED | — | NOT RUN | Not authorized | — |
+| 00 | [00-project-initialization.md](../implementation/00-project-initialization.md) | Design review | RD-00 | ACTIVE | READY_FOR_REVIEW | RUN-00-001 (branch `claude/upbeat-bohr-pdz0lk`) | PASS (see §11) | Menunggu review RD-00; MySQL belum terpasang (prasyarat Phase 01) | Belum ada persetujuan APPROVED |
 | 01 | [01-database-foundation.md](../implementation/01-database-foundation.md) | 00 APPROVED | RD-01 | ACTIVE | NOT_STARTED | — | NOT RUN | Not authorized | — |
 | 02 | [02-api-gateway-foundation.md](../implementation/02-api-gateway-foundation.md) | 01 APPROVED | RD-02 | ACTIVE | NOT_STARTED | — | NOT RUN | Not authorized | — |
 | 03 | [03-auth-and-user-service.md](../implementation/03-auth-and-user-service.md) | 02 APPROVED | RD-03 | ACTIVE | NOT_STARTED | — | NOT RUN | Not authorized | — |
@@ -77,11 +77,12 @@ All initial states are factual defaults for the documentation handoff, not a cla
 This is a navigation/checkpoint index, not a replacement for the implementation PRD's full acceptance criteria. Each item starts unchecked. Mark only after the matching evidence is available. A phase cannot reach READY_FOR_REVIEW if a mandatory gate is missing.
 
 ### Phase 00 — Project Initialization (RD-00)
-- [ ] Design review and prerequisite decision approval, actual repo/Git and runtime audit.
-- [ ] npm workspace or approved existing structure, exact supported versions and lockfile.
-- [ ] Nine independent Express app foundations, config validation and shared utilities; no duplicate scaffolding.
-- [ ] Liveness 200, business readiness 503 before activation; startup/shutdown and smoke/lint/test evidence.
-- [ ] Environment template, sanitized report and user review.
+- [x] Design review and prerequisite decision approval, actual repo/Git and runtime audit. (keputusan INIT-D dari instruksi pengguna 2026-12-19; belum APPROVED formal)
+- [x] npm workspace, exact versions and lockfile.
+- [x] Nine independent Express app foundations, config validation and shared utilities (`packages/common`).
+- [x] Liveness 200, readiness 503 before activation; smoke/lint/test evidence.
+- [x] Environment template, sanitized report.
+- [ ] User review / approval RD-00 (pending).
 
 ### Phase 01 — Database Foundation (RD-01)
 - [ ] Audit MySQL instance, version, engine, constraints, permissions and non-destructive migration plan.
@@ -152,11 +153,11 @@ This is a navigation/checkpoint index, not a replacement for the implementation 
 
 | Item | Design target | Actual observation | Evidence |
 |---|---|---|---|
-| Repository path / branch / HEAD | Monorepo | NOT VERIFIED | — |
-| Node.js / npm / Express version | Supported, pin actual | NOT VERIFIED | — |
-| MySQL version / host / port | MySQL 8.x candidate, local 3306 | NOT VERIFIED | — |
+| Repository path / branch / HEAD | Monorepo | `/home/user/bus_service_project`, `claude/upbeat-bohr-pdz0lk` | `git status`, 2026-12-19 |
+| Node.js / npm / Express version | Supported, pin actual | Node 22.23.5, npm 10.9.9, Express 5.3.0 (exact pin) | `node -v`, `package-lock.json` |
+| MySQL version / host / port | MySQL 8.x candidate, local 3306 | MySQL tidak terpasang di lingkungan ini (prasyarat Phase 01) | `which mysql mysqld` kosong |
 | Owner schemas and table counts | 5 / 32 | NOT VERIFIED | — |
-| Process ports | 3000–3008 proposed | NOT VERIFIED | — |
+| Process ports | 3000–3008 proposed | Bebas sebelum smoke; 9 app berjalan di 3000–3008 saat smoke lalu dihentikan | `npm run test:smoke` |
 | Test DB isolation | Five separate test schemas | NOT VERIFIED | — |
 | JWT keys and service identities | Approved key provisioning | NOT VERIFIED | — |
 | Sandbox merchant and ingress | Sandbox only, HTTPS callback | NOT VERIFIED | — |
@@ -242,6 +243,8 @@ Use stable `RUN-<phase>-<sequence>` and `ISSUE-<phase>-<sequence>` IDs. Append r
 |---|---|---|---|---|
 | DOC-INIT-01 | 2026-12-16 | Main docs, design PRDs and Phase 00–09 specifications drafted; progress/decision files initialized | None recorded | User requested documentation, not implementation |
 | DOC-INIT-02 | 2026-12-16 | Phase 10 specification/audit deferred | Phase 10 NOT_STARTED; no claim of final audit completion | User: “Final audit kita skip saja dulu, kita masuk ke prd apa lagi?” |
+
+| RUN-00-001 | 2026-12-19 | Phase 00 dieksekusi: npm workspaces, ESM, 9 scaffold app, `packages/common`, ESLint, `node:test`. Lint PASS; unit tests PASS (9 app × 1 + common 4); `test:smoke` 9/9 PASS (live 200, ready 503); config invalid → exit 1; port conflict (EADDRINUSE) → exit 1; `npm ci` pada salinan bersih + lint + test PASS; tidak ada flag bypass; `.env` di-ignore, `.env.example` terlacak | Status READY_FOR_REVIEW, bukan APPROVED. Test belum dijalankan: SIGINT/SIGTERM graceful shutdown otomatis (hanya diverifikasi manual via smoke SIGTERM) | Instruksi pengguna 2026-12-19 untuk memulai fase roadmap |
 
 No execution run, actual test result, phase acceptance, commit, or repository modification is recorded at initialization. Append new events and explicit approvals; do not backfill invented history.
 

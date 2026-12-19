@@ -158,6 +158,15 @@ The decision families below are not approvals. They index local technical detail
 - Actual implementation/evidence reference: —
 ```
 
+## 9. Phase 00 execution notes (2026-12-19)
+
+| ID | Keputusan / temuan | Status | Referensi |
+|---|---|---|---|
+| EXEC-00-01 | Instruksi pengguna 2026-12-19 ("masuk ke phase ... 08-development-roadmap.md, eksekusi") ditafsirkan sebagai memulai Phase 00 (fase pertama roadmap) dan berhenti di gate RD-00. Tafsir ini perlu dikonfirmasi pengguna. | ASSUMPTION | Pesan pengguna |
+| EXEC-00-02 | Baseline INIT-D (DEC-024) diterapkan: Node 22.x (`.nvmrc` 22.23.5, engines `^22.13.0 \|\| >=24`), Express 5.3.0, npm workspaces, ESM, `node:test`, ESLint 10.17.0. Status keputusan tetap PROPOSED sampai pengguna menyetujui eksplisit. | IMPLEMENTED_PENDING_APPROVAL | RUN-00-001 |
+| EXEC-00-03 | Docs di repo memakai `docs/implemen/` (bukan `docs/implementation/`) dan log di `docs/` (bukan `docs/progress/`); dua salinan roadmap berbeda (`docs/prd/` vs `docs/implemen/`). Tidak diubah; dilaporkan. | OPEN | Audit pre-flight |
+| EXEC-00-04 | Dependensi runtime hanya `express`; `dotenv` tidak dipakai (Node `process.loadEnvFile`). Tidak ada `mysql2`/JWT/Argon2. | IMPLEMENTED_PENDING_APPROVAL | `package-lock.json` |
+
 ## 8. References and next action
 
 - [Project Overview](../prd/00-project-overview.md) and [Product Requirements](../prd/01-product-requirements.md)
