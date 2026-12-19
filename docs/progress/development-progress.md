@@ -109,3 +109,18 @@ Catatan: layar sukses Midtrans di browser bukan bukti pembayaran sah; yang dihit
 Batas yang jujur: pemeriksaan route positif hanya membuktikan routing dan tidak adanya 5xx untuk input kosong/ID acak, bukan efek bisnis tiap route (efek bisnis ada di suite core dan test owner `tests/database/phase03-08`). Success-path penuh untuk seluruh 80 route per ID belum dipetakan satu per satu ke ledger traceability.
 
 NOT RUN: E2E-04 dan E2E-05 dengan provider nyata, kegagalan di tengah commit (lost response setelah commit di batas Payment/Ticket) dan restart saat recovery worker memproses job, batas waktu WIB, Postman gabungan (INTG-10), ledger traceability per source ID (INTG-AC09), evidence keamanan SEC-T penuh. Phase 09 belum boleh READY_FOR_REVIEW.
+
+### Phase 09 - Postman gabungan (INTG-10, 2026-12-19)
+
+Berkas: `postman/travel-booking.postman_collection.json` (v2.1, dihasilkan dari registry Gateway oleh `scripts/testing/build-postman.js`, gagal bila ada route tanpa request), `postman/local.postman_environment.example.json` (secret kosong), `postman/README.md`. Folder 00–09 mengikuti §6.10; pembayaran adalah langkah manual Sandbox dan tidak ada notifikasi provider palsu (satu-satunya webhook adalah yang dipalsukan dan harus 401).
+
+| Pemeriksaan | Hasil | Bukti |
+|---|---|---|
+| Cakupan: 47/47 route publik punya request | PASS | generator |
+| `newman run` terhadap 9 proses nyata + MySQL, tanpa provider | PASS: 65 request, 83 assertion, 0 gagal | newman (dipasang di luar repo, tidak jadi dependency) |
+| Scan ekspor: tidak ada JWT, Bearer panjang, atau kunci Sandbox | PASS | grep |
+| Langkah tiket (validate/check-in/QR) | SKIP otomatis sampai booking CONFIRMED | butuh pembayaran Sandbox manual |
+
+Sebelum newman lulus ditemukan tiga cacat pada koleksi saya sendiri (variabel `:id` tidak terisi, rentang dashboard harus half-open `to` eksklusif, ID kosong untuk detail payment/case) dan sudah diperbaiki; bukan cacat kode service.
+
+NOT RUN: jalannya folder 05–06 end-to-end lewat Postman dengan Sandbox nyata (E2E nyata sudah dibuktikan oleh test Phase 07 live), ledger traceability per source ID (INTG-AC09), E2E-04/05 nyata, batas WIB, evidence SEC-T penuh. Phase 09 belum READY_FOR_REVIEW.

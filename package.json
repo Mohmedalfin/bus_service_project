@@ -24,7 +24,8 @@
     "keys:dev": "node scripts/generate-dev-keys.js",
     "start:all": "node scripts/start-all.js",
     "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/*.e2e.js\"",
-    "test:perf": "node tests/performance/search-load.perf.js"
+    "test:perf": "node tests/performance/search-load.perf.js",
+    "postman:build": "node scripts/testing/build-postman.js"
   },
   "devDependencies": {
     "eslint": "8.57.1"
