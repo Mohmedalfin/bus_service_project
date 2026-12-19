@@ -38,6 +38,6 @@ Pengguna memutuskan: yang penting alur dan proses bisnis sesuai PRD; pengujian l
 | E2E-04, E2E-05 dengan provider nyata (expiry vs init, pembayaran terlambat, notifikasi duplikat/terbalik) | Jalankan di perangkat lokal dengan Sandbox + tunnel HTTPS setelah frontend ada |
 | Fault matrix lanjutan (lost response setelah commit, restart saat worker) | Tambah suite `tests/e2e` |
 | Ledger mesin per source ID (INTG-AC09), SEC-T penuh, batas WIB | Bangun ledger dan lengkapi |
-| Keputusan perilaku: cancel tertahan `CLOSING` tanpa fence; `INTERNAL_RATE_LIMIT=240/mnt` dan 503 pada admin write cepat; Aggregation :3008 terjangkau langsung | Perlu persetujuan eksplisit pengguna |
+| Keputusan perilaku: cancel `CLOSING`, `INTERNAL_RATE_LIMIT=240/mnt` dan 503 admin write cepat, Aggregation :3008 terjangkau langsung | Selesai: DEC-016/017/018 APPROVED; cancel terbukti konvergen ke `CANCELLED` ~4 dtk (`phase09-cancel.e2e.js`) |
 
 Dukungan untuk invarian yang ditunda: logika terkait sudah diuji dengan provider di-stub (OWNER, phase06/07), tetapi **bukti provider nyata belum ada**.

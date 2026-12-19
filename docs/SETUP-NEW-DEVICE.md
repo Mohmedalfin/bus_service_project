@@ -240,3 +240,10 @@ Semua permintaan client selalu diarahkan ke **API Gateway (`http://127.0.0.1:300
 | `Invalid configuration for DB_NAME` | Salah nama schema di `.env` | Pastikan `DB_NAME` cocok dengan pemiliknya (`user_db`, `transport_db`, `booking_db`, `payment_db`, `ticket_db`) |
 | `/health/ready` mengembalikan `503` | File key di `keys/` atau `.env` belum lengkap | Jalankan `npm run keys:dev` dan pastikan seluruh path file key & kredensial DB di `.env` sudah terisi benar |
 | Error `argon2` native binary saat `npm ci` | Versi Node.js berbeda drastis dari target prebuilt | Gunakan Node.js LTS `18.x` / `20.x` (sesuai `.nvmrc`) lalu jalankan ulang `npm ci` |
+
+---
+
+## 8. Catatan deployment: batas jaringan
+
+Hanya API Gateway (`:3000`) yang boleh dijangkau klien. Port service internal `3001`–`3008` terikat ke `127.0.0.1` secara default; pada deployment non-lokal tutup port tersebut dengan firewall/security group dan jangan ubah `HOST` menjadi `0.0.0.0`. Aggregation (`:3008`) menjawab route baca publik tanpa melalui Gateway (DEC-018), sehingga perlindungannya bergantung pada batas jaringan ini. Gunakan HTTPS/TLS untuk akses publik.
+
