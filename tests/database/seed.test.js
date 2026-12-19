@@ -8,7 +8,7 @@ const HOST = process.env.DB_HOST || '127.0.0.1';
 const PORT = Number(process.env.DB_PORT || 3306);
 const SEED_BASE_AT = '2026-12-20 00:00:00.000000';
 
-test('FDB-T29/T31: synthetic seeds are idempotent, use Argon2id PHC, and leave booking/payment/ticket empty', async () => {
+test('FDB-T29/T31: synthetic seeds are idempotent, use Argon2id PHC, and never create booking/payment/ticket transactions', async () => {
   const firstUser = await seedOwner({ owner: 'user', env: 'test', host: HOST, port: PORT, seedBaseAt: SEED_BASE_AT });
   const secondUser = await seedOwner({ owner: 'user', env: 'test', host: HOST, port: PORT, seedBaseAt: SEED_BASE_AT });
   assert.equal(secondUser.inserted, 0);
@@ -43,7 +43,7 @@ test('FDB-T29/T31: synthetic seeds are idempotent, use Argon2id PHC, and leave b
     await userConn.end();
   }
 
-  // Verify booking/payment/ticket demo tables remain empty at foundation (FDB-T31)
+  // Empty schemas stay empty; rerunning seeds also preserves existing test transactions.
   for (const [owner, table] of [['booking', 'bookings'], ['payment', 'payment_attempts'], ['ticket', 'tickets']]) {
     const creds = getOwnerCredentials(owner, 'test', 'runtime');
     const conn = await openDedicatedConnection({
@@ -54,8 +54,11 @@ test('FDB-T29/T31: synthetic seeds are idempotent, use Argon2id PHC, and leave b
       database: resolveSchemaName(owner, 'test')
     });
     try {
-      const [cnt] = await conn.query(`SELECT COUNT(*) AS cnt FROM \`${table}\``);
-      assert.equal(Number(cnt[0].cnt), 0, `${owner}_db_test.${table} must stay empty at foundation`);
+      const [before] = await conn.query(`SELECT COUNT(*) AS cnt FROM \`${table}\``);
+      const result = await seedOwner({ owner, env: 'test', host: HOST, port: PORT, seedBaseAt: SEED_BASE_AT });
+      assert.equal(result.inserted, 0);
+      const [after] = await conn.query(`SELECT COUNT(*) AS cnt FROM \`${table}\``);
+      assert.equal(Number(after[0].cnt), Number(before[0].cnt), `${owner}_db_test.${table} must be unchanged by seeds`);
     } finally {
       await conn.end();
     }

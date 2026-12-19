@@ -5,6 +5,7 @@ const obsRepo = require('../repositories/observation.repository');
 const jobRepo = require('../repositories/recovery-job.repository');
 const { buildPaymentFactFromAttempt } = require('./fact-normalizer.service');
 const { mysqlUtcToEpochMicros, addMsToMysqlUtc } = require('../utils/time');
+const { decryptCheckoutField } = require('../security/checkout-crypto');
 
 function computeCloseFingerprint({ bookingId, operationId, reason }) {
   return crypto.createHash('sha256').update(JSON.stringify({
@@ -26,6 +27,7 @@ function createClosureService({
   db,
   midtransClient,
   notificationService,
+  checkoutKeyRing,
   maxAutoAttempts = 8,
   backoffBaseMs = 1000,
   backoffMaxMs = 60000
@@ -143,25 +145,7 @@ function createClosureService({
         return { statusCode: 200, evidence };
       }
 
-      // Case 3: Already definitively terminal non-success (FAILED/EXPIRED/CANCELLED) and dispatch resolved -> SAFE_TO_RELEASE.
-      if (
-        attempt.dispatch_state === 'RESOLVED' &&
-        (attempt.status === 'FAILED' || attempt.status === 'EXPIRED' || attempt.status === 'CANCELLED')
-      ) {
-        const closedFence = await paymentRepo.installClosedFence(conn, {
-          bookingId,
-          closeOperationId: command.operationId,
-          closeFingerprint: fingerprint,
-          closeReason: command.reason,
-          closeOutcome: 'SAFE_TO_RELEASE',
-          outcomeEvidence: { proof: `PROVIDER_${attempt.status}`, evidence_ref: attempt.id },
-          nowUtc
-        });
-        const evidence = await buildCloseEvidence(conn, closedFence);
-        return { statusCode: 200, evidence };
-      }
-
-      // Case 4: Active/in-flight/ambiguous attempt -> install CLOSED + PENDING_RECONCILIATION + RECONCILE_CLOSE job.
+      // A terminal transaction alone does not prove that the Snap session is closed.
       const closedFence = await paymentRepo.installClosedFence(conn, {
         bookingId,
         closeOperationId: command.operationId,
@@ -206,17 +190,41 @@ function createClosureService({
     let statusRes = null;
     let closeErr = null;
     try {
-      statusRes = await midtransClient.closeCheckout({ orderId: attempt.provider_order_id });
+      const fence = await db.withConnection((conn) => paymentRepo.findFenceByBooking(conn, bookingId));
+      const previousEvidence = paymentRepo.parseJsonColumn(fence && fence.outcome_evidence) || {};
+      const checkoutToken = attempt.checkout_token_ciphertext
+        ? decryptCheckoutField({
+          envelope: attempt.checkout_token_ciphertext,
+          paymentId: attempt.id,
+          bookingId,
+          providerOrderId: attempt.provider_order_id,
+          fieldName: 'checkout_token',
+          keyRing: checkoutKeyRing
+        })
+        : null;
+      statusRes = await midtransClient.closeCheckout({
+        orderId: attempt.provider_order_id,
+        checkoutToken,
+        sessionProof: previousEvidence.session_close || null
+      });
     } catch (err) {
       closeErr = err;
     }
 
+    let statusAccepted = false;
     if (!closeErr && statusRes && statusRes.found && statusRes.raw) {
-      await notificationService.ingestAuthoritativeProviderStatus({
-        providerOrderId: attempt.provider_order_id,
-        rawProviderResponse: statusRes.raw,
-        source: 'STATUS_QUERY'
-      });
+      try {
+        const ingested = await notificationService.ingestAuthoritativeProviderStatus({
+          providerOrderId: attempt.provider_order_id,
+          rawProviderResponse: statusRes.raw,
+          source: 'STATUS_QUERY'
+        });
+        statusAccepted = Boolean(ingested.observation
+          && ingested.observation.verification_result === 'VERIFIED'
+          && ingested.observation.accepted_fact_version !== null);
+      } catch (err) {
+        closeErr = err;
+      }
     }
 
     return db.withTransaction(async (conn) => {
@@ -250,18 +258,43 @@ function createClosureService({
         return { outcome: 'PAYMENT_SUCCESS' };
       }
 
-      if (
+      const sessionClosed = Boolean(statusRes && statusRes.sessionProof && statusRes.sessionProof.state === 'CANCELLED');
+      const resolvedDispatch = freshAttempt && freshAttempt.dispatch_state === 'RESOLVED';
+      const statusVerified = statusRes && statusRes.statusVerified === true;
+      const noSelectedTransaction = statusVerified && statusRes.found === false;
+      const terminalTransaction = statusVerified && statusAccepted && statusRes.found &&
         freshAttempt &&
-        (freshAttempt.status === 'CANCELLED' || freshAttempt.status === 'EXPIRED' || freshAttempt.status === 'FAILED')
-      ) {
+        (freshAttempt.status === 'CANCELLED' || freshAttempt.status === 'EXPIRED' || freshAttempt.status === 'FAILED');
+      if (sessionClosed && resolvedDispatch && (noSelectedTransaction || terminalTransaction)) {
+        const observationKey = crypto.createHash('sha256').update(`session-close:${freshAttempt.id}`).digest();
+        const existingObservation = await obsRepo.findByKey(conn, observationKey);
+        const observation = existingObservation || await obsRepo.insertObservation(conn, {
+          paymentId: freshAttempt.id,
+          providerOrderId: freshAttempt.provider_order_id,
+          observationKey,
+          source: 'STATUS_QUERY',
+          verificationResult: 'VERIFIED',
+          resultCode: 'SNAP_CLOSED_NONPAYABLE',
+          evidence: { session_close: statusRes.sessionProof, transaction_status: noSelectedTransaction ? 'NOT_FOUND' : freshAttempt.provider_status },
+          observedAt: nowUtc
+        });
         await paymentRepo.updateCloseOutcome(conn, {
           bookingId,
           closeOutcome: 'SAFE_TO_RELEASE',
-          outcomeEvidence: { proof: `PROVIDER_${freshAttempt.status}`, evidence_ref: freshAttempt.id },
+          outcomeEvidence: { proof: 'SNAP_CLOSED_NONPAYABLE', evidence_ref: observation.id, session_close: statusRes.sessionProof },
           nowUtc
         });
         await jobRepo.completeJobConditional(conn, { jobId: job.id, leaseToken: job.lease_token, evidence: { outcome: 'SAFE_TO_RELEASE' }, nowUtc });
         return { outcome: 'SAFE_TO_RELEASE' };
+      }
+
+      if (sessionClosed) {
+        await paymentRepo.updateCloseOutcome(conn, {
+          bookingId,
+          closeOutcome: 'PENDING_RECONCILIATION',
+          outcomeEvidence: { proof: 'AWAITING_TRANSACTION_STATUS', session_close: statusRes.sessionProof },
+          nowUtc
+        });
       }
 
       const errCode = closeErr instanceof AppError ? closeErr.code : 'PENDING_RECONCILIATION';

@@ -112,7 +112,15 @@ function createProjectionService({ db }) {
       const hasMore = rows.length > query.limit;
       const sliced = hasMore ? rows.slice(0, query.limit) : rows;
       return {
-        items: sliced.map(bookingRepo.toBookingStatusDto),
+        items: sliced.map((row) => {
+          const snapshot = bookingRepo.parseJsonColumn(row.trip_snapshot);
+          const item = { ...bookingRepo.toBookingStatusDto(row),
+            origin_city: snapshot ? snapshot.origin_city : null,
+            destination_city: snapshot ? snapshot.destination_city : null,
+            departure_at: snapshot ? snapshot.departure_at : null };
+          if (actor.role === 'ADMIN') { item.customer_id = row.customer_id; }
+          return item;
+        }),
         pagination: { page: query.page, limit: query.limit, has_more: hasMore }
       };
     });

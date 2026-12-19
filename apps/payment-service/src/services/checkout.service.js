@@ -77,7 +77,7 @@ function createCheckoutService({
 
       const remainingMicros = mysqlUtcToEpochMicros(attempt.booking_expires_at) - mysqlUtcToEpochMicros(nowUtc);
       const remainingMinutes = Math.floor(Number(remainingMicros / 1_000_000n) / 60);
-      if (remainingMinutes < 1) {
+      if (remainingMinutes < 5) {
         await paymentRepo.markAttemptLocalCancelled(conn, { paymentId: attempt.id, nowUtc });
         await jobRepo.completeJobConditional(conn, {
           jobId: job.id,

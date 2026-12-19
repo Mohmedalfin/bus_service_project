@@ -145,7 +145,7 @@ Setelah itu, lengkapi nilai pada file `.env` masing-masing service:
 | **payment-service** | `3005` | `apps/payment-service/.env` | `payment_db` | `DB_USER` & `DB_PASSWORD` (`payment.runtime`), `ACCESS_JWT_PUBLIC_KEYS_FILE`, `SERVICE_TRUST_REGISTRY_FILE`, `SERVICE_SIGNING_KEY_FILE=../../keys/payment-service-private.pem`, `SERVICE_SIGNING_KID=payment-svc-dev-v1`, `CHECKOUT_ENCRYPTION_KEYS_FILE=../../keys/checkout-encryption-keys.json`, `CHECKOUT_ACTIVE_KEY_ID=chk-dev-v1`, + **Midtrans Sandbox** (lihat §5.2) |
 | **ticket-service** | `3006` | `apps/ticket-service/.env` | `ticket_db` | `DB_USER` & `DB_PASSWORD` (`ticket.runtime`), `ACCESS_JWT_PUBLIC_KEYS_FILE`, `SERVICE_TRUST_REGISTRY_FILE`, `SERVICE_SIGNING_KEY_FILE=../../keys/ticket-service-private.pem`, `SERVICE_SIGNING_KID=ticket-svc-dev-v1` |
 | **ticket-validation-service** | `3007` | `apps/ticket-validation-service/.env` | *(tidak ada)* | `ACCESS_JWT_PUBLIC_KEYS_FILE=../../keys/access-public-keys.json`, `SERVICE_SIGNING_KEY_FILE=../../keys/ticket-validation-service-private.pem`, `SERVICE_SIGNING_KID=ticket-val-svc-dev-v1` |
-| **aggregation-service** | `3008` | `apps/aggregation-service/.env` | *(tidak ada)* | *(aktif di Phase 08)* |
+| **aggregation-service** | `3008` | `apps/aggregation-service/.env` | *(tidak ada)* | `ACCESS_JWT_PUBLIC_KEYS_FILE=../../keys/access-public-keys.json`, `SERVICE_SIGNING_KEY_FILE=../../keys/aggregation-service-private.pem`, `SERVICE_SIGNING_KID=agg-svc-dev-v1`; Gateway mengaktifkan `aggregation-service` |
 
 ### 5.2. Konfigurasi Midtrans Sandbox (`apps/payment-service/.env`)
 

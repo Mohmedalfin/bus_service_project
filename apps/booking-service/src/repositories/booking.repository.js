@@ -250,7 +250,12 @@ async function queryMetrics(conn, { startUtc, endUtc }) {
     [startUtc, endUtc]
   );
   const r = rows[0] || {};
+  const [confirmedRows] = await conn.execute(
+    'SELECT COUNT(*) AS count FROM bookings WHERE confirmed_at >= ? AND confirmed_at < ?',
+    [startUtc, endUtc]
+  );
   return {
+    booking_confirmed: Number(confirmedRows[0].count),
     total_bookings: Number(r.total_bookings || 0),
     creating_bookings: Number(r.creating_bookings || 0),
     pending_payment_bookings: Number(r.pending_payment_bookings || 0),

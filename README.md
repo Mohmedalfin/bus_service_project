@@ -2,7 +2,7 @@
 
 Backend sistem pemesanan tiket travel dan bus terjadwal dengan Express.js, MySQL, REST API, dan Midtrans Sandbox. Dikembangkan sebagai studi kasus tugas kelompok arsitektur microservices kategori E-commerce.
 
-**Status project: Phase 00 scaffold aktif (`READY_FOR_REVIEW`).** Monorepo npm workspaces, 9 proses Express scaffold (`:3000–3008`), shared utilities (`packages/shared-utils`), `.env.example` per service, lint/test/smoke scripts, serta file migrasi SQL awal sudah tersedia. Endpoint bisnis (`/api/v1/*`, `/internal/v1/*`), DB runtime pool, autentikasi JWT, dan integrasi Midtrans belum diaktifkan hingga fase pemiliknya.
+**Status project:** implementasi backend hingga Aggregation Service tersedia. Status review, bukti test dan batasan integrasi ada di `docs/progress/development-progress.md`; Phase 09 belum dimulai.
 
 ## 1. Overview
 
@@ -270,7 +270,7 @@ Spesifikasi detail, kontrol per service, dan diagram keamanan berada pada PRD ke
 | 05 | Booking Service | NOT_STARTED |
 | 06 | Payment Service | NOT_STARTED |
 | 07 | Ticket dan Ticket Validation Service | NOT_STARTED |
-| 08 | Aggregation Service | NOT_STARTED |
+| 08 | Aggregation Service | READY_FOR_REVIEW |
 | 09 | Integration and testing | NOT_STARTED |
 | 10 | Final audit and demo readiness | NOT_STARTED |
 
@@ -286,3 +286,13 @@ Ketika dokumen perancangan dan implementasi dibuat, simpan sesuai struktur `docs
 
 Setelah dokumentasi utama ini ditinjau, susun `docs/prd/00-project-overview.md`, kemudian kebutuhan produk, aturan bisnis, arsitektur, database, API contract, keamanan, process flow, dan roadmap. Implementasi kode baru dimulai setelah spesifikasi yang diperlukan disetujui.
 # bus_service_project
+
+## Aggregation Service (Phase 08)
+
+Delapan endpoint GET melalui Gateway: `/api/v1/trips`, `/trips/:schedule_id`, `/trips/:schedule_id/seats`, `/bookings`, `/bookings/:booking_id`, `/admin/bookings`, `/admin/dashboard`, dan `/operator/schedules/:schedule_id/manifest` (semua memakai prefix `/api/v1`). Service tidak mempunyai database dan hanya membaca 14 kontrak internal resmi.
+
+Jalankan `npm.cmd run keys:dev` untuk menambahkan kunci Aggregation dan scope baca pada registry tanpa meregenerasi kunci service yang lengkap. Pada `apps/aggregation-service/.env`, isi `ACCESS_JWT_PUBLIC_KEYS_FILE=../../keys/access-public-keys.json`, `SERVICE_SIGNING_KEY_FILE=../../keys/aggregation-service-private.pem`, dan `SERVICE_SIGNING_KID=agg-svc-dev-v1`. Aktifkan `aggregation-service` pada `GATEWAY_ENABLED_OWNERS`. Restart service pemilik dan Gateway agar registry/config terbaru dimuat. Tidak ada migration Phase 08.
+
+Search menerima kota, tanggal WIB, pagination dan filter BUS/TRAVEL opsional. Detail booking memerlukan Payment dan Ticket; kegagalan live Transport ditandai sebagai sumber tidak tersedia dengan snapshot historis tetap utuh. Dashboard memakai periode WIB setengah terbuka `from`/`to`, maksimum 366 hari; sumber gagal menghasilkan metrik `null`, sedangkan nol hanya berasal dari pembacaan yang berhasil. Manifest memerlukan operator aktif yang ditugaskan dan mencakup tiket ISSUED/USED dengan metadata `ISSUED_TICKETS`.
+
+Koleksi demonstrasi: `postman/aggregation-service.postman_collection.json`. Verifikasi terfokus: `npm.cmd --workspace @travel-booking/aggregation-service test` dan `node --test tests/database/phase08-aggregation.test.js`. Test database memakai schema test yang sudah diprovision; suite berjalan berurutan karena berbagi antrean recovery. Skenario race di dalam suite tetap paralel.

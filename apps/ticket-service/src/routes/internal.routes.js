@@ -42,7 +42,7 @@ function createInternalRouter({ internalController, requireInternalService }) {
   router.get(
     '/bookings/:booking_id/projection',
     noBody,
-    requireInternalService({ expectedScope: 'INT-30', requireActor: true, allowedActorRoles: ['CUSTOMER'] }),
+    requireInternalService({ expectedScope: 'INT-30', requireActor: true, allowedActorRoles: ['CUSTOMER', 'ADMIN'] }),
     internalController.getBookingProjection
   );
 

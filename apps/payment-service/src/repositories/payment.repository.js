@@ -324,15 +324,11 @@ async function queryMetrics(conn, { startUtc, endUtc }) {
     `SELECT COUNT(*) AS success_without_paid_at_count
      FROM payment_attempts
      WHERE status = 'SUCCESS'
-       AND paid_at IS NULL
-       AND verified_at >= ?
-       AND verified_at < ?`,
-    [startUtc, endUtc]
+       AND paid_at IS NULL`
   );
   const [caseRows] = await conn.execute(
     `SELECT
-       COUNT(*) AS total_cases,
-       SUM(CASE WHEN status IN ('OPEN', 'NEEDS_REVIEW') THEN 1 ELSE 0 END) AS open_cases
+       COUNT(*) AS total_cases
      FROM payment_cases
      WHERE detected_at >= ? AND detected_at < ?`,
     [startUtc, endUtc]
@@ -341,12 +337,13 @@ async function queryMetrics(conn, { startUtc, endUtc }) {
   const p = payRows[0] || {};
   const m = missingRows[0] || {};
   const c = caseRows[0] || {};
+  const [openRows] = await conn.execute("SELECT COUNT(*) AS count FROM payment_cases WHERE status IN ('OPEN', 'NEEDS_REVIEW')");
   return {
     verified_success_count: Number(p.verified_success_count || 0),
     verified_success_amount: Number(BigInt(p.verified_success_amount || 0)),
     success_without_paid_at_count: Number(m.success_without_paid_at_count || 0),
     total_cases: Number(c.total_cases || 0),
-    open_cases: Number(c.open_cases || 0)
+    open_cases: Number(openRows[0].count)
   };
 }
 

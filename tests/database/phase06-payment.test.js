@@ -115,6 +115,7 @@ function signedInternalRequest(baseUrl, {
 
 function createMidtransStubServer() {
   const orders = new Map();
+  const sessions = new Map();
   const server = http.createServer((req, res) => {
     const chunks = [];
     req.on('data', (c) => chunks.push(c));
@@ -127,6 +128,7 @@ function createMidtransStubServer() {
         const orderId = body.transaction_details.order_id;
         const grossAmount = body.transaction_details.gross_amount;
         const token = `snap-tok-${crypto.randomBytes(6).toString('hex')}`;
+        sessions.set(token, { canceled_at: null });
         orders.set(orderId, {
           order_id: orderId,
           transaction_id: `tx-${crypto.randomBytes(6).toString('hex')}`,
@@ -144,6 +146,13 @@ function createMidtransStubServer() {
         return;
       }
 
+      const sessionMatch = /^\/snap\/v1\/transactions\/([^/]+)\/cancel$/.exec(req.url || '');
+      if (req.method === 'POST' && sessionMatch && sessions.has(sessionMatch[1])) {
+        const session = sessions.get(sessionMatch[1]);
+        session.canceled_at = session.canceled_at || new Date().toISOString();
+        res.end(JSON.stringify(session));
+        return;
+      }
       const statusMatch = /^\/v2\/([^/]+)\/status$/.exec(req.url || '');
       if (req.method === 'GET' && statusMatch) {
         const orderId = decodeURIComponent(statusMatch[1]);

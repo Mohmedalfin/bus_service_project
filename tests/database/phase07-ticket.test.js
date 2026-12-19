@@ -2,6 +2,11 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const crypto = require('node:crypto');
+const fs = require('node:fs');
+const { createWebhookRelay } = require('../../scripts/sandbox-webhook-relay');
+const liveSandbox = process.env.RUN_MIDTRANS_SANDBOX === '1';
+const withAggregation = process.env.TEST_AGGREGATION === '1';
+const sandboxConfig = liveSandbox ? require('dotenv').parse(fs.readFileSync('apps/payment-service/.env')) : {};
 const argon2 = require('argon2');
 const {
   createLogger,
@@ -241,14 +246,14 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
       'payment-service': { scopes: ['INT-03', 'INT-15', 'INT-16'], keys: { 'pm-k1': paymentPair.publicKey } },
       'ticket-service': { scopes: ['INT-03', 'INT-12', 'INT-13', 'INT-17', 'INT-18'], keys: { 'tk-k1': ticketPair.publicKey } },
       'ticket-validation-service': { scopes: ['INT-03', 'INT-13', 'INT-28', 'INT-29'], keys: { 'tv-k1': ticketValPair.publicKey } },
-      'aggregation-service': { scopes: ['INT-30', 'INT-31', 'INT-32'], keys: { 'ag-k1': aggPair.publicKey } }
+      'aggregation-service': { scopes: ['INT-03', 'INT-04', 'INT-05', 'INT-06', 'INT-12', 'INT-14', 'INT-18', 'INT-19', 'INT-20', 'INT-24', 'INT-25', 'INT-30', 'INT-31', 'INT-32'], keys: { 'ag-k1': aggPair.publicKey } }
     }
   });
   const checkoutKeyRing = createCheckoutKeyRing({
     keysByKid: { 'chk-k1': crypto.randomBytes(32) },
     activeKeyId: 'chk-k1'
   });
-  const midtransServerKey = 'SB-Mid-server-phase07-test-key';
+  const midtransServerKey = liveSandbox ? sandboxConfig.MIDTRANS_SERVER_KEY : 'SB-Mid-server-phase07-test-key';
 
   const silentLogger = (name) => createLogger({ serviceName: name, level: 'error', sink: () => {} });
   const midtransStub = createMidtransStubServer();
@@ -322,8 +327,8 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
     const transportUrl = await boot(createTransportApp({ config: transportCfg, logger: silentLogger('transport-service') }), transportCfg, 'transport-service');
 
     // Fixed test ports resolve the Booking/Payment/Ticket dependency cycle.
-    const payPort = 3105;
-    const tktPort = 3106;
+    const payPort = withAggregation ? 48005 : 3105;
+    const tktPort = withAggregation ? 48006 : 3106;
     const paymentUrl = `http://127.0.0.1:${payPort}`;
     const ticketUrl = `http://127.0.0.1:${tktPort}`;
 
@@ -358,11 +363,12 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
         PORT: String(payPort),
         USER_SERVICE_URL: userUrl,
         BOOKING_SERVICE_URL: bookingUrl,
-        MIDTRANS_SNAP_ORIGIN: midtransOrigin,
-        MIDTRANS_API_ORIGIN: midtransOrigin,
+        MIDTRANS_SNAP_ORIGIN: liveSandbox ? 'https://app.sandbox.midtrans.com' : midtransOrigin,
+        MIDTRANS_API_ORIGIN: liveSandbox ? 'https://api.sandbox.midtrans.com' : midtransOrigin,
+        MIDTRANS_NOTIFICATION_URL: liveSandbox ? process.env.MIDTRANS_NOTIFICATION_URL : '',
         MIDTRANS_SERVER_KEY: midtransServerKey,
         MIDTRANS_ENABLED_PAYMENTS: 'bca_va',
-        MIDTRANS_SIGNATURE_SECRET_KEY: midtransServerKey,
+        MIDTRANS_SIGNATURE_SECRET_KEY: liveSandbox ? sandboxConfig.MIDTRANS_SIGNATURE_SECRET_KEY : midtransServerKey,
         DB_HOST,
         DB_PORT: String(DB_PORT),
         DB_NAME: 'payment_db_test',
@@ -415,12 +421,25 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
     });
     const ticketValUrl = await boot(createTicketValApp({ config: ticketValCfg, logger: silentLogger('ticket-validation-service') }), ticketValCfg, 'ticket-validation-service');
 
+    let aggregationUrl;
+    if (withAggregation) {
+      const aggregationConfig = require('../../apps/aggregation-service/src/config/env').loadConfig({
+        loadEnvFile: false,
+        env: { NODE_ENV: 'test', USER_SERVICE_URL: userUrl, TRANSPORT_SERVICE_URL: transportUrl,
+          BOOKING_SERVICE_URL: bookingUrl, PAYMENT_SERVICE_URL: paymentUrl, TICKET_SERVICE_URL: ticketUrl },
+        accessJwtKeyRing: accessKeyRing, serviceSigningKey: { kid: 'ag-k1', privateKeyPem: aggPair.privateKey }
+      });
+      const aggregationApp = require('../../apps/aggregation-service/src/app').createApp({ config: aggregationConfig, logger: silentLogger('aggregation-service') });
+      aggregationUrl = await boot(aggregationApp, aggregationConfig, 'aggregation-service');
+    }
+
     const gatewayCfg = loadGatewayConfig({
       loadEnvFile: false,
       env: {
         NODE_ENV: 'test',
         PORT: '3000',
-        GATEWAY_ENABLED_OWNERS: 'auth-service,user-service,transport-service,booking-service,payment-service,ticket-service,ticket-validation-service',
+        GATEWAY_ENABLED_OWNERS: 'auth-service,user-service,transport-service,booking-service,payment-service,ticket-service,ticket-validation-service' + (withAggregation ? ',aggregation-service' : ''),
+        AGGREGATION_SERVICE_URL: aggregationUrl || 'http://127.0.0.1:3008',
         AUTH_SERVICE_URL: authUrl,
         USER_SERVICE_URL: userUrl,
         TRANSPORT_SERVICE_URL: transportUrl,
@@ -432,6 +451,16 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
       accessJwtKeyRing: accessKeyRing
     });
     const gatewayUrl = await boot(createGatewayApp({ config: gatewayCfg, logger: silentLogger('api-gateway') }), gatewayCfg, 'api-gateway');
+
+    if (liveSandbox) {
+      assert.ok(process.env.MIDTRANS_NOTIFICATION_URL, 'A temporary HTTPS webhook URL is required');
+      const relay = createWebhookRelay({ gatewayOrigin: gatewayUrl });
+      await new Promise((resolve, reject) => {
+        relay.once('error', reject);
+        relay.listen(3999, '127.0.0.1', resolve);
+      });
+      running.push({ close: () => new Promise((resolve) => relay.close(resolve)) });
+    }
 
     // Verify readiness of both new Phase 07 services
     assert.equal((await rawHttpRequest(ticketUrl, { path: '/health/ready' })).status, 200);
@@ -571,22 +600,45 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
     const [[attempt]] = await paymentDbConn.execute('SELECT provider_order_id FROM payment_attempts WHERE booking_id = ?', [bookingId]);
     const providerOrderId = attempt.provider_order_id;
 
-    midtransStub.setOrderStatus(providerOrderId, {
-      transaction_status: 'settlement',
-      status_code: '200',
-      fraud_status: 'accept',
-      settlement_time: bkRes.json.data.held_at
-    });
-    const whRes = await rawHttpRequest(gatewayUrl, {
-      method: 'POST',
-      path: '/api/v1/webhooks/midtrans',
-      body: buildWebhookPayload({
-        orderId: providerOrderId,
-        grossAmount: '300000.00',
-        serverKey: midtransServerKey
-      })
-    });
-    assert.equal(whRes.status, 200, whRes.text);
+    if (liveSandbox) {
+      const checkoutUrl = payInitRes.json.data.checkout.redirect_url;
+      fs.writeFileSync('secrets/live-sandbox-session.json', JSON.stringify({ booking_id: bookingId, order_id: providerOrderId, checkout_url: checkoutUrl }));
+      fs.writeFileSync('secrets/live-sandbox-checkout.html', '<meta http-equiv="refresh" content="0;url=' + checkoutUrl + '">');
+      process.stdout.write('LIVE_SANDBOX_CHECKOUT_READY: open secrets/live-sandbox-checkout.html and use the official bank simulator.\n');
+      const deadline = Date.now() + 8 * 60 * 1000;
+      let issued = false;
+      while (Date.now() < deadline) {
+        await paymentApp.locals.recoveryWorker.runPollOnce();
+        await bookingApp.locals.recoveryWorker.runPollOnce();
+        const [[current]] = await bookingDbConn.execute('SELECT status, issuance_status FROM bookings WHERE id = ?', [bookingId]);
+        if (current.status === 'CONFIRMED' && current.issuance_status === 'ISSUED') {
+          issued = true;
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+      }
+      assert.equal(issued, true, 'Live webhook did not produce CONFIRMED/ISSUED before timeout');
+      const [[webhooks]] = await paymentDbConn.execute("SELECT COUNT(*) AS count FROM provider_observations WHERE provider_order_id = ? AND source = 'WEBHOOK' AND verification_result = 'VERIFIED'", [providerOrderId]);
+      assert.ok(Number(webhooks.count) > 0, 'A real verified webhook is required');
+    } else {
+      midtransStub.setOrderStatus(providerOrderId, {
+        transaction_status: 'settlement',
+        status_code: '200',
+        fraud_status: 'accept',
+        settlement_time: bkRes.json.data.held_at
+      });
+      const whRes = await rawHttpRequest(gatewayUrl, {
+        method: 'POST',
+        path: '/api/v1/webhooks/midtrans',
+        body: buildWebhookPayload({
+          orderId: providerOrderId,
+          grossAmount: '300000.00',
+          serverKey: midtransServerKey
+        })
+      });
+      assert.equal(whRes.status, 200, whRes.text);
+
+    }
 
     // Drive payment delivery worker + booking fulfillment worker (FINALIZE -> ISSUE_TICKETS)
     await paymentApp.locals.recoveryWorker.runPollOnce();
@@ -788,6 +840,25 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
     assert.equal(metricsRes.status, 200, metricsRes.text);
     assert.ok(metricsRes.json.data.tickets_issued >= 2);
     assert.ok(metricsRes.json.data.checkins >= 1);
+    if (withAggregation) {
+      await require('./helpers/phase08-assertions').verifyAggregation({
+        gatewayUrl, rawHttpRequest, adminToken, customerToken, otherCustToken, operatorToken,
+        unassignedOpToken, bookingId, scheduleId, departureAt, bookingDbConn, transportDbConn,
+        paymentDbConn, ticketDbConn, transportUrl, signedInternalRequest, aggPair, adminClaims,
+        liveSandbox
+      });
+    }
+
+    if (liveSandbox) {
+      fs.writeFileSync('secrets/live-sandbox-evidence.json', JSON.stringify({
+        verified_at: new Date().toISOString(), booking_id: bookingId, order_id: providerOrderId,
+        provider: 'MIDTRANS_SANDBOX', webhook_verified: true, booking_status: 'CONFIRMED',
+        issuance_status: 'ISSUED', ticket_count: 2, concurrent_checkin_winners: 1,
+        issuance_replay: 'PASS', ownership: 'PASS', manifest: 'PASS', metrics: 'PASS',
+        aggregation_read_suite: withAggregation ? 'PASS' : 'NOT_RUN'
+      }, null, 2));
+    }
+
   } finally {
     try {
       // Cleanup test rows across all 5 *_test schemas

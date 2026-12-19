@@ -20,7 +20,9 @@ if (files.length === 0) {
   process.exit(1);
 }
 
-const result = spawnSync(process.execPath, ['--test', ...files], {
+// Suites share test schemas and recovery job queues; keep suites isolated in time.
+// Concurrency scenarios still run parallel requests/connections inside each suite.
+const result = spawnSync(process.execPath, ['--test', '--test-concurrency=1', ...files], {
   cwd: ROOT_DIR,
   env: { ...process.env, NODE_ENV: 'test' },
   stdio: 'inherit'

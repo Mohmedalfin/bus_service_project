@@ -1,0 +1,144 @@
+{
+  "info": {
+    "name": "Aggregation Service - Phase 08",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Read-only Gateway requests. Set role tokens from login locally; never export token values. Availability is advisory and does not reserve a seat."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:3000"
+    },
+    {
+      "key": "origin_city",
+      "value": "Jakarta"
+    },
+    {
+      "key": "destination_city",
+      "value": "Bandung"
+    },
+    {
+      "key": "departure_date",
+      "value": "2026-12-20"
+    },
+    {
+      "key": "schedule_id",
+      "value": ""
+    },
+    {
+      "key": "booking_id",
+      "value": ""
+    },
+    {
+      "key": "customer_token",
+      "value": ""
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "operator_token",
+      "value": ""
+    },
+    {
+      "key": "from",
+      "value": "2026-12-20"
+    },
+    {
+      "key": "to",
+      "value": "2026-12-21"
+    }
+  ],
+  "item": [
+    {
+      "name": "PUB-26 Search",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/trips?origin_city={{origin_city}}&destination_city={{destination_city}}&date={{departure_date}}&page=1&limit=20"
+      }
+    },
+    {
+      "name": "PUB-27 Trip detail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/trips/{{schedule_id}}"
+      }
+    },
+    {
+      "name": "PUB-28 Seats",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/trips/{{schedule_id}}/seats"
+      }
+    },
+    {
+      "name": "PUB-43 Customer history",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/bookings?page=1&limit=20"
+      }
+    },
+    {
+      "name": "PUB-44 Booking detail",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/bookings/{{booking_id}}"
+      }
+    },
+    {
+      "name": "PUB-45 Admin booking list",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/admin/bookings?page=1&limit=20"
+      }
+    },
+    {
+      "name": "PUB-46 Dashboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/admin/dashboard?from={{from}}&to={{to}}"
+      }
+    },
+    {
+      "name": "PUB-47 Operator manifest",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{operator_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/operator/schedules/{{schedule_id}}/manifest?page=1&limit=20"
+      }
+    }
+  ]
+}

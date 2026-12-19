@@ -37,6 +37,7 @@ function createApp(options = {}) {
     serverKey: config.midtransServerKey,
     signatureSecretKey: config.midtransSignatureSecretKey,
     enabledPayments: config.midtransEnabledPayments,
+    notificationUrl: config.midtransNotificationUrl,
     timeoutMs: config.providerHttpTimeoutMs,
     nodeEnv: config.nodeEnv
   });
@@ -65,6 +66,7 @@ function createApp(options = {}) {
     db,
     midtransClient,
     notificationService,
+    checkoutKeyRing: config.checkoutKeyRing,
     maxAutoAttempts: config.recoveryMaxAutoAttempts,
     backoffBaseMs: config.recoveryBackoffBaseMs,
     backoffMaxMs: config.recoveryBackoffMaxMs

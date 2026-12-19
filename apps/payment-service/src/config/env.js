@@ -146,6 +146,20 @@ function loadConfig(options = {}) {
   const bookingServiceUrl = parseFixedLoopbackOrigin(merged.BOOKING_SERVICE_URL ?? 'http://127.0.0.1:3004', 'BOOKING_SERVICE_URL');
   const midtransSnapOrigin = parseMidtransOrigin(merged.MIDTRANS_SNAP_ORIGIN ?? DEFAULT_MIDTRANS_SNAP_ORIGIN, 'MIDTRANS_SNAP_ORIGIN', base.nodeEnv);
   const midtransApiOrigin = parseMidtransOrigin(merged.MIDTRANS_API_ORIGIN ?? DEFAULT_MIDTRANS_API_ORIGIN, 'MIDTRANS_API_ORIGIN', base.nodeEnv);
+  const midtransNotificationUrl = String(merged.MIDTRANS_NOTIFICATION_URL || '').trim();
+  if (midtransNotificationUrl) {
+    let url;
+    try {
+      url = new URL(midtransNotificationUrl);
+    } catch (_err) {
+      throw new ConfigError('MIDTRANS_NOTIFICATION_URL', 'must be a public HTTPS webhook URL');
+    }
+    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash
+      || url.port || !url.hostname.includes('.') || /^[\d.]+$/.test(url.hostname)
+      || url.hostname.endsWith('.localhost') || url.pathname !== '/api/v1/webhooks/midtrans') {
+      throw new ConfigError('MIDTRANS_NOTIFICATION_URL', 'must be a public HTTPS URL for /api/v1/webhooks/midtrans');
+    }
+  }
 
   const internalHttpTimeoutMs = parseStrictInt(merged.INTERNAL_HTTP_TIMEOUT_MS ?? 3000, 'INTERNAL_HTTP_TIMEOUT_MS', { min: 100, max: 30000 });
   const providerHttpTimeoutMs = parseStrictInt(merged.PROVIDER_HTTP_TIMEOUT_MS ?? 10000, 'PROVIDER_HTTP_TIMEOUT_MS', { min: 100, max: 30000 });
@@ -219,6 +233,7 @@ function loadConfig(options = {}) {
     midtransEnv,
     midtransSnapOrigin,
     midtransApiOrigin,
+    midtransNotificationUrl,
     midtransMerchantId,
     midtransServerKey,
     midtransSignatureSecretKey,

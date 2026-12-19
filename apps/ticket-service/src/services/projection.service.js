@@ -9,7 +9,7 @@ function createProjectionService({ db, internalClients }) {
       actorClaims: actor.claims,
       context
     });
-    if (projection.customer_id && projection.customer_id !== actor.id) {
+    if (actor.role !== 'ADMIN' && projection.customer_id && projection.customer_id !== actor.id) {
       throw new AppError({
         code: 'NOT_FOUND',
         message: 'Pemesanan tidak ditemukan.',
@@ -19,7 +19,7 @@ function createProjectionService({ db, internalClients }) {
     }
 
     const rows = await db.withConnection((conn) => ticketRepo.listTicketsByBookingId(conn, bookingId));
-    const ownedRows = rows.filter((row) => row.customer_id === actor.id);
+    const ownedRows = rows.filter((row) => actor.role === 'ADMIN' || row.customer_id === actor.id);
     return {
       booking_id: bookingId,
       tickets: ownedRows.map(ticketRepo.toTicketSummaryDto)

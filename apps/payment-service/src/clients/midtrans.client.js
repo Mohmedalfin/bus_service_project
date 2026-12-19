@@ -80,13 +80,16 @@ function validateCheckoutUrl(rawUrl, nodeEnv) {
   return rawUrl;
 }
 
-function sendProviderHttp({ origin, method, targetPath, serverKey, bodyObject = null, timeoutMs = 10000 }) {
+function sendProviderHttp({ origin, method, targetPath, serverKey, bodyObject = null, timeoutMs = 10000, notificationUrl = null }) {
   const rawBody = bodyObject === null ? Buffer.alloc(0) : Buffer.from(JSON.stringify(bodyObject), 'utf8');
   const basicAuth = Buffer.from(`${serverKey}:`, 'utf8').toString('base64');
   const headers = {
     accept: 'application/json',
     authorization: `Basic ${basicAuth}`
   };
+  if (notificationUrl) {
+    headers['x-override-notification'] = notificationUrl;
+  }
   if (bodyObject !== null) {
     headers['content-type'] = 'application/json; charset=utf-8';
     headers['content-length'] = String(rawBody.length);
@@ -172,10 +175,14 @@ function createMidtransClient({
   serverKey,
   signatureSecretKey,
   enabledPayments = [],
+  notificationUrl = null,
   timeoutMs = 10000,
   nodeEnv = 'development'
 }) {
   async function createCheckout({ orderId, grossAmount, startTimeMysqlUtc, durationMinutes }) {
+    if (!Number.isInteger(durationMinutes) || durationMinutes < 5) {
+      throw new AppError({ code: 'INVALID_STATE', message: 'Sisa waktu checkout kurang dari minimum lima menit.', statusCode: 409, retryable: false });
+    }
     if (!serverKey) {
       throw new AppError({ code: 'UPSTREAM_UNAVAILABLE', message: 'MIDTRANS_SERVER_KEY belum dikonfigurasi.', statusCode: 503, retryable: false });
     }
@@ -207,6 +214,7 @@ function createMidtransClient({
       targetPath: '/snap/v1/transactions',
       serverKey,
       bodyObject: payload,
+      notificationUrl,
       timeoutMs
     });
 
@@ -261,24 +269,53 @@ function createMidtransClient({
     });
   }
 
-  async function closeCheckout({ orderId }) {
+  async function closeCheckout({ orderId, checkoutToken = null, sessionProof = null }) {
     if (!serverKey) {
       throw new AppError({ code: 'UPSTREAM_UNAVAILABLE', message: 'MIDTRANS_SERVER_KEY belum dikonfigurasi.', statusCode: 503, retryable: false });
     }
     const encodedOrderId = encodeURIComponent(orderId);
-    try {
-      await sendProviderHttp({
-        origin: apiOrigin,
+    const initial = await queryStatus(orderId);
+    if (initial.found && ['settlement', 'capture'].includes(initial.raw.transaction_status)) {
+      return { ...initial, statusVerified: true, sessionProof };
+    }
+
+    let proof = sessionProof;
+    if (!proof && checkoutToken) {
+      const response = await sendProviderHttp({
+        origin: snapOrigin,
         method: 'POST',
-        targetPath: `/v2/${encodedOrderId}/cancel`,
+        targetPath: `/snap/v1/transactions/${encodeURIComponent(checkoutToken)}/cancel`,
         serverKey,
         bodyObject: {},
         timeoutMs
       });
-    } catch (_err) {
-      // Never treat cancel HTTP response alone as proof; always query authoritative status next.
+      const canceledAt = response.json && response.json.canceled_at;
+      const alreadyCanceled = response.json && Array.isArray(response.json.error_messages)
+        && response.json.error_messages.includes('token already canceled');
+      if (response.statusCode === 200 && typeof canceledAt === 'string' && Number.isFinite(Date.parse(canceledAt))) {
+        proof = { state: 'CANCELLED', canceled_at: canceledAt };
+      } else if (alreadyCanceled && response.statusCode >= 400 && response.statusCode < 500) {
+        proof = { state: 'CANCELLED', canceled_at: null };
+      }
     }
-    return queryStatus(orderId);
+    try {
+      let current = await queryStatus(orderId);
+      if (current.found && current.raw.transaction_status === 'pending') {
+        await sendProviderHttp({
+          origin: apiOrigin,
+          method: 'POST',
+          targetPath: `/v2/${encodedOrderId}/cancel`,
+          serverKey,
+          bodyObject: {},
+          timeoutMs
+        });
+        current = await queryStatus(orderId);
+      }
+      return { ...current, statusVerified: true, sessionProof: proof };
+    } catch (err) {
+      // Keep session evidence when status lookup times out; neither alone permits release.
+      return { found: false, raw: null, statusVerified: false, sessionProof: proof, errorCode: err.code };
+    }
   }
 
   function verifyNotification(payload) {

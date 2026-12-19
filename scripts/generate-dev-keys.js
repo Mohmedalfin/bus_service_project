@@ -33,6 +33,7 @@ function main() {
   const trustRegistryPath = path.join(KEYS_DIR, 'service-trust-registry.json');
 
   if (!force && fs.existsSync(ticketSvcPrivPath) && fs.existsSync(ticketValSvcPrivPath) && fs.existsSync(checkoutKeysPath)) {
+    ensureAggregationKey();
     process.stdout.write('Dev keys already exist in keys/. Pass --force to regenerate.\n');
     return;
   }
@@ -94,8 +95,26 @@ function main() {
     }
   };
   writeFileSecure(trustRegistryPath, `${JSON.stringify(serviceTrustRegistry, null, 2)}\n`, { mode: 0o644 });
+  ensureAggregationKey({ force });
 
   process.stdout.write('Generated local development RSA-2048 & AES-256 keys in keys/ (gitignored).\n');
+}
+
+function ensureAggregationKey({ force = false } = {}) {
+  const privatePath = path.join(KEYS_DIR, 'aggregation-service-private.pem');
+  if (force || !fs.existsSync(privatePath)) { writeFileSecure(privatePath, generateRsaKeyPair().privateKey); }
+  const publicKey = crypto.createPublicKey(fs.readFileSync(privatePath)).export({ type: 'spki', format: 'pem' });
+  const registryPath = path.join(KEYS_DIR, 'service-trust-registry.json');
+  const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+  const existing = registry.callers['aggregation-service'];
+  if (existing && existing.keys['agg-svc-dev-v1'] && existing.keys['agg-svc-dev-v1'] !== publicKey) {
+    throw new Error('Aggregation key differs from the existing trust registry');
+  }
+  registry.callers['aggregation-service'] = {
+    scopes: ['INT-03', 'INT-04', 'INT-05', 'INT-06', 'INT-12', 'INT-14', 'INT-18', 'INT-19', 'INT-20', 'INT-24', 'INT-25', 'INT-30', 'INT-31', 'INT-32'],
+    keys: { ...(existing ? existing.keys : {}), 'agg-svc-dev-v1': publicKey }
+  };
+  writeFileSecure(registryPath, `${JSON.stringify(registry, null, 2)}\n`, { mode: 0o644 });
 }
 
 if (require.main === module) {
