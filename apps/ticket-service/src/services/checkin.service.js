@@ -50,14 +50,14 @@ function createCheckinService({ db, internalClients, checkinWindowMinutes = 60 }
       context
     });
 
-    const nowUtc = await ticketRepo.getDbUtcNow(db.pool);
+    const nowUtc = await db.withConnection((conn) => ticketRepo.getDbUtcNow(conn));
     const checkedAt = formatUtcTimestamp(nowUtc);
     const qrBuffer = decodeCanonicalQr(input.qrCode);
     if (!qrBuffer) {
       return { valid: false, reason_code: 'TICKET_INVALID', ticket: null, checked_at: checkedAt };
     }
 
-    const ticket = await ticketRepo.findTicketByQr(db.pool, qrBuffer);
+    const ticket = await db.withConnection((conn) => ticketRepo.findTicketByQr(conn, qrBuffer));
     if (!ticket || ticket.schedule_id !== input.scheduleId) {
       return { valid: false, reason_code: 'TICKET_INVALID', ticket: null, checked_at: checkedAt };
     }
@@ -203,10 +203,10 @@ function createCheckinService({ db, internalClients, checkinWindowMinutes = 60 }
       });
     } catch (err) {
       if (err && err.code === 'ER_DUP_ENTRY') {
-        const existingCheckin = await ticketRepo.findCheckinById(db.pool, command.operationId);
+        const existingCheckin = await db.withConnection((conn) => ticketRepo.findCheckinById(conn, command.operationId));
         if (existingCheckin) {
-          const ticket = await ticketRepo.findTicketByQr(db.pool, command.qrBuffer);
-          return verifyReplayOrConflict(db.pool, { existingCheckin, command, actor, ticket });
+          const ticket = await db.withConnection((conn) => ticketRepo.findTicketByQr(conn, command.qrBuffer));
+          return db.withConnection((conn) => verifyReplayOrConflict(conn, { existingCheckin, command, actor, ticket }));
         }
         throw new AppError({
           code: 'TICKET_ALREADY_USED',

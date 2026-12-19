@@ -18,7 +18,7 @@ function createTicketService({ db, internalClients }) {
       });
     }
 
-    const rows = await ticketRepo.listTicketsByBookingId(db.pool, bookingId);
+    const rows = await db.withConnection((conn) => ticketRepo.listTicketsByBookingId(conn, bookingId));
     const ownedRows = rows.filter((row) => row.customer_id === actor.id);
     return {
       booking_id: bookingId,
@@ -28,10 +28,10 @@ function createTicketService({ db, internalClients }) {
   }
 
   async function getOwnerTicketDetail({ ticketId, actor }) {
-    const row = await ticketRepo.findTicketByIdAndCustomer(db.pool, {
+    const row = await db.withConnection((conn) => ticketRepo.findTicketByIdAndCustomer(conn, {
       ticketId,
       customerId: actor.id
-    });
+    }));
     if (!row) {
       throw new AppError({
         code: 'NOT_FOUND',

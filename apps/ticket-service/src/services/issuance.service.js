@@ -170,7 +170,7 @@ function createIssuanceService({ db, internalClients }) {
   }
 
   async function issueTickets({ command, context }) {
-    const existing = await resolveExistingIssuance(db.pool, command);
+    const existing = await db.withConnection((conn) => resolveExistingIssuance(conn, command));
     if (existing) {
       return existing;
     }
@@ -247,7 +247,7 @@ function createIssuanceService({ db, internalClients }) {
           continue;
         }
         if (err && err.code === 'ER_DUP_ENTRY') {
-          const raced = await resolveExistingIssuance(db.pool, command);
+          const raced = await db.withConnection((conn) => resolveExistingIssuance(conn, command));
           if (raced) {
             return raced;
           }
@@ -265,7 +265,7 @@ function createIssuanceService({ db, internalClients }) {
   }
 
   async function getIssuanceReceipt({ operationId, bookingId }) {
-    const opRow = await ticketRepo.findIssuanceById(db.pool, operationId);
+    const opRow = await db.withConnection((conn) => ticketRepo.findIssuanceById(conn, operationId));
     if (!opRow || opRow.booking_id !== bookingId) {
       throw new AppError({
         code: 'NOT_FOUND',
@@ -274,7 +274,7 @@ function createIssuanceService({ db, internalClients }) {
         retryable: false
       });
     }
-    const tickets = await ticketRepo.listTicketsByBookingId(db.pool, bookingId);
+    const tickets = await db.withConnection((conn) => ticketRepo.listTicketsByBookingId(conn, bookingId));
     return ticketRepo.toIssueReceiptDto(opRow, tickets);
   }
 

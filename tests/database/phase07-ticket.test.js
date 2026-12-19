@@ -262,7 +262,7 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
       logger: silentLogger(name),
       installSignalHandlers: false
     });
-    running.push({ app, close: started.close });
+    running.push({ app, close: started.shutdown });
     return `http://127.0.0.1:${started.server.address().port}`;
   }
 
@@ -321,49 +321,15 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
     });
     const transportUrl = await boot(createTransportApp({ config: transportCfg, logger: silentLogger('transport-service') }), transportCfg, 'transport-service');
 
-    let paymentUrl = 'http://127.0.0.1:3005';
-    let ticketUrl = 'http://127.0.0.1:3006';
-
-    const bookingCfgHolder = { url: null };
-    const bookingCfgInitial = loadBookingConfig({
-      loadEnvFile: false,
-      env: {
-        NODE_ENV: 'test',
-        PORT: '3004',
-        USER_SERVICE_URL: userUrl,
-        TRANSPORT_SERVICE_URL: transportUrl,
-        PAYMENT_SERVICE_URL: paymentUrl,
-        TICKET_SERVICE_URL: ticketUrl,
-        PAYMENT_ENABLED: 'true',
-        TICKET_ENABLED: 'true',
-        DB_HOST,
-        DB_PORT: String(DB_PORT),
-        DB_NAME: 'booking_db_test',
-        DB_USER: bookingCreds.user,
-        DB_PASSWORD: bookingCreds.password
-      },
-      accessJwtKeyRing: accessKeyRing,
-      serviceTrustRegistry: trustRegistry,
-      serviceSigningKey: { kid: 'bk-k1', privateKeyPem: bookingPair.privateKey }
-    });
-
-    // Boot payment & ticket first with a placeholder booking URL, or use dynamic proxy?
-    // Even simpler: boot booking first with real payment/ticket ports by pre-binding payment & ticket?
-    // Wait: payment calls booking, ticket calls booking, booking calls payment & ticket.
-    // Use a tiny loopback forwarder? No, boot booking on ephemeral port FIRST, then payment & ticket pointing to bookingUrl,
-    // and inject paymentUrl & ticketUrl via a second booking instance? No — even cleaner: bind payment & ticket servers on OS-assigned ports
-    // after booking? Wait: bookingCfg needs paymentUrl & ticketUrl. We can start a tiny local server? No, just check:
-    // Payment & Ticket only call Booking when requests arrive, and Booking only calls Payment/Ticket when requests/worker run.
-    // Let's boot Payment and Ticket with a mutable bookingUrl? Better: boot Payment and Ticket on fixed free test ports 3105 & 3106!
+    // Fixed test ports resolve the Booking/Payment/Ticket dependency cycle.
     const payPort = 3105;
     const tktPort = 3106;
-    paymentUrl = `http://127.0.0.1:${payPort}`;
-    ticketUrl = `http://127.0.0.1:${tktPort}`;
+    const paymentUrl = `http://127.0.0.1:${payPort}`;
+    const ticketUrl = `http://127.0.0.1:${tktPort}`;
 
     const bookingCfg = loadBookingConfig({
       loadEnvFile: false,
       env: {
-        ...bookingCfgInitial,
         NODE_ENV: 'test',
         PORT: '3004',
         USER_SERVICE_URL: userUrl,
@@ -383,7 +349,7 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
       serviceSigningKey: { kid: 'bk-k1', privateKeyPem: bookingPair.privateKey }
     });
     const bookingApp = createBookingApp({ config: bookingCfg, logger: silentLogger('booking-service') });
-    bookingCfgHolder.url = await boot(bookingApp, bookingCfg, 'booking-service');
+    const bookingUrl = await boot(bookingApp, bookingCfg, 'booking-service');
 
     const paymentCfg = loadPaymentConfig({
       loadEnvFile: false,
@@ -391,10 +357,11 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
         NODE_ENV: 'test',
         PORT: String(payPort),
         USER_SERVICE_URL: userUrl,
-        BOOKING_SERVICE_URL: bookingCfgHolder.url,
+        BOOKING_SERVICE_URL: bookingUrl,
         MIDTRANS_SNAP_ORIGIN: midtransOrigin,
         MIDTRANS_API_ORIGIN: midtransOrigin,
         MIDTRANS_SERVER_KEY: midtransServerKey,
+        MIDTRANS_ENABLED_PAYMENTS: 'bca_va',
         MIDTRANS_SIGNATURE_SECRET_KEY: midtransServerKey,
         DB_HOST,
         DB_PORT: String(DB_PORT),
@@ -409,7 +376,7 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
     });
     const paymentApp = createPaymentApp({ config: paymentCfg, logger: silentLogger('payment-service') });
     const startedPay = await startServiceServer({ app: paymentApp, config: paymentCfg, logger: silentLogger('payment-service'), installSignalHandlers: false });
-    running.push({ app: paymentApp, close: startedPay.close });
+    running.push({ app: paymentApp, close: startedPay.shutdown });
 
     const ticketCfg = loadTicketConfig({
       loadEnvFile: false,
@@ -418,7 +385,7 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
         PORT: String(tktPort),
         USER_SERVICE_URL: userUrl,
         TRANSPORT_SERVICE_URL: transportUrl,
-        BOOKING_SERVICE_URL: bookingCfgHolder.url,
+        BOOKING_SERVICE_URL: bookingUrl,
         CHECKIN_WINDOW_MINUTES: '60',
         DB_HOST,
         DB_PORT: String(DB_PORT),
@@ -432,7 +399,7 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
     });
     const ticketApp = createTicketApp({ config: ticketCfg, logger: silentLogger('ticket-service') });
     const startedTkt = await startServiceServer({ app: ticketApp, config: ticketCfg, logger: silentLogger('ticket-service'), installSignalHandlers: false });
-    running.push({ app: ticketApp, close: startedTkt.close });
+    running.push({ app: ticketApp, close: startedTkt.shutdown });
 
     const ticketValCfg = loadTicketValConfig({
       loadEnvFile: false,
@@ -457,7 +424,7 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
         AUTH_SERVICE_URL: authUrl,
         USER_SERVICE_URL: userUrl,
         TRANSPORT_SERVICE_URL: transportUrl,
-        BOOKING_SERVICE_URL: bookingCfgHolder.url,
+        BOOKING_SERVICE_URL: bookingUrl,
         PAYMENT_SERVICE_URL: paymentUrl,
         TICKET_SERVICE_URL: ticketUrl,
         TICKET_VALIDATION_SERVICE_URL: ticketValUrl
@@ -471,11 +438,11 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
     assert.equal((await rawHttpRequest(ticketValUrl, { path: '/health/ready' })).status, 200);
 
     // Seed users directly in user_db_test
-    userDbConn = await openDedicatedConnection({ host: DB_HOST, port: DB_PORT, database: 'user_db_test', user: userCreds.user, password: userCreds.password });
-    transportDbConn = await openDedicatedConnection({ host: DB_HOST, port: DB_PORT, database: 'transport_db_test', user: transportCreds.user, password: transportCreds.password });
-    bookingDbConn = await openDedicatedConnection({ host: DB_HOST, port: DB_PORT, database: 'booking_db_test', user: bookingCreds.user, password: bookingCreds.password });
-    paymentDbConn = await openDedicatedConnection({ host: DB_HOST, port: DB_PORT, database: 'payment_db_test', user: paymentCreds.user, password: paymentCreds.password });
-    ticketDbConn = await openDedicatedConnection({ host: DB_HOST, port: DB_PORT, database: 'ticket_db_test', user: ticketCreds.user, password: ticketCreds.password });
+    userDbConn = await openDedicatedConnection({ host: DB_HOST, port: DB_PORT, database: 'user_db_test', ...getOwnerCredentials('user', 'test', 'migrator') });
+    transportDbConn = await openDedicatedConnection({ host: DB_HOST, port: DB_PORT, database: 'transport_db_test', ...getOwnerCredentials('transport', 'test', 'migrator') });
+    bookingDbConn = await openDedicatedConnection({ host: DB_HOST, port: DB_PORT, database: 'booking_db_test', ...getOwnerCredentials('booking', 'test', 'migrator') });
+    paymentDbConn = await openDedicatedConnection({ host: DB_HOST, port: DB_PORT, database: 'payment_db_test', ...getOwnerCredentials('payment', 'test', 'migrator') });
+    ticketDbConn = await openDedicatedConnection({ host: DB_HOST, port: DB_PORT, database: 'ticket_db_test', ...getOwnerCredentials('ticket', 'test', 'migrator') });
 
     const adminId = await seedUser(userDbConn, { email: adminEmail, password: testPassword, role: 'ADMIN', fullName: 'Admin P7', phone: '08111111111' });
     const customerId = await seedUser(userDbConn, { email: customerEmail, password: testPassword, role: 'CUSTOMER', fullName: 'Customer P7', phone: '08222222222' });
@@ -506,12 +473,11 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
       path: '/api/v1/admin/fleets',
       headers: { authorization: `Bearer ${adminToken}` },
       body: {
-        code: `P7-${suffix}`,
+        fleet_code: `P7-${suffix.toUpperCase()}`,
         name: 'Executive Bus P7',
         vehicle_type: 'BUS',
-        seat_capacity: 4,
-        seat_labels: ['1A', '1B', '2A', '2B'],
-        plate_number: `B${suffix.slice(0, 4)}P7`
+        capacity: 4,
+        seats: ['1A', '1B', '2A', '2B'].map((seat_label, i) => ({ seat_label, sort_order: i + 1 }))
       }
     });
     assert.equal(fleetRes.status, 201, fleetRes.text);
@@ -522,11 +488,11 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
       path: '/api/v1/admin/routes',
       headers: { authorization: `Bearer ${adminToken}` },
       body: {
+        route_code: `P7-${suffix.toUpperCase()}`,
         origin_city: 'Jakarta',
         destination_city: 'Bandung',
         boarding_point: 'Pool Slipi',
-        dropping_point: 'Pool Pasteur',
-        estimated_duration_minutes: 180
+        dropping_point: 'Pool Pasteur'
       }
     });
     assert.equal(routeRes.status, 201, routeRes.text);
@@ -543,26 +509,27 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
         fleet_id: fleetId,
         departure_at: departureAt,
         arrival_at: arrivalAt,
-        price: 150000
+        unit_price: 150000
       }
     });
     assert.equal(schedRes.status, 201, schedRes.text);
-    scheduleId = schedRes.json.data.id;
+    scheduleId = schedRes.json.data.schedule_id;
 
     const pubRes = await rawHttpRequest(gatewayUrl, {
       method: 'POST',
       path: `/api/v1/admin/schedules/${scheduleId}/publish`,
-      headers: { authorization: `Bearer ${adminToken}` }
+      headers: { authorization: `Bearer ${adminToken}` },
+      body: {}
     });
     assert.equal(pubRes.status, 200, pubRes.text);
 
     const assignRes = await rawHttpRequest(gatewayUrl, {
-      method: 'POST',
-      path: `/api/v1/admin/schedules/${scheduleId}/operators`,
+      method: 'PUT',
+      path: `/api/v1/admin/schedules/${scheduleId}/operators/${operatorId}`,
       headers: { authorization: `Bearer ${adminToken}` },
-      body: { operator_id: operatorId }
+      body: {}
     });
-    assert.equal(assignRes.status, 201, assignRes.text);
+    assert.equal(assignRes.status, 200, assignRes.text);
 
     // Fetch seat IDs for booking
     const [seatRows] = await transportDbConn.execute(
@@ -582,9 +549,9 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
       body: {
         schedule_id: scheduleId,
         contact: { name: 'Customer P7', email: customerEmail, phone: '08222222222' },
-        passengers: [
-          { schedule_seat_id: seatRows[0].id, passenger_name: 'Alice Passenger' },
-          { schedule_seat_id: seatRows[1].id, passenger_name: 'Bob Passenger' }
+        items: [
+          { schedule_seat_id: seatRows[0].id, seat_label: seatRows[0].seat_label, passenger_name: 'Alice Passenger' },
+          { schedule_seat_id: seatRows[1].id, seat_label: seatRows[1].seat_label, passenger_name: 'Bob Passenger' }
         ]
       }
     });
@@ -593,7 +560,7 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
 
     const payInitRes = await rawHttpRequest(gatewayUrl, {
       method: 'POST',
-      path: `/api/v1/bookings/${bookingId}/payments`,
+      path: `/api/v1/bookings/${bookingId}/payment`,
       headers: {
         authorization: `Bearer ${customerToken}`,
         'idempotency-key': crypto.randomUUID()
@@ -601,16 +568,18 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
       body: {}
     });
     assert.equal(payInitRes.status, 201, payInitRes.text);
-    const providerOrderId = payInitRes.json.data.provider_order_id;
+    const [[attempt]] = await paymentDbConn.execute('SELECT provider_order_id FROM payment_attempts WHERE booking_id = ?', [bookingId]);
+    const providerOrderId = attempt.provider_order_id;
 
     midtransStub.setOrderStatus(providerOrderId, {
       transaction_status: 'settlement',
       status_code: '200',
-      fraud_status: 'accept'
+      fraud_status: 'accept',
+      settlement_time: bkRes.json.data.held_at
     });
     const whRes = await rawHttpRequest(gatewayUrl, {
       method: 'POST',
-      path: '/api/v1/payments/midtrans/notifications',
+      path: '/api/v1/webhooks/midtrans',
       body: buildWebhookPayload({
         orderId: providerOrderId,
         grossAmount: '300000.00',
@@ -620,9 +589,9 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
     assert.equal(whRes.status, 200, whRes.text);
 
     // Drive payment delivery worker + booking fulfillment worker (FINALIZE -> ISSUE_TICKETS)
-    await paymentApp.locals.recoveryWorker.runOnce();
-    await bookingApp.locals.recoveryWorker.runOnce();
-    await bookingApp.locals.recoveryWorker.runOnce();
+    await paymentApp.locals.recoveryWorker.runPollOnce();
+    await bookingApp.locals.recoveryWorker.runPollOnce();
+    await bookingApp.locals.recoveryWorker.runPollOnce();
 
     // Verify booking is CONFIRMED & issuance_status === 'ISSUED'
     const bkStatusRes = await rawHttpRequest(gatewayUrl, {
@@ -632,6 +601,23 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
     assert.equal(bkStatusRes.status, 200, bkStatusRes.text);
     assert.equal(bkStatusRes.json.data.status, 'CONFIRMED');
     assert.equal(bkStatusRes.json.data.issuance_status, 'ISSUED');
+
+    // Replayed issuance must return the same receipt without creating another batch.
+    const [[issuance]] = await ticketDbConn.execute('SELECT id FROM issuance_operations WHERE booking_id = ?', [bookingId]);
+    const replayIssue = await signedInternalRequest(ticketUrl, {
+      caller: 'booking-service', callerKey: bookingPair.privateKey, callerKid: 'bk-k1',
+      audience: 'ticket-service', scope: 'INT-26', method: 'POST', path: '/internal/v1/issuances',
+      body: { schema_version: 1, operation_id: issuance.id, booking_id: bookingId }
+    });
+    assert.equal(replayIssue.status, 200, replayIssue.text);
+    const [[ticketCount]] = await ticketDbConn.execute('SELECT COUNT(*) AS count FROM tickets WHERE booking_id = ?', [bookingId]);
+    assert.equal(Number(ticketCount.count), 2);
+    const replayReceipt = await signedInternalRequest(ticketUrl, {
+      caller: 'booking-service', callerKey: bookingPair.privateKey, callerKid: 'bk-k1',
+      audience: 'ticket-service', scope: 'INT-27', path: `/internal/v1/issuances/${issuance.id}?booking_id=${bookingId}`
+    });
+    assert.equal(replayReceipt.status, 200, replayReceipt.text);
+    assert.deepEqual(replayReceipt.json.data, replayIssue.json.data);
 
     // 3. Customer reads tickets via PUB-39 (no QR) and PUB-40 (with canonical QR)
     const listRes = await rawHttpRequest(gatewayUrl, {
@@ -803,59 +789,65 @@ test('Phase 07 E2E: Ticket issuance, customer read, operator validate, concurren
     assert.ok(metricsRes.json.data.tickets_issued >= 2);
     assert.ok(metricsRes.json.data.checkins >= 1);
   } finally {
-    // Cleanup test rows across all 5 *_test schemas
-    if (ticketDbConn && bookingId) {
-      await ticketDbConn.execute('DELETE FROM checkins WHERE schedule_id = ?', [scheduleId]);
-      await ticketDbConn.execute('DELETE FROM tickets WHERE booking_id = ?', [bookingId]);
-      await ticketDbConn.execute('DELETE FROM issuance_operations WHERE booking_id = ?', [bookingId]);
-    }
-    if (paymentDbConn && bookingId) {
-      await paymentDbConn.execute('DELETE FROM payment_delivery_outbox WHERE booking_id = ?', [bookingId]);
-      await paymentDbConn.execute('DELETE FROM payment_reconciliation_cases WHERE booking_id = ?', [bookingId]);
-      await paymentDbConn.execute('DELETE FROM payment_webhook_events WHERE booking_id = ?', [bookingId]);
-      await paymentDbConn.execute('DELETE FROM payment_fences WHERE booking_id = ?', [bookingId]);
-      await paymentDbConn.execute('DELETE FROM payment_transactions WHERE booking_id = ?', [bookingId]);
-    }
-    if (bookingDbConn && bookingId) {
-      await bookingDbConn.execute('DELETE FROM booking_recovery_jobs WHERE resource_id = ?', [bookingId]);
-      await bookingDbConn.execute('DELETE FROM booking_downstream_operations WHERE booking_id = ?', [bookingId]);
-      await bookingDbConn.execute('DELETE FROM booking_payment_events WHERE booking_id = ?', [bookingId]);
-      await bookingDbConn.execute('DELETE FROM booking_items WHERE booking_id = ?', [bookingId]);
-      await bookingDbConn.execute('DELETE FROM bookings WHERE id = ?', [bookingId]);
-    }
-    if (transportDbConn && scheduleId) {
-      await transportDbConn.execute('DELETE FROM seat_operations WHERE schedule_id = ?', [scheduleId]);
-      await transportDbConn.execute('DELETE FROM seat_reservations WHERE schedule_id = ?', [scheduleId]);
-      await transportDbConn.execute('DELETE FROM schedule_seats WHERE schedule_id = ?', [scheduleId]);
-      await transportDbConn.execute('DELETE FROM operator_assignments WHERE schedule_id = ?', [scheduleId]);
-      await transportDbConn.execute('DELETE FROM transport_audit_events WHERE resource_id = ?', [scheduleId]);
-      await transportDbConn.execute('DELETE FROM schedules WHERE id = ?', [scheduleId]);
-    }
-    if (transportDbConn && routeId) {
-      await transportDbConn.execute('DELETE FROM transport_audit_events WHERE resource_id = ?', [routeId]);
-      await transportDbConn.execute('DELETE FROM routes WHERE id = ?', [routeId]);
-    }
-    if (transportDbConn && fleetId) {
-      await transportDbConn.execute('DELETE FROM transport_audit_events WHERE resource_id = ?', [fleetId]);
-      await transportDbConn.execute('DELETE FROM fleets WHERE id = ?', [fleetId]);
-    }
-    if (userDbConn && createdUserIds.length > 0) {
-      const placeholders = createdUserIds.map(() => '?').join(', ');
-      await userDbConn.execute(`DELETE FROM user_audit_events WHERE target_user_id IN (${placeholders})`, createdUserIds);
-      await userDbConn.execute(`DELETE FROM users WHERE id IN (${placeholders})`, createdUserIds);
-    }
+    try {
+      // Cleanup test rows across all 5 *_test schemas
+      if (ticketDbConn && bookingId) {
+        await ticketDbConn.execute('DELETE FROM checkins WHERE schedule_id = ?', [scheduleId]);
+        await ticketDbConn.execute('DELETE FROM tickets WHERE booking_id = ?', [bookingId]);
+        await ticketDbConn.execute('DELETE FROM issuance_operations WHERE booking_id = ?', [bookingId]);
+      }
+      if (paymentDbConn && bookingId) {
+        await paymentDbConn.execute('DELETE FROM recovery_jobs WHERE resource_id = ?', [bookingId]);
+        await paymentDbConn.execute('DELETE FROM payment_cases WHERE booking_id = ?', [bookingId]);
+        await paymentDbConn.execute('DELETE FROM provider_observations WHERE payment_id IN (SELECT id FROM payment_attempts WHERE booking_id = ?)', [bookingId]);
+        await paymentDbConn.execute('DELETE FROM payment_attempts WHERE booking_id = ?', [bookingId]);
+        await paymentDbConn.execute('DELETE FROM payment_fences WHERE booking_id = ?', [bookingId]);
+        await bookingDbConn.execute('DELETE FROM payment_inbox WHERE booking_id = ? OR claimed_booking_id = ?', [bookingId, bookingId]);
+        await bookingDbConn.execute('DELETE FROM recovery_jobs WHERE resource_id = ?', [bookingId]);
+        await bookingDbConn.execute('DELETE FROM booking_events WHERE booking_id = ?', [bookingId]);
+        await bookingDbConn.execute('DELETE FROM booking_operations WHERE booking_id = ?', [bookingId]);
+        await bookingDbConn.execute('DELETE FROM booking_items WHERE booking_id = ?', [bookingId]);
+        await bookingDbConn.execute('DELETE FROM bookings WHERE id = ?', [bookingId]);
+      }
+      if (transportDbConn && scheduleId) {
+        await transportDbConn.execute('DELETE FROM seat_operations WHERE schedule_id = ?', [scheduleId]);
+        await transportDbConn.execute('DELETE FROM reservation_items WHERE schedule_id = ?', [scheduleId]);
+        await transportDbConn.execute("UPDATE schedule_seats SET status = 'AVAILABLE', reservation_id = NULL, booking_id = NULL, expires_at = NULL, sold_at = NULL WHERE schedule_id = ?", [scheduleId]);
+        await transportDbConn.execute('DELETE FROM reservations WHERE schedule_id = ?', [scheduleId]);
+        await transportDbConn.execute('DELETE FROM schedule_seats WHERE schedule_id = ?', [scheduleId]);
+        await transportDbConn.execute('DELETE FROM operator_assignments WHERE schedule_id = ?', [scheduleId]);
+        await transportDbConn.execute('DELETE FROM schedules WHERE id = ?', [scheduleId]);
+      }
+      if (transportDbConn && routeId) {
+        await transportDbConn.execute('DELETE FROM routes WHERE id = ?', [routeId]);
+      }
+      if (transportDbConn && fleetId) {
+        await transportDbConn.execute('DELETE FROM fleet_seats WHERE fleet_id = ?', [fleetId]);
+        await transportDbConn.execute('DELETE FROM fleets WHERE id = ?', [fleetId]);
+      }
+      for (const id of [scheduleId, routeId, fleetId].filter(Boolean)) {
+        await transportDbConn.execute('DELETE FROM audit_events WHERE resource_id = ?', [id]);
+      }
+      if (userDbConn && createdUserIds.length > 0) {
+        const placeholders = createdUserIds.map(() => '?').join(', ');
+        await userDbConn.execute(`DELETE FROM audit_events WHERE resource_id IN (${placeholders}) OR actor_user_id IN (${placeholders})`, [...createdUserIds, ...createdUserIds]);
+        await userDbConn.execute(`DELETE FROM account_operations WHERE user_id IN (${placeholders})`, createdUserIds);
+        await userDbConn.execute(`DELETE FROM users WHERE id IN (${placeholders})`, createdUserIds);
+      }
 
-    for (const conn of [ticketDbConn, paymentDbConn, bookingDbConn, transportDbConn, userDbConn]) {
-      if (conn) {
-        await conn.end();
+    } finally {
+      for (const conn of [ticketDbConn, paymentDbConn, bookingDbConn, transportDbConn, userDbConn]) {
+        if (conn) {
+          await conn.end();
+        }
       }
-    }
-    for (const item of running.reverse()) {
-      await item.close();
-      if (item.app && typeof item.app.closeResources === 'function') {
-        await item.app.closeResources();
+      for (const item of running.reverse()) {
+        await item.close();
+        if (item.app && typeof item.app.closeResources === 'function') {
+          await item.app.closeResources();
+        }
       }
+      await midtransStub.close();
     }
-    await midtransStub.close();
   }
 });

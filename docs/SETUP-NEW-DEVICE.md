@@ -166,7 +166,7 @@ MIDTRANS_ENABLED_PAYMENTS=bca_va,bni_va,bri_va,gopay,qris
 > - Akun seed memakai password acak jika `SEED_DEFAULT_PASSWORD` atau `SEED_<ROLE>_PASSWORD` tidak disetel sebelum seed; password tersebut tidak ditampilkan.
 > - `MIDTRANS_ENV` **wajib** `sandbox` (service akan menolak start jika diset ke production).
 > - Jangan pernah commit file `.env` yang berisi Server Key asli.
-> - Untuk menerima webhook Midtrans ke localhost saat demo live, gunakan tunnel HTTPS (mis. ngrok/cloudflared) yang mengarah ke `http://127.0.0.1:3000/api/v1/payments/midtrans/notifications` lalu daftarkan URL tersebut di **Midtrans Dashboard → Settings → Payment → Notification URL**.
+> - Untuk menerima webhook Midtrans ke localhost saat demo live, gunakan tunnel HTTPS (mis. ngrok/cloudflared) yang mengarah ke `http://127.0.0.1:3000/api/v1/webhooks/midtrans` lalu daftarkan URL tersebut di **Midtrans Dashboard → Settings → Payment → Notification URL**.
 
 ---
 

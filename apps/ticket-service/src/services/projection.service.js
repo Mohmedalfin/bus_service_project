@@ -18,7 +18,7 @@ function createProjectionService({ db, internalClients }) {
       });
     }
 
-    const rows = await ticketRepo.listTicketsByBookingId(db.pool, bookingId);
+    const rows = await db.withConnection((conn) => ticketRepo.listTicketsByBookingId(conn, bookingId));
     const ownedRows = rows.filter((row) => row.customer_id === actor.id);
     return {
       booking_id: bookingId,
@@ -43,11 +43,11 @@ function createProjectionService({ db, internalClients }) {
       });
     }
 
-    const rows = await ticketRepo.listManifestBySchedule(db.pool, {
+    const rows = await db.withConnection((conn) => ticketRepo.listManifestBySchedule(conn, {
       scheduleId,
       limit: pagination.limit,
       offset: pagination.offset
-    });
+    }));
     const hasMore = rows.length > pagination.limit;
     const pageRows = hasMore ? rows.slice(0, pagination.limit) : rows;
     return {
@@ -61,7 +61,7 @@ function createProjectionService({ db, internalClients }) {
   }
 
   async function getMetrics({ startUtc, endUtc }) {
-    const counts = await ticketRepo.queryMetrics(db.pool, { startUtc, endUtc });
+    const counts = await db.withConnection((conn) => ticketRepo.queryMetrics(conn, { startUtc, endUtc }));
     return {
       start_utc: formatUtcTimestamp(startUtc),
       end_utc: formatUtcTimestamp(endUtc),
