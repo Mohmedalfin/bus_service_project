@@ -11,7 +11,7 @@
 | 06 | `06-payment-service.md` | BLOCKED | Alur webhook Sandbox nyata sampai CONFIRMED/SOLD/ISSUED sudah PASS. Adapter penutupan sesi ditambahkan; pembatalan sebelum pemilihan metode PASS, gate sesudah pemilihan metode belum dituntaskan. Bukti historis terpisah dari approval. |
 | 07 | `07-ticket-service.md` | BLOCKED | Implementasi dan E2E lokal/Sandbox nyata PASS: dua tiket, replay issuance/receipt, ownership, check-in paralel/replay dan proyeksi. Checkpoint penuh masih mengikuti gate Phase 06 dan review; belum APPROVED. |
 | 08 | `08-aggregation-service.md` | READY_FOR_REVIEW | Delapan Gateway GET, 14 scope baca, tanpa DB/provider; strict DTO, ownership-first detail, dashboard partial/null, assigned manifest, budget 5s dan cancellation. Lint PASS, unit/contract 62/62, DB/integrasi 18/18, E2E Sandbox nyata dengan pembacaan Aggregation PASS. Laporan: `phase08-aggregation-report.md`. |
-| 09 | `09-integration-and-testing.md` | NOT_STARTED | — |
+| 09 | `09-integration-and-testing.md` | IN_PROGRESS | Dimulai atas instruksi eksplisit pengguna (prasyarat 06/07 BLOCKED dan 08 belum APPROVED dicatat). Baru INTG-01 dan sebagian INTG-04 (paritas registry statis) yang selesai; E2E, race, restore, performa dan Postman gabungan belum dijalankan. Lihat bagian "Phase 09". |
 | 10 | `10-final-audit.md` | NOT_STARTED | — |
 
 ## Setup device lokal - 2026-12-19
@@ -27,3 +27,18 @@ Probe merchant Sandbox: GET status order acak terautentikasi, checkout sintetis 
 ## Phase 08 - 2026-12-19
 
 Implementasi sesuai instruksi eksplisit pengguna; status persetujuan fase sebelumnya tidak dinaikkan otomatis. Delapan endpoint tersedia dan diuji dengan Gateway/owner nyata, termasuk data dari webhook Midtrans Sandbox. Validasi final: lint PASS; unit/contract 62/62 PASS; database/integrasi 18/18 PASS; live Sandbox Aggregation PASS. Kunci dan `.env` lokal disiapkan, tanpa migration atau dependency baru. Restart seluruh service development untuk memuat registry/Gateway/kode baru. Tunnel dan proses verifikasi ditutup. Rincian serta batasan ada di `docs/progress/phase08-aggregation-report.md`. Phase 09 NOT_STARTED.
+
+## Phase 09 - 2026-12-19 (IN_PROGRESS)
+
+Dieksekusi dari sesi cloud tanpa MySQL dan tanpa kredensial Midtrans Sandbox (MySQL Laragon dan `.env` Payment hanya ada di perangkat lokal pengguna).
+
+| Pemeriksaan | Hasil | Bukti |
+|---|---|---|
+| INTG-01 audit baseline: `npm ci`, lint | PASS | exit 0 |
+| Unit test (`npm test`, tanpa DB) | PASS 62/62 | `scripts/run-tests.js` |
+| INTG-04 paritas registry: 47 PUB (id/method/path) vs PRD-05 dan Gateway | PASS | `tests/contract/route-registry.test.js` |
+| INTG-04 paritas registry: 33 INT (termasuk INT-33), tiap ID satu implementasi, jumlah per owner 3/11/6/6/7 | PASS | idem |
+| Inkonsistensi nomor dokumen (`docs/implemen/10-integration-and-testing.md` vs ledger `09-...`) | Dicatat, tidak diubah | — |
+| INTG-02 start 9 proses + 5 schema, INTG-05 E2E-01 Sandbox, INTG-06 race/recovery, INTG-07 security, INTG-08 restore/time-money, INTG-09 performa, INTG-10 Postman gabungan | NOT RUN | Butuh MySQL dan kredensial Sandbox; jalankan di perangkat lokal |
+
+Catatan: tes registry hanya membuktikan paritas statis, bukan perilaku HTTP, otorisasi atau efek state. Phase 09 tidak boleh READY_FOR_REVIEW sebelum seluruh E2E wajib PASS.
