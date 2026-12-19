@@ -23,6 +23,7 @@ Cek versi di terminal (PowerShell / Bash):
 node -v
 npm -v
 git --version
+# Jika PowerShell memblokir npm.ps1, gunakan npm.cmd sebagai pengganti npm.
 ```
 
 ---
@@ -62,7 +63,7 @@ Script [scripts/generate-dev-keys.js](../scripts/generate-dev-keys.js) akan memb
 - `keys/service-trust-registry.json` — daftar caller, scope internal (`INT-*`), dan public key antarlayanan
 - `keys/checkout-encryption-keys.json` — kunci simetris AES-256-GCM (`payment-service`)
 
-> Jika ingin meregenerasi ulang seluruh kunci dari nol, jalankan `node scripts/generate-dev-keys.js --force`.
+> Periksa isi `keys/` sebelum menjalankan script: jika hanya sebagian kunci ada, script dapat menimpa kunci lama. Opsi `--force` juga meregenerasi seluruh kunci dan dapat membuat token serta data checkout terenkripsi lama tidak dapat digunakan.
 
 ---
 
@@ -75,8 +76,8 @@ Script [scripts/generate-dev-keys.js](../scripts/generate-dev-keys.js) akan memb
 
 ```powershell
 # PowerShell (isi jika root MySQL punya password; lewati jika password root kosong)
-$env:DB_ADMIN_USER="root"
-$env:DB_ADMIN_PASSWORD="PASSWORD_ROOT_MYSQL_ANDA"
+$env:DB_PROVISION_USER="root"
+$env:DB_PROVISION_PASSWORD="PASSWORD_ROOT_MYSQL_ANDA"
 $env:DB_HOST="127.0.0.1"
 $env:DB_PORT="3306"
 ```
@@ -91,12 +92,16 @@ npm run db:preflight
 
 # 2. Buat 5 schema dev + 5 schema test + 20 akun terisolasi (*_app & *_migrator)
 #    Kredensial otomatis tersimpan di secrets/db-credentials.dev.json & secrets/db-credentials.test.json
-npm run db:provision -- --env=dev
-npm run db:provision -- --env=test
+npm run db:provision -- --env=dev --apply
+npm run db:provision -- --env=test --apply
 
 # 3. Jalankan seluruh SQL migration (32 tabel dev + 32 tabel test = 64 tabel)
 npm run db:migrate -- --env=dev
 npm run db:migrate -- --env=test
+
+# Berikan hak runtime setelah tabel dibuat
+npm run db:provision -- --env=dev --apply --grant-runtime
+npm run db:provision -- --env=test --apply --grant-runtime
 
 # 4. Isi data seed deterministik pada database dev (opsional untuk demo)
 npm run db:seed -- --env=dev
@@ -133,11 +138,11 @@ Setelah itu, lengkapi nilai pada file `.env` masing-masing service:
 | Service | Port | File `.env` | Database (`DB_NAME`) | Key / Konfigurasi Wajib Diisi |
 |---|---:|---|---|---|
 | **api-gateway** | `3000` | `apps/api-gateway/.env` | *(tidak ada)* | `ACCESS_JWT_PUBLIC_KEYS_FILE=../../keys/access-public-keys.json` |
-| **auth-service** | `3001` | `apps/auth-service/.env` | *(tidak ada)* | `ACCESS_JWT_PRIVATE_KEY_FILE=../../keys/auth-access-private.pem`, `ACCESS_JWT_SIGNING_KID=auth-access-dev-v1`, `SERVICE_SIGNING_KEY_FILE=../../keys/auth-service-private.pem`, `SERVICE_SIGNING_KID=auth-svc-dev-v1` |
+| **auth-service** | `3001` | `apps/auth-service/.env` | *(tidak ada)* | `ACCESS_JWT_PRIVATE_KEY_FILE=../../keys/auth-access-private.pem`, `ACCESS_JWT_KID=auth-access-dev-v1`, `SERVICE_SIGNING_KEY_FILE=../../keys/auth-service-private.pem`, `SERVICE_SIGNING_KID=auth-svc-dev-v1` |
 | **user-service** | `3002` | `apps/user-service/.env` | `user_db` | `DB_USER` & `DB_PASSWORD` dari `secrets/db-credentials.dev.json` (`user.runtime`), `ACCESS_JWT_PUBLIC_KEYS_FILE=../../keys/access-public-keys.json`, `SERVICE_TRUST_REGISTRY_FILE=../../keys/service-trust-registry.json` |
 | **transport-service** | `3003` | `apps/transport-service/.env` | `transport_db` | `DB_USER` & `DB_PASSWORD` (`transport.runtime`), `ACCESS_JWT_PUBLIC_KEYS_FILE`, `SERVICE_TRUST_REGISTRY_FILE`, `SERVICE_SIGNING_KEY_FILE=../../keys/transport-service-private.pem`, `SERVICE_SIGNING_KID=transport-svc-dev-v1` |
 | **booking-service** | `3004` | `apps/booking-service/.env` | `booking_db` | `DB_USER` & `DB_PASSWORD` (`booking.runtime`), `ACCESS_JWT_PUBLIC_KEYS_FILE`, `SERVICE_TRUST_REGISTRY_FILE`, `SERVICE_SIGNING_KEY_FILE=../../keys/booking-service-private.pem`, `SERVICE_SIGNING_KID=booking-svc-dev-v1` |
-| **payment-service** | `3005` | `apps/payment-service/.env` | `payment_db` | `DB_USER` & `DB_PASSWORD` (`payment.runtime`), `ACCESS_JWT_PUBLIC_KEYS_FILE`, `SERVICE_TRUST_REGISTRY_FILE`, `SERVICE_SIGNING_KEY_FILE=../../keys/payment-service-private.pem`, `SERVICE_SIGNING_KID=payment-svc-dev-v1`, `CHECKOUT_ENCRYPTION_KEYS_FILE=../../keys/checkout-encryption-keys.json`, `CHECKOUT_ENCRYPTION_ACTIVE_KID=chk-dev-v1`, + **Midtrans Sandbox** (lihat §5.2) |
+| **payment-service** | `3005` | `apps/payment-service/.env` | `payment_db` | `DB_USER` & `DB_PASSWORD` (`payment.runtime`), `ACCESS_JWT_PUBLIC_KEYS_FILE`, `SERVICE_TRUST_REGISTRY_FILE`, `SERVICE_SIGNING_KEY_FILE=../../keys/payment-service-private.pem`, `SERVICE_SIGNING_KID=payment-svc-dev-v1`, `CHECKOUT_ENCRYPTION_KEYS_FILE=../../keys/checkout-encryption-keys.json`, `CHECKOUT_ACTIVE_KEY_ID=chk-dev-v1`, + **Midtrans Sandbox** (lihat §5.2) |
 | **ticket-service** | `3006` | `apps/ticket-service/.env` | `ticket_db` | `DB_USER` & `DB_PASSWORD` (`ticket.runtime`), `ACCESS_JWT_PUBLIC_KEYS_FILE`, `SERVICE_TRUST_REGISTRY_FILE`, `SERVICE_SIGNING_KEY_FILE=../../keys/ticket-service-private.pem`, `SERVICE_SIGNING_KID=ticket-svc-dev-v1` |
 | **ticket-validation-service** | `3007` | `apps/ticket-validation-service/.env` | *(tidak ada)* | `ACCESS_JWT_PUBLIC_KEYS_FILE=../../keys/access-public-keys.json`, `SERVICE_SIGNING_KEY_FILE=../../keys/ticket-validation-service-private.pem`, `SERVICE_SIGNING_KID=ticket-val-svc-dev-v1` |
 | **aggregation-service** | `3008` | `apps/aggregation-service/.env` | *(tidak ada)* | *(aktif di Phase 08)* |
@@ -158,6 +163,7 @@ MIDTRANS_ENABLED_PAYMENTS=bca_va,bni_va,bri_va,gopay,qris
 ```
 
 > **Catatan:**
+> - Akun seed memakai password acak jika `SEED_DEFAULT_PASSWORD` atau `SEED_<ROLE>_PASSWORD` tidak disetel sebelum seed; password tersebut tidak ditampilkan.
 > - `MIDTRANS_ENV` **wajib** `sandbox` (service akan menolak start jika diset ke production).
 > - Jangan pernah commit file `.env` yang berisi Server Key asli.
 > - Untuk menerima webhook Midtrans ke localhost saat demo live, gunakan tunnel HTTPS (mis. ngrok/cloudflared) yang mengarah ke `http://127.0.0.1:3000/api/v1/payments/midtrans/notifications` lalu daftarkan URL tersebut di **Midtrans Dashboard → Settings → Payment → Notification URL**.
@@ -175,7 +181,7 @@ npm run lint
 # 2. Unit test seluruh service & shared-utils (tidak butuh MySQL)
 npm test
 
-# 3. Smoke test seluruh 9 proses Express (:3000-:3008)
+# 3. Smoke test scaffold (mengharapkan readiness 503; jalankan sebelum konfigurasi .env)
 npm run test:smoke
 
 # 4. Database & E2E integration tests (membutuhkan MySQL aktif)
@@ -229,7 +235,7 @@ Semua permintaan client selalu diarahkan ke **API Gateway (`http://127.0.0.1:300
 | Gejala | Penyebab Umum | Solusi |
 |---|---|---|
 | `ECONNREFUSED 127.0.0.1:3306` / test DB hang | MySQL Laragon belum menyala | Buka Laragon → klik **Start All** / jalankan MySQL, lalu uji `Test-NetConnection 127.0.0.1 -Port 3306` |
-| `Access denied for user 'root'@'127.0.0.1'` saat `db:provision` | Password root MySQL tidak kosong | Set `$env:DB_ADMIN_PASSWORD="..."` sebelum menjalankan `npm run db:provision` |
+| `Access denied for user 'root'@'127.0.0.1'` saat `db:provision` | Password root MySQL tidak kosong | Set `$env:DB_PROVISION_PASSWORD="..."` sebelum menjalankan `npm run db:provision` |
 | `EADDRINUSE` pada port `3000–3008` | Ada proses Node/service lain memakai port tersebut | Hentikan proses lama (`Get-NetTCPConnection -LocalPort 3000`) atau tutup terminal `start:all` sebelumnya |
 | `Invalid configuration for DB_NAME` | Salah nama schema di `.env` | Pastikan `DB_NAME` cocok dengan pemiliknya (`user_db`, `transport_db`, `booking_db`, `payment_db`, `ticket_db`) |
 | `/health/ready` mengembalikan `503` | File key di `keys/` atau `.env` belum lengkap | Jalankan `npm run keys:dev` dan pastikan seluruh path file key & kredensial DB di `.env` sudah terisi benar |

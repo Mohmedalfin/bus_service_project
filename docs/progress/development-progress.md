@@ -13,3 +13,7 @@
 | 08 | `08-aggregation-service.md` | NOT_STARTED | — |
 | 09 | `09-integration-and-testing.md` | NOT_STARTED | — |
 | 10 | `10-final-audit.md` | NOT_STARTED | — |
+
+## Setup device lokal - 2026-12-19
+
+MySQL 8.0.30: lima schema dev dan lima schema test dibuat dari kondisi belum ada; migration, grant runtime, dan seed dev dijalankan. `db:verify` dev/test: `allOk: true`, masing-masing 32 tabel. Node 24.12.0 / npm 11.6.2: `npm ci`, lint, unit test (50/50), dan smoke test (9/9) PASS. Test database: Phase 03-06 PASS, keseluruhan dihentikan karena tidak selesai; belum dapat dinyatakan lulus. Sembilan service start; payment readiness menunggu kredensial Midtrans Sandbox, aggregation masih scaffold. Status fase tidak berubah.
