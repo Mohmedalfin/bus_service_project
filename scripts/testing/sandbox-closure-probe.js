@@ -81,20 +81,26 @@ async function main() {
     console.log('S1 selesai.');
   }
 
-  // S2: tutup SESUDAH metode dipilih tetapi belum dibayar.
-  {
+  // S2: tutup SESUDAH metode dipilih tetapi belum dibayar. Diulang sekali bila VA terlanjur dibayar.
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
     const s = await newSession('S2');
     console.log('\n=== S2: sesudah pemilihan metode ===');
     console.log('Buka URL ini di browser, pilih metode BCA Virtual Account lalu lanjut sampai muncul nomor VA (JANGAN bayar dulu):');
     console.log(s.redirectUrl);
     await ask('Tekan Enter jika halaman sudah menampilkan nomor VA...');
     const before = summarizeStatus(await client.queryStatus(s.orderId));
+    if (!before.found || before.transaction_status !== 'pending') {
+      console.log(`\nS2 TIDAK VALID: status sebelum penutupan = ${before.found ? before.transaction_status : 'belum ada transaksi'} (harus pending).`);
+      console.log('Artinya VA belum dibuat atau sudah terbayar. Ulangi dan JANGAN bayar sebelum Enter berikutnya.');
+      report.scenarios.push({ id: 'S2', valid: false, attempt, order: shortId(s.orderId), status_before_close: before });
+      continue;
+    }
     const close = await client.closeCheckout({ orderId: s.orderId, checkoutToken: s.token });
     const snapAgain = await raw('POST', SNAP, `/snap/v1/transactions/${encodeURIComponent(s.token)}/cancel`, {});
     const coreAgain = await raw('POST', API, `/v2/${encodeURIComponent(s.orderId)}/cancel`, {});
     const after = summarizeStatus(await client.queryStatus(s.orderId));
     const sc = {
-      id: 'S2', desc: 'tutup sesudah pemilihan metode, belum bayar', order: shortId(s.orderId),
+      id: 'S2', valid: true, attempt, desc: 'tutup sesudah pemilihan metode, belum bayar', order: shortId(s.orderId),
       status_before_close: before, close: summarizeClose(close),
       raw_snap_cancel: { http: snapAgain.http, error_messages: snapAgain.json && snapAgain.json.error_messages || null,
         has_canceled_at: !!(snapAgain.json && snapAgain.json.canceled_at) },
@@ -111,6 +117,7 @@ async function main() {
     await new Promise((r) => setTimeout(r, 4000));
     sc.status_after_payment_attempt = summarizeStatus(await client.queryStatus(s.orderId));
     report.scenarios.push(sc);
+    break;
   }
 
   // S3: bayar dulu (settlement), lalu tutup: adapter harus mengembalikan fakta sukses, bukan cancel.
