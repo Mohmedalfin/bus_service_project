@@ -199,8 +199,8 @@ npm run start:all
 ```
 
 - `GET /health/live` mengembalikan `200 { "status": "UP" }` pada semua 9 scaffold.
-- `GET /health/ready` mengembalikan `503 { "status": "NOT_READY" }` hingga dependensi bisnis masing-masing service diaktifkan pada fase berikutnya.
-- Rute `/api/v1/*` dan `/internal/v1/*` yang belum diimplementasi mengembalikan `404` dengan error envelope tersanitasi.
+- `GET /health/ready` mengembalikan `200` bila konfigurasi dan dependensi (database, key) service tersedia, dan `503 { "status": "NOT_READY" }` bila belum (mis. smoke test tanpa `.env`).
+- Rute `/api/v1/*` dan `/internal/v1/*` yang tidak terdaftar mengembalikan `404` dengan error envelope tersanitasi; rute `/internal/v1/*` tidak dapat dijangkau lewat Gateway.
 
 Pemeriksaan awal yang bersifat read-only dan dapat dijalankan apabila tool sudah terpasang:
 
@@ -259,22 +259,23 @@ Spesifikasi detail, kontrol per service, dan diagram keamanan berada pada PRD ke
 
 ## 10. Development roadmap
 
-| Fase | Fokus | Status awal |
-|---|---|---|
-| Design | Dokumentasi utama, PRD dan kontrak sistem | IN_PROGRESS |
-| 00 | Project initialization | NOT_STARTED |
-| 01 | Database foundation | NOT_STARTED |
-| 02 | API Gateway foundation | NOT_STARTED |
-| 03 | Auth and User Service | NOT_STARTED |
-| 04 | Transport Service | NOT_STARTED |
-| 05 | Booking Service | NOT_STARTED |
-| 06 | Payment Service | NOT_STARTED |
-| 07 | Ticket dan Ticket Validation Service | NOT_STARTED |
-| 08 | Aggregation Service | READY_FOR_REVIEW |
-| 09 | Integration and testing | NOT_STARTED |
-| 10 | Final audit and demo readiness | NOT_STARTED |
+Status per fase mengikuti sumber kebenaran [docs/progress/development-progress.md](docs/progress/development-progress.md) (disalin di sini 2026-12-19; bila berbeda, ledger yang berlaku).
 
-Status di atas merupakan status awal dokumen, bukan hasil audit repository existing. Setelah development progress tersedia, jadikan dokumen tersebut sebagai sumber status terbaru.
+| Fase | Fokus | Status |
+|---|---|---|
+| 00 | Project initialization | READY_FOR_REVIEW |
+| 01 | Database foundation | READY_FOR_REVIEW |
+| 02 | API Gateway foundation | READY_FOR_REVIEW |
+| 03 | Auth and User Service | APPROVED |
+| 04 | Transport Service | APPROVED |
+| 05 | Booking Service | APPROVED |
+| 06 | Payment Service | BLOCKED (gate penutupan sesi setelah pemilihan metode belum tuntas) |
+| 07 | Ticket dan Ticket Validation Service | BLOCKED (mengikuti gate Phase 06) |
+| 08 | Aggregation Service | READY_FOR_REVIEW |
+| 09 | Integration and testing | APPROVED dengan deviasi tercatat |
+| 10 | Final audit and demo readiness | IN_PROGRESS |
+
+Pengujian terintegrasi: `npm run test:e2e` (proses nyata + MySQL, tanpa provider), `npm run test:perf` (opt-in), `npm run postman:build` lalu import `postman/travel-booking.postman_collection.json` (lihat `postman/README.md`). Bukti provider Sandbox nyata dijalankan manual: `RUN_MIDTRANS_SANDBOX=1 node --test tests/database/phase07-ticket.test.js` (lihat `docs/SETUP-NEW-DEVICE.md`).
 
 ## 11. Panduan kontribusi dan AI Agent
 
