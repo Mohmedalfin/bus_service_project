@@ -95,3 +95,17 @@ Perintah: `RUN_MIDTRANS_SANDBOX=1 MIDTRANS_NOTIFICATION_URL=<tunnel HTTPS sement
 | E2E-05 (webhook duplikat/out-of-order nyata) | test live tidak mengirim ulang/mengacak notifikasi nyata; signature palsu sudah PASS di E2E sesi cloud | NOT RUN (sebagian) |
 
 Catatan: layar sukses Midtrans di browser bukan bukti pembayaran sah; yang dihitung hanya observasi webhook terverifikasi server. Metode pembayaran dan order ID tidak dicatat. Keterbatasan: output lengkap test tidak dilampirkan, hanya ringkasan.
+
+### Phase 09 - suite route dan fault (2026-12-19, IN_PROGRESS)
+
+`npm run test:e2e`: 29/29 PASS (core 10, restore 6, routes 7, faults 6), proses nyata + MySQL nyata, tanpa provider. Lint PASS.
+
+| ID | Pemeriksaan | Hasil | Bukti |
+|---|---|---|---|
+| INTG-AC02 (publik) | registry-driven, 41 route terlindungi: tanpa token 401; setiap role tidak berhak 403; role berhak sampai ke owner tanpa 401/403/5xx; 3 route OPTIONAL menjawab tanpa token tanpa 5xx; DELETE salah method dan 8 varian path (`//`, `%00`, `%252e`, `/api/v2`, dst.) tidak 2xx/5xx; PUB-38 menolak body kosong/palsu/JSON rusak | PASS | `phase09-routes.e2e.js` |
+| INTG-AC02 (internal) | 33 route INT langsung ke owner: tanpa assertion dan dengan assertion sampah → 401/403 (deny by default) | PASS | idem |
+| E2E-06 / INTG-06 | Auth mati: token lama tetap valid, login gagal tertutup, pulih; User mati: route berbasis identitas gagal tertutup, tidak ada hold bocor; Transport mati saat create: tidak melapor 201, replay key sama konvergen ke tepat 1 booking dan tepat 2 kursi tertahan; Payment mati: booking tetap `PENDING_PAYMENT`, hold tidak dilepas; Aggregation/Ticket/Validation mati tidak mengganggu endpoint milik Booking maupun pembuatan booking; invarian akhir jumlah kursi tertahan = jumlah kursi booking aktif | PASS | `phase09-faults.e2e.js` |
+
+Batas yang jujur: pemeriksaan route positif hanya membuktikan routing dan tidak adanya 5xx untuk input kosong/ID acak, bukan efek bisnis tiap route (efek bisnis ada di suite core dan test owner `tests/database/phase03-08`). Success-path penuh untuk seluruh 80 route per ID belum dipetakan satu per satu ke ledger traceability.
+
+NOT RUN: E2E-04 dan E2E-05 dengan provider nyata, kegagalan di tengah commit (lost response setelah commit di batas Payment/Ticket) dan restart saat recovery worker memproses job, batas waktu WIB, Postman gabungan (INTG-10), ledger traceability per source ID (INTG-AC09), evidence keamanan SEC-T penuh. Phase 09 belum boleh READY_FOR_REVIEW.
