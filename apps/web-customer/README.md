@@ -1,7 +1,7 @@
 # web-customer — Frontend customer (mobile web)
 
 Spesifikasi: [`docs/prd/09-frontend-customer.md`](../../docs/prd/09-frontend-customer.md). Acuan visual: `docs/mockup/customer/`.
-Status: **F01** — klien API, sesi (sessionStorage), layar Welcome dan Masuk/Daftar berfungsi; layar lain masih kerangka (lihat `src/config/screens.js`).
+Status: **F02** — Welcome, Masuk/Daftar, Beranda/Cari, Hasil, dan Pilih kursi berfungsi (tamu boleh mencari); layar lain masih kerangka (lihat `src/config/screens.js`).
 
 ## Menjalankan
 Prasyarat: Node.js >= 20 (React Router 7). Backend berjalan bila layar sudah memanggil API (`npm run start:all`, Gateway `:3000`).
@@ -26,6 +26,9 @@ Untuk akses langsung tanpa proxy, tambahkan origin persis ke `ALLOWED_ORIGINS` G
 ## Alur masuk (F01)
 Prasyarat backend: `npm run start:all` (Gateway, Auth, User + database). Daftar → masuk otomatis → `/cari`. Token tinggal di `sessionStorage` (hilang saat tab ditutup, bertahan saat ke halaman pembayaran dan kembali); tidak ada refresh token (login ulang setelah 15 menit). Hanya akun pelanggan yang dapat masuk. Batas laju Gateway: login 10/menit, daftar 5/menit per IP.
 
+## Cari jadwal dan pilih kursi (F02)
+Tamu dapat mencari tanpa login (PUB-26/27/28). Jadwal hanya muncul bila admin sudah mem-publish-nya (seed awal berisi jadwal DRAFT, jadi pencarian kosong sampai ada jadwal terpublikasi). Waktu ditampilkan dalam WIB. Ketersediaan kursi bersifat indikatif; kursi baru ditahan server saat pesanan dibuat (F03). Draf pilihan kursi disimpan di `sessionStorage` (`tb.draft.v1`), pencarian terakhir di `localStorage` (`tb.recent-searches.v1`, hanya kota dan jumlah penumpang).
+
 ## Catatan
-- Aset bus 3D mockup masih berwatermark dan belum dipakai; ganti sebelum publikasi.
+- Aset bus 3D mockup masih berwatermark (tampak samar di hero Beranda); ganti sebelum publikasi.
 - Hanya memakai API Gateway; tidak ada akses ke service internal atau Midtrans server API.

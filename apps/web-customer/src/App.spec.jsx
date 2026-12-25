@@ -24,12 +24,13 @@ describe('kerangka rute F00', () => {
     }
   });
 
-  const IMPLEMENTED = new Set(['welcome', 'login']);
+  const IMPLEMENTED = new Set(['welcome', 'login', 'search', 'results', 'seats']);
 
-  it.each(SCREENS.filter((s) => !IMPLEMENTED.has(s.key)))('kerangka layar $id ($path) dirender dengan judul', (s) => {
+  // Layar yang belum diimplementasikan dan memerlukan login: tamu dialihkan ke /masuk (deny by default).
+  it.each(SCREENS.filter((s) => !IMPLEMENTED.has(s.key)))('layar $id ($path) mengalihkan tamu ke login', async (s) => {
     const path = s.path.replace(':scheduleId', 'abc').replace(':bookingId', 'abc').replace(':ticketId', 'abc');
     renderAt(path);
-    expect(screen.getByRole('heading', { level: 1, name: s.title })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /Selamat datang/ })).toBeInTheDocument();
   });
 
   it('layar 01 dan 10 sudah diimplementasikan', () => {

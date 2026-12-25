@@ -130,8 +130,9 @@ NOT RUN: jalannya folder 05–06 end-to-end lewat Postman dengan Sandbox nyata (
 | Fase | Status | Bukti |
 |---|---|---|
 | F00 Scaffold | APPROVED (dasar: instruksi pengguna 2026-12-25 "next kita mulai dari F01"; pengguna dapat membatalkan) | `apps/web-customer/` — bagian F00 di bawah |
-| F01 Klien API, Masuk/Daftar, sesi | READY_FOR_REVIEW | bagian F01 di bawah |
-| F02–F06 | NOT_STARTED | Menunggu persetujuan F01 |
+| F01 Klien API, Masuk/Daftar, sesi | APPROVED (dasar: instruksi pengguna 2026-12-25 "next kita mulai dari F02"; pengguna dapat membatalkan) | bagian F01 di bawah |
+| F02 Beranda, Hasil, Pilih kursi (guest) | READY_FOR_REVIEW | bagian F02 di bawah |
+| F03–F06 | NOT_STARTED | Menunggu persetujuan F02 |
 
 ### F00 — hasil (2026-12-25)
 - Workspace `apps/web-customer` (React 18.3.1, Vite 5.4.21, React Router 7.18.8, GSAP 3.15.1, Lenis 1.3.32, Vitest 2.1.9). Kerangka 10 layar mockup + rute daftar + 404, tema dari `tokens.css`, font Plus Jakarta Sans, `MotionProvider` (Lenis via ticker GSAP, mati saat reduced-motion), `PageTransition` GSAP, proxy dev `/api` → Gateway `:3000`. Layar masih placeholder; tidak ada panggilan API.
@@ -145,3 +146,9 @@ NOT RUN: jalannya folder 05–06 end-to-end lewat Postman dengan Sandbox nyata (
 - **Layar**: 01 Welcome dan 10 Masuk/Daftar sesuai mockup. Daftar memakai `Idempotency-Key` (kunci sama untuk retry isian yang sama, kunci baru bila isian berubah) lalu masuk otomatis (register tidak mengembalikan token). Pesan galat dipetakan dari `error.code`; kesalahan validasi server ditempel ke field.
 - Validasi: `npm run lint` PASS; `npm run web:test` PASS 68/68; `npm test` backend PASS 66/66; `npm run web:build` PASS; `npm audit --omit=dev` 0 kerentanan; pindai bundle tanpa secret. Browser (Playwright, backend nyata + MySQL, 390×844): 14/14 PASS — login salah (pesan generik), akun admin ditolak, validasi password pendek, daftar + masuk otomatis, token hanya di sessionStorage (tanpa password), muat ulang memulihkan sesi, pengguna masuk dialihkan dari /masuk, logout, token tidak valid dibersihkan, semua panggilan same-origin `/api/v1`.
 - Belum: pengujian pada perangkat nyata; aset bus berwatermark masih dipakai di layar 01/10 (lihat D-F05).
+
+### F02 — hasil (2026-12-25)
+- Layar 02 Beranda (`/cari`), 03 Hasil (`/hasil`), 04 Pilih kursi (`/trip/:scheduleId/kursi`) untuk tamu, data nyata dari PUB-26/27/28 melalui Gateway. Pencarian terakhir disimpan lokal (kota + jumlah penumpang saja). Hasil: strip tanggal 5 hari, filter Semua/Bus/Travel (dikirim sebagai `vehicle_type`), paginasi `has_more`, jadwal sold-out tetap tampil dengan `bookable=false` (tombol nonaktif), kegagalan upstream ditampilkan sebagai error + "Coba lagi" (bukan hasil kosong). Kursi: tata letak 2-2 (Bus) / 2-1 (Travel) dari `sort_order`, kursi `UNAVAILABLE` nonaktif, batas pilihan = jumlah penumpang (maks 4), total hanya perkiraan tampilan, muat ulang melepas kursi yang sudah diambil orang lain. "Lanjut" menyimpan draf (id/label kursi + harga satuan, tanpa total) di sessionStorage lalu menuju `/pesan/penumpang`, yang dilindungi `RequireAuth` (tamu dialihkan ke `/masuk`). GSAP stagger pada kartu hasil (mati saat reduced-motion).
+- Tidak ada dependensi baru. Tidak ada perubahan backend.
+- Validasi: `npm run lint` PASS; `npm run web:test` PASS 95/95 (3 kali berturut-turut); `npm test` backend PASS 66/66; `npm run web:build` PASS; pindai `dist/` tanpa secret; `npm audit --omit=dev` 0; browser Playwright 390×844 terhadap backend + MySQL nyata 20/20 PASS (3 jadwal terpublikasi terurut & jam WIB, harga, sisa kursi 28/32 setelah 4 kursi di-hold lewat API, sold-out tampil tak dapat dipilih, filter Travel, peta 32 kursi/4 terisi, batas 2 kursi & total Rp700.000, lanjut sebagai tamu → `/masuk`, draf tanpa total/token, Aggregation dimatikan → error bukan "Belum ada jadwal" lalu pulih saat Coba lagi, jadwal tak dikenal → tidak ditemukan, semua panggilan same-origin `/api/v1`, tanpa header Authorization untuk tamu). Screenshot dicocokkan dengan mockup; dua cacat visual (bus tertutup kartu, kolom Penumpang meluber) ditemukan lalu diperbaiki.
+- Belum diuji: perangkat nyata/browser selain Chromium; tampilan input tanggal native mengikuti locale perangkat; "Termurah" dari mockup tidak diimplementasikan (urutan server departure_at ASC; pengurutan klien hanya akan berlaku pada halaman termuat — usulan D-F06).
