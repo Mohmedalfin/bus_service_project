@@ -192,3 +192,17 @@ NOT RUN: jalannya folder 05–06 end-to-end lewat Postman dengan Sandbox nyata (
 - Validasi: lihat matriks di laporan fase (lint, backend 66/66, web 194/194 ×3, build JS 127 kB gzip, bundle tanpa secret, `npm audit --omit=dev` 0, axe 15 tampilan 0 pelanggaran, E2E F02 20/20, F03 17/17, F04 17/17, F05 26/26, F06 journey+race 13/13, F06 kedaluwarsa nyata 5/5, kondisi khusus/reduced-motion/keyboard 14/14).
 - Risiko tercatat: `npm audit` penuh melaporkan 8 temuan pada dependensi **dev** (vite, vitest, jsdom, esbuild, tinypool, parse5; tidak masuk bundle produksi; perbaikan memerlukan pembaruan mayor dan tidak dilakukan tanpa persetujuan). Midtrans Sandbox sungguhan, perangkat nyata, layar < 360 px, pembaca layar nyata: NOT RUN.
 
+
+### Perbaikan register lokal - 2026-12-26
+
+- Penyebab ECONNREFUSED: hanya Vite 5173 berjalan, Gateway 3000 belum berjalan. Setelah backend dinyalakan, User Service gagal start karena native argon2 menghentikan Node 20.20.0 (exit Windows -1073741819) tanpa exception JavaScript.
+- Modul yang sama berhasil dimuat dengan Node 24.12.0 yang sudah terpasang. `.nvmrc` diselaraskan ke runtime tersebut; tidak mengubah Node global, versi dependency, algoritme hash, atau konfigurasi keamanan. `start:all` memeriksa native Argon2 dalam proses terisolasi, memberi instruksi runtime/dependency bila gagal, dan menghentikan seluruh stack bila satu proses berhenti tidak terduga.
+- Verifikasi nyata melalui Vite 5173 dengan Origin browser: register 201 -> login 200 -> users/me 200. Akun sintetis dihapus menggunakan ID dan email fixture sendiri; akun pengguna tidak diubah. Gateway/Auth/User readiness 200. Backend dijalankan menggunakan executable Node 24 agar frontend pengguna dapat dipakai kembali; backend aktif pada 3000-3008 di akhir pekerjaan.
+- Regresi frontend terfokus: AuthPage, SessionProvider, API client 28/28 PASS. ESLint script startup PASS. Uji backend menyeluruh: 64 test PASS, satu file security-jws.test.js tidak dapat dibuka Windows (UNKNOWN/open), termasuk saat diulang sendiri; bukan klaim seluruh suite PASS. Pada pemeriksaan akhir file tersebut terdeteksi hilang (`git status`: D); tidak ada operasi penghapusan file itu dalam perbaikan ini dan tidak dipulihkan agar tidak menimpa perubahan di luar scope. Tidak melakukan commit/push.
+- Cara menjalankan ulang: gunakan `nvm use 24.12.0`, MySQL aktif, terminal 1 `npm run start:all`, terminal 2 `npm run web:dev`. Tidak perlu memulai backend kedua saat 3000-3008 masih dipakai.
+
+### Tindak lanjut launcher Node 20 - 2026-12-26
+
+- Launcher kini otomatis memakai Node `.nvmrc` yang sudah terpasang di `NVM_HOME` pada Windows jika native preflight runtime terminal gagal. Runtime alternatif juga diverifikasi sebelum dipakai; bila keduanya gagal startup tetap dihentikan dengan petunjuk perbaikan. Tidak mengganti Node global atau menonaktifkan Argon2.
+- PASS: `node --test tests/backend-runtime.test.js` (3/3: runtime aktif sehat, fallback terpasang sehat, dan kegagalan/missing runtime). ESLint ketiga file launcher/test PASS.
+- PASS: perintah persis `npm.cmd run start:all` dari Node 20.20.0 memilih Node 24.12.0 dan seluruh readiness 3000-3008 mengembalikan HTTP 200. `node -v` tetap v20.20.0. Backend uji dihentikan setelah verifikasi agar pengguna dapat menjalankan stack sendiri; bukti register/login/profil sebelumnya tetap berlaku. Batasan suite penuh dan file test yang hilang tetap tercatat di atas.

@@ -12,7 +12,7 @@ Pastikan perangkat baru sudah memasang software berikut:
 
 | Komponen | Versi Minimum / Rekomendasi | Catatan |
 |---|---|---|
-| **Node.js** | `>= 18.8.0` (LTS direkomendasikan, lihat `.nvmrc`) | Pastikan `node -v` dan `npm -v` (`>= 8.18.0`) berjalan di terminal |
+| **Node.js** | `24.12.0` sesuai `.nvmrc` | Gunakan `nvm use 24.12.0`; runtime ini terverifikasi memuat Argon2 dan mendukung frontend. `start:all` pada Windows juga dapat otomatis memakai versi ini dari `NVM_HOME` jika sudah terpasang dan runtime terminal gagal memuat Argon2. Pastikan `node -v` dan `npm -v` berjalan di terminal |
 | **Git** | Terbaru | Untuk clone/pull repository |
 | **MySQL Server** | **MySQL 8.0+** (mis. **Laragon** dengan MySQL `8.0.30`) | Wajib InnoDB, `CHECK` constraints aktif, `FOR UPDATE SKIP LOCKED` |
 | **Postman** *(opsional)* | Terbaru | Untuk menguji koleksi API di folder `postman/` |

@@ -175,7 +175,7 @@ Pada tahap ini hanya `AGENTS.md` dan `README.md` yang disiapkan. Struktur di ata
 
 ### Prasyarat aktual (Phase 00)
 
-- Node.js `v18.8.0` (tercatat di `.nvmrc`, `engines.node >= 18.8.0`) dan npm `8.18.0`.
+- Runtime lokal yang direkomendasikan: Node.js `24.12.0` sesuai `.nvmrc` (`nvm use 24.12.0`). Batas historis backend pada `engines.node` adalah `>=18.8.0`; frontend memerlukan minimal Node 20. Native Argon2 pada perangkat ini crash dengan Node 20.20.0 dan sudah diverifikasi berjalan dengan Node 24.12.0. Pada Windows, `npm run start:all` otomatis mencoba runtime `.nvmrc` yang sudah terpasang di `NVM_HOME` bila runtime terminal gagal memuat Argon2; tidak mengubah pilihan Node global.
 - Express.js `5.3.0`, `dotenv@16.4.7`, ESLint `8.57.1` (terkunci di `package-lock.json`).
 - MySQL Server `8.0.30` (Laragon, port `3306`, InnoDB) untuk Phase 01 ke atas.
 - Git dan Postman.

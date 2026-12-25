@@ -4,14 +4,20 @@ Spesifikasi: [`docs/prd/09-frontend-customer.md`](../../docs/prd/09-frontend-cus
 Status: **F06 (READY_FOR_REVIEW)** — seluruh 10 layar mockup berfungsi terhadap API Gateway: Welcome, Masuk/Daftar, Cari, Hasil, Kursi, Penumpang, Bayar (Midtrans Sandbox), Status pesanan, E-ticket + QR, Riwayat; plus kondisi khusus, aksesibilitas, dan uji E2E (lihat bagian F06 di bawah).
 
 ## Menjalankan
-Prasyarat: Node.js >= 20 (React Router 7). Backend berjalan bila layar sudah memanggil API (`npm run start:all`, Gateway `:3000`).
+Prasyarat: gunakan Node.js `24.12.0` sesuai `.nvmrc`. Node 20.20.0 pada perangkat ini membuat native Argon2 crash saat User Service dimuat; Node 24.12.0 sudah diverifikasi untuk register dan login. Frontend dan backend dijalankan dalam dua terminal; `web:dev` hanya menjalankan Vite.
 
 ```bash
-npm install            # dari root repo
+nvm use 24.12.0         # lakukan sebelum menjalankan proyek
+npm ci                 # instalasi awal dari root repo
+# Terminal 1: MySQL Laragon aktif, lalu biarkan backend berjalan
+npm run start:all       # Gateway :3000, Auth :3001, User :3002 dan service lainnya
+# Terminal 2, dari root repo:
 npm run web:dev        # http://127.0.0.1:5173 ; /api diteruskan ke Gateway :3000 (tanpa CORS)
 npm run web:test       # Vitest (jsdom)
 npm run web:build      # output dist/ (di-ignore git)
 ```
+
+Jika Vite menampilkan `ECONNREFUSED 127.0.0.1:3000`, Gateway belum mendengarkan. Pastikan terminal backend tetap berjalan. Gateway `/health/ready` harus 200; register juga memerlukan Auth `/health/ready` pada 3001 dan User pada 3002 yang mengembalikan 200. Script `start:all` memeriksa native Argon2 sebelum memulai service dan menghentikan stack bila satu proses gagal. Pada Windows, jika runtime terminal gagal memuat Argon2, launcher otomatis mencoba Node sesuai `.nvmrc` yang sudah terpasang di `NVM_HOME`; pilihan Node global tidak berubah. Dengan Node 24.12.0 yang sudah terpasang di perangkat ini, `npm run start:all` dapat langsung dijalankan dari terminal Node 20.
 
 ## Konfigurasi
 `.env.example`: `VITE_API_BASE_URL` (default `/api/v1`) dan `VITE_CHECKOUT_HOSTS` (host yang boleh menerima redirect checkout; default `app.sandbox.midtrans.com`). Semua variabel `VITE_*` masuk bundle — **jangan** menaruh secret.
