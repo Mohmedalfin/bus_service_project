@@ -48,3 +48,5 @@ Status: PROPOSED (menunggu persetujuan pengguna), 2026-12-26. Dasar: permintaan 
 5. Urutan "Harga terendah" di klien hanya ditawarkan bila seluruh hasil sudah termuat, sehingga alasan penolakan pada DEC-024 (4) tidak berlaku.
 6. Tata letak tablet dan desktop ditambahkan (PRD-09 semula hanya mobile web).
 7. Kebutuhan backend yang belum tersedia dicatat sebagai B-01 sampai B-07, tidak ditiru di frontend.
+
+Revisi DEC-029 (2026-12-26, instruksi pengguna "Benar, kerjakan"): lengkungan dan navbar dikembalikan ke gaya mockup awal (tombol kapsul, isian 18 px, kartu 28 px, navbar 26 px dengan menu aktif 18 px selebar isinya). Radius kecil 6/10/16 px pada rancangan pertama dibatalkan. Tata letak, warna, tipografi, alur, dan logika tidak berubah.

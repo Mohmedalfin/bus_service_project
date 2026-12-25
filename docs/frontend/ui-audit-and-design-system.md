@@ -37,10 +37,10 @@ Identitas yang dipertahankan: biru NusaTrans, Plus Jakarta Sans, judul dua bobot
 | Warna | Hanya lewat token semantik (`--primary`, `--text`, `--text-muted`, `--border`, `--canvas`, `--surface`, `--ok/wait/off/bad/info`). Biru untuk aksi dan status aktif, bukan dekorasi |
 | Tipografi | 12 keterangan, 14 isi, 16 isian/tekanan, 18 judul bagian, 22 harga/jam, 28 judul halaman, 36 pembuka. Bobot 400/500/600/700/800; 300 hanya pada judul dua bobot |
 | Jarak | Kelipatan 4: 4, 8, 12, 16, 20, 24, 32, 48 |
-| Radius | 6 label kecil, 10 kontrol, 16 permukaan (kartu, dialog, navbar). Bulat penuh hanya untuk avatar, penghitung, dan pilihan filter |
-| Elevasi | Kartu = garis tepi tanpa bayangan. `--elev-1` kartu pencarian dan navbar, `--elev-2` popover dan dialog. Tombol tanpa bayangan |
+| Radius | Mengikuti mockup: tombol dan pilihan (segmented, filter) kapsul; isian, dropdown, dan popover 18; kartu, tiket, dialog, dan bilah aksi 28; panel masuk 34; hero 36; navbar 26 dengan menu aktif 18; pesan, opsi, tanggal, dan kursi 12; badge 10. Hanya lewat token `--r-*` (kecuali 26 pada navbar dan sudut bawah kursi 9) |
+| Elevasi | Kartu = garis tepi tanpa bayangan. `--elev-1` kartu pencarian, `--elev-nav` navbar, `--elev-bar` bilah aksi ponsel, `--elev-2` popover dan dialog. Tombol tanpa bayangan |
 | Ikon | Garis 1,75; 20 px bawaan, 16 px di samping teks kecil, 24 px pada keadaan kosong. Tanpa kotak pembungkus; area sentuh tetap ≥ 44 px |
-| Gerak | 120 ms (hover/tekan), 180 ms (label, popover), 240 ms (dialog, indikator nav). Hanya sebagai jawaban atas tindakan. Pindah halaman: opacity saja, tanpa `transform`. `prefers-reduced-motion` dihormati |
+| Gerak | 120 ms (hover/tekan), 180 ms (label, popover), 240 ms (dialog, garis aktif navbar desktop). Hanya sebagai jawaban atas tindakan. Pindah halaman: opacity saja, tanpa `transform`. `prefers-reduced-motion` dihormati |
 | Breakpoint | < 768 ponsel (navbar bawah), ≥ 768 tablet (navbar atas), ≥ 1024 desktop (dua kolom) |
 | State | Setiap kontrol: default, hover, focus-visible (cincin 3 px), active, disabled, loading, error |
 | Aksesibilitas | WCAG 2.1 AA, sasaran sentuh ≥ 44 px, seluruh kontrol dapat dioperasikan dengan keyboard |
@@ -78,4 +78,4 @@ Tidak satu pun ditiru di frontend. Kolom terakhir menjelaskan perilaku UI saat i
 
 Cacat yang ditemukan saat menguji hasil dan sudah diperbaiki (dengan tes regresi): pilihan dropdown tidak dapat diklik dengan mouse karena fokus jatuh ke `<main>`; fokus tidak kembali ke pemicu setelah lembar tanggal ditutup; keluar dari halaman terlindungi mendarat di `/masuk`, bukan beranda.
 
-Perbedaan yang disengaja dari mockup: radius lebih kecil dan seragam, tombol pembuka biasa (bukan slider), tanpa confetti, tanpa ikon fasilitas (B-04), pilihan penumpang memakai dropdown.
+Perbedaan yang disengaja dari mockup: tombol biru polos tanpa gradien dan bayangan, tombol pembuka biasa (bukan slider), tanpa confetti, tanpa ikon fasilitas (B-04), pilihan penumpang memakai dropdown.
