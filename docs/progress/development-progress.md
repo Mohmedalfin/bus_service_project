@@ -206,3 +206,12 @@ NOT RUN: jalannya folder 05–06 end-to-end lewat Postman dengan Sandbox nyata (
 - Launcher kini otomatis memakai Node `.nvmrc` yang sudah terpasang di `NVM_HOME` pada Windows jika native preflight runtime terminal gagal. Runtime alternatif juga diverifikasi sebelum dipakai; bila keduanya gagal startup tetap dihentikan dengan petunjuk perbaikan. Tidak mengganti Node global atau menonaktifkan Argon2.
 - PASS: `node --test tests/backend-runtime.test.js` (3/3: runtime aktif sehat, fallback terpasang sehat, dan kegagalan/missing runtime). ESLint ketiga file launcher/test PASS.
 - PASS: perintah persis `npm.cmd run start:all` dari Node 20.20.0 memilih Node 24.12.0 dan seluruh readiness 3000-3008 mengembalikan HTTP 200. `node -v` tetap v20.20.0. Backend uji dihentikan setelah verifikasi agar pengguna dapat menjalankan stack sendiri; bukti register/login/profil sebelumnya tetap berlaku. Batasan suite penuh dan file test yang hilang tetap tercatat di atas.
+
+### Penyempurnaan UI/UX web customer - 2026-12-26
+
+Status: READY_FOR_REVIEW (DEC-029). Rincian temuan dan hasil: `docs/frontend/ui-audit-and-design-system.md`.
+
+- Tahap 1 audit dan design system; Tahap 2 navbar dan tata letak; Tahap 3 komponen inti; Tahap 4 masuk/daftar; Tahap 5 profil, notifikasi, konfirmasi keluar; Tahap 6 pengujian. Tidak ada perubahan backend, database, atau dependensi.
+- Validasi: lint PASS; `npm run web:test` PASS 232/232 (29 file); `npm test` backend PASS 67/67; `npm run web:build` PASS (JS 136 kB gzip, bundle tanpa secret); E2E browser ke backend + MySQL nyata dengan provider palsu lokal 22/22 PASS (daftar sampai e-ticket, profil, notifikasi, batal, keluar, balapan kursi) dan kedaluwarsa hold nyata 5/5 PASS; keadaan interaksi dan keyboard 48/48 PASS; axe WCAG 2.1 A/AA pada 98 tampilan (320–1280 px) 0 pelanggaran; satu tautan di dalam kalimat setinggi 39 px (dikecualikan WCAG 2.5.8)
+- NOT RUN: Midtrans Sandbox sungguhan (E2E memakai provider palsu lokal), perangkat nyata, browser selain Chromium, pembaca layar nyata.
+- Aset bus masih berwatermark (D-F05) dan harus diganti sebelum publikasi.

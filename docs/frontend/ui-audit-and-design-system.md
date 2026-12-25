@@ -26,7 +26,7 @@ Mockup dan aplikasi dirender berdampingan pada 390×844 dan 1280×800 dengan API
 | A-13 | Hierarki | Badge "Tersedia" dan bilah sisa kursi mengulang teks "Sisa n kursi"; setiap kartu punya bobot visual yang sama | — | Sedang |
 | A-14 | State | Tidak ada hover; loading berupa satu blok abu-abu; tombol memuat tanpa indikator | — | Sedang |
 | A-15 | Kebiasaan semu | Tombol "Mulai Sekarang" menyerupai slider geser tetapi hanya tombol biasa | Mengikuti mockup | Rendah |
-| A-16 | Mockup | Tombol lonceng di beranda, kepala kolom kursi A–D, dan "Simpan" e-ticket belum ada | Ditunda pada F02–F05 | Sedang |
+| A-16 | Mockup | Tombol lonceng di beranda, dan kepala kolom kursi A–D belum ada | Ditunda pada F02–F05 | Sedang |
 
 ## 3. Design system
 
@@ -48,7 +48,7 @@ Identitas yang dipertahankan: biru NusaTrans, Plus Jakarta Sans, judul dua bobot
 ### Komponen
 
 `components/ui/`: `Button`, `IconButton`, `TextField`, `Select`, `CityField`, `DateField`, `OptionBar` (segmented dan chip), `Dialog`, `ConfirmDialog`, `Popover`, `Toast`, `Alert`, `Badge`, `StateMessage`, `Skeleton`.
-`layout/`: `SiteHeader`, `BottomNav`, `AppShell`. Domain: `TripRoute`, `BookingCard`, `NotificationList`.
+`layout/`: `SiteHeader`, `BottomNav`, `PageHeader`, `AppShell`. Domain: `TripRoute`, `BookingCard`, `NotificationList`.
 
 ## 4. Kebutuhan backend yang belum tersedia
 
@@ -63,3 +63,19 @@ Tidak satu pun ditiru di frontend. Kolom terakhir menjelaskan perilaku UI saat i
 | B-05 | Pengurutan jadwal di server ("Termurah") | PUB-26 tidak menerima `sort` | Pengurutan di klien, hanya bila seluruh hasil sudah termuat |
 | B-06 | Daftar kota | Tidak ada endpoint publik | Saran kota dari konfigurasi; kota lain tetap dapat diketik |
 | B-07 | Foto profil | Tidak ada kolom maupun unggahan | Inisial nama |
+
+## 5. Hasil setelah perbaikan (2026-12-26)
+
+| ID | Hasil |
+|---|---|
+| A-01, A-02 | Navbar dipasang sekali di `AppShell`, di luar elemen transisi. Ponsel 390×844: 49 posisi → **1** (231 frame, 4 perpindahan). Desktop 1280×700: 42 posisi → **1** (174 frame). Elemen tidak dibuat ulang, CLS 0 |
+| A-03, A-04, A-09 | Beranda, Tiket, Riwayat, Profil sesuai mockup; keluar dan pembatalan lewat dialog konfirmasi; toast dan notifikasi tersedia |
+| A-05, A-06 | Tata letak ponsel, tablet, dan desktop; bilah aksi memakai `position: sticky` sehingga tidak menutup isi. Tidak ada gulir horizontal pada 320, 360, 390, 768, dan 1280 px |
+| A-07, A-08 | Tidak ada lagi kontrol tanggal, `<select>`, atau `<datalist>` bawaan; label mengambang, pemeriksaan saat meninggalkan isian, fokus ke isian pertama yang salah, tombol lihat sandi |
+| A-10, A-11 | `components.css` dihapus; seluruh warna, radius, dan bayangan lewat token. Tidak ada token atau kelas yang tidak terpakai |
+| A-12–A-15 | Kotak ikon, gradien tombol, gelembung, confetti, gerak bus, slider semu, badge "Tersedia", dan bilah sisa kursi dihapus |
+| A-16 | Lonceng dan kepala kolom kursi ditambahkan. "Simpan"/"Bagikan" e-ticket tetap tidak dibuat (DEC-027) |
+
+Cacat yang ditemukan saat menguji hasil dan sudah diperbaiki (dengan tes regresi): pilihan dropdown tidak dapat diklik dengan mouse karena fokus jatuh ke `<main>`; fokus tidak kembali ke pemicu setelah lembar tanggal ditutup; keluar dari halaman terlindungi mendarat di `/masuk`, bukan beranda.
+
+Perbedaan yang disengaja dari mockup: radius lebih kecil dan seragam, tombol pembuka biasa (bukan slider), tanpa confetti, tanpa ikon fasilitas (B-04), pilihan penumpang memakai dropdown.

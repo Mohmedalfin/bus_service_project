@@ -36,3 +36,15 @@
 Status: VERIFIED_LOCAL. Native Argon2 yang terpasang crash pada Node 20.20.0 di perangkat ini tetapi berhasil pada Node 24.12.0. Pin `.nvmrc` ke 24.12.0 dan lakukan native preflight sebelum stack diluncurkan. Tidak mengubah Node global atau dependency/hash policy. Bukti: register/login/profil melalui Vite 201/200/200 dan regresi frontend 28/28. Perbaikan dibatasi startup development; status fase dan approval bisnis tidak berubah.
 
 Tindak lanjut: `start:all` pada Windows memilih executable `.nvmrc` dari `NVM_HOME` yang sudah terpasang dan lolos native preflight ketika runtime terminal gagal. Terverifikasi menggunakan perintah `npm.cmd run start:all` dari Node 20, readiness sembilan service 200, dan pengujian pemilihan runtime 3/3. Node global tetap tidak berubah.
+
+### DEC-029 - penyempurnaan UI/UX web customer
+
+Status: PROPOSED (menunggu persetujuan pengguna), 2026-12-26. Dasar: permintaan pengguna untuk audit dan penyempurnaan UI/UX frontend. Backend, database, dan kontrak API tidak berubah; tidak ada dependensi baru.
+
+1. Design system dan komponen bersama di `apps/web-customer/src/components/ui`; aturan di `docs/frontend/ui-audit-and-design-system.md`.
+2. Rute baru `/tiket`, `/profil`, `/notifikasi`, `/pesanan/:bookingId/tiket`. Ini membuka tab mockup yang ditunda pada DEC-024 (6) dan memperluas D-F06.
+3. Ubah nama dan telepon memakai PUB-04 yang sudah ada. Email dan kata sandi tidak dapat diubah (PRD-05).
+4. Notifikasi diringkas dari status pesanan nyata (PUB-43) karena backend tidak memiliki API notifikasi; tanda dibaca hanya di perangkat. Permintaan paling sering sekali per 30 detik saat navigasi atau kembali ke tab.
+5. Urutan "Harga terendah" di klien hanya ditawarkan bila seluruh hasil sudah termuat, sehingga alasan penolakan pada DEC-024 (4) tidak berlaku.
+6. Tata letak tablet dan desktop ditambahkan (PRD-09 semula hanya mobile web).
+7. Kebutuhan backend yang belum tersedia dicatat sebagai B-01 sampai B-07, tidak ditiru di frontend.

@@ -137,3 +137,14 @@ Keputusan terbuka (jawaban pengguna dibutuhkan):
 | D-F05 | Nama/brand dan aset bus | Nama netral; ganti aset berwatermark sebelum publikasi |
 | D-F07 | Animasi dan scroll | GSAP + Lenis + transisi CSS; Framer Motion tidak dipakai (diminta pengguna); lisensi dicek di F00 |
 | D-F06 | Layar tambahan di luar mockup (profil, halaman kondisi khusus) | Tambahkan hanya yang diperlukan FE-12 |
+
+## 10. Tambahan UI/UX (DEC-029, PROPOSED)
+
+| Layar | Rute UI | Endpoint | Catatan perilaku |
+|---|---|---|---|
+| Tiket perjalanan | `/tiket` | PUB-43 (`status=CONFIRMED`) | Akan datang dan sudah lewat |
+| Buka tiket pesanan | `/pesanan/:bookingId/tiket` | PUB-39 | Mengarahkan ke tiket pertama; bila belum ada, ke halaman pesanan |
+| Profil | `/profil` | PUB-03, PUB-04 | Ubah nama dan telepon; keluar dengan konfirmasi |
+| Notifikasi | `/notifikasi` | PUB-43 | Ringkasan status pesanan; tanda dibaca hanya di perangkat |
+
+Aturan visual, komponen, breakpoint, dan daftar kebutuhan backend: `docs/frontend/ui-audit-and-design-system.md`.
