@@ -2,15 +2,18 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { getBookingDetail } from '../api/bookings.js';
 import { describeError } from '../api/errors.js';
 import { listBookingTickets } from '../api/tickets.js';
+import { bookingCode } from '../booking/bookingCode.js';
 import { Icon } from '../components/Icon.jsx';
-import { Topbar } from '../components/Topbar.jsx';
+import { TripRoute } from '../components/TripRoute.jsx';
+import { Alert } from '../components/ui/Alert.jsx';
+import { Button } from '../components/ui/Button.jsx';
+import { Badge, Skeleton, StateMessage } from '../components/ui/Feedback.jsx';
 import { useAsync } from '../hooks/useAsync.js';
 import { useBookingStatus } from '../hooks/useBookingStatus.js';
 import { usePaymentFact } from '../hooks/usePaymentFact.js';
-import { formatDateTime, formatRupiah } from '../lib/format.js';
+import { PageHeader } from '../layout/PageHeader.jsx';
+import { formatDateLong, formatDateTime, formatRupiah, formatTime, wibDateKey } from '../lib/format.js';
 import { useSession } from '../session/SessionProvider.jsx';
-
-const bookingCode = (id) => `BKG-${id.slice(0, 8).toUpperCase()}`;
 
 // Pantau sampai keadaan menetap. Berhenti otomatis setelah 5 menit; selanjutnya pengguna memuat ulang manual.
 export const ORDER_POLL = { pollMs: 3000, maxPollMs: 5 * 60 * 1000 };
@@ -39,18 +42,16 @@ export function OrderPage() {
   if (status === 'error') {
     const missing = ['NOT_FOUND', 'INVALID_ID'].includes(error.code);
     return (
-      <div className="page">
-        <Topbar title="Pesanan" backTo="/cari" />
-        <div className="card state-card" role="alert">
-          <h2 className="value">Pesanan belum dapat ditampilkan</h2>
-          <p className="muted">{missing ? 'Pesanan tidak ditemukan.' : describeError(error)}</p>
-          {missing ? <Link className="btn sm ghost" to="/cari">Cari jadwal</Link> : <button type="button" className="btn sm" onClick={reload}>Coba lagi</button>}
-        </div>
+      <div className="page page-flow">
+        <PageHeader title="Pesanan" backTo="/pesanan" />
+        <StateMessage icon="alert" role="alert" title="Pesanan belum dapat ditampilkan" action={missing ? <Button variant="secondary" to="/cari">Cari jadwal</Button> : <Button variant="secondary" onClick={reload}>Coba lagi</Button>}>
+          {missing ? 'Pesanan tidak ditemukan.' : describeError(error)}
+        </StateMessage>
       </div>
     );
   }
   if (!booking) {
-    return <div className="page"><Topbar title="Pesanan" backTo="/cari" /><div className="card skeleton" aria-busy="true" aria-label="Memuat pesanan" /></div>;
+    return <div className="page page-flow"><PageHeader title="Pesanan" backTo="/pesanan" /><Skeleton height={220} label="Memuat pesanan" /></div>;
   }
 
   const state = booking.status;
@@ -68,69 +69,63 @@ export function OrderPage() {
     PAYMENT_EXCEPTION: { chip: 'Perlu bantuan petugas', tone: 'wait', title: <>Pembayaran <b>Perlu Ditinjau</b></>, text: 'Pembayaran Anda memerlukan penanganan petugas. Jangan membayar ulang dan sebutkan kode booking saat menghubungi petugas.' }
   }[state];
 
+  const trip = detail.data?.data.booking;
   return (
-    <div className="page order-page">
-      <Topbar title="Pesanan" backTo="/cari" />
-      <div className="order-hero" role="status" aria-live="polite">
-        {confirmed && <div className="confetti" aria-hidden="true">{[...Array(6)].map((_, i) => <i key={i} />)}</div>}
-        <div className={`order-badge ${hero.tone}`}><Icon name={confirmed ? 'check' : 'clock'} /></div>
-        <h2 className="h-title">{hero.title}</h2>
-        <p className="muted">{hero.text}</p>
-      </div>
+    <div className="page page-flow">
+      <PageHeader title="Pesanan" subtitle={code} backTo="/pesanan" />
+      <div className="flow">
+        <div className="flow-main stack">
+          <div className="outcome" role="status" aria-live="polite">
+            <span className={`outcome-mark is-${hero.tone}`}><Icon name={confirmed ? 'check' : 'clock'} /></span>
+            <h2 className="title">{hero.title}</h2>
+            <p className="muted">{hero.text}</p>
+          </div>
 
-      <div className="card">
-        <div className="kv"><span className="label">Pesanan</span><span className={`chip ${hero.tone}`}>{hero.chip}</span></div>
-        {confirmed && (
-          <div className="kv"><span className="label">E-ticket</span><span className={`chip ${issuance.tone}`}>{issuance.label}</span></div>
-        )}
-        {confirmed && (
-          <>
-            <div className="dash" style={{ margin: '10px 0' }} />
-            <div className={`step${booking.issuance_status === 'ISSUED' ? '' : ' now'}`}>
-              <div className="dot"><Icon name={booking.issuance_status === 'ISSUED' ? 'check' : 'clock'} className="sm" /></div>
-              <div><b>{issuance.label}</b><div className="muted" style={{ fontSize: 12.5 }}>{issuance.text}</div></div>
-            </div>
-          </>
-        )}
-      </div>
+          <section className="card">
+            <dl className="details">
+              <div><dt>Pesanan</dt><dd><Badge tone={hero.tone}>{hero.chip}</Badge></dd></div>
+              {confirmed && <div><dt>E-ticket</dt><dd><Badge tone={issuance.tone}>{issuance.label}</Badge></dd></div>}
+            </dl>
+            {confirmed && !issued && <p className="muted details-note">{issuance.text}</p>}
+          </section>
 
-      <div className="card">
-        <div className="kv"><span className="label">Kode booking</span><span className="value">{code}</span></div>
-        {booking.total_amount !== null && <div className="kv"><span className="label">{confirmed ? 'Total dibayar' : 'Total pesanan'}</span><span className="value">{formatRupiah(booking.total_amount)}</span></div>}
-        {confirmed && payment?.paid_at && <div className="kv"><span className="label">Dibayar</span><span className="value" style={{ fontSize: 13.5 }}>{formatDateTime(payment.paid_at)}</span></div>}
-        <div className="kv"><span className="label">Jumlah kursi</span><span className="value" style={{ fontSize: 14 }}>{booking.seat_count} kursi</span></div>
-      </div>
+          {trip?.trip_snapshot && <TripSection booking={trip} />}
 
-      {detail.data?.data.booking.trip_snapshot && <TripCard detail={detail.data.data.booking} />}
+          <section className="card">
+            <h2 className="heading">Rincian pembayaran</h2>
+            <dl className="details">
+              <div><dt>Kode booking</dt><dd>{code}</dd></div>
+              <div><dt>Jumlah kursi</dt><dd>{booking.seat_count} kursi</dd></div>
+              {confirmed && payment?.paid_at && <div><dt>Dibayar</dt><dd>{formatDateTime(payment.paid_at)}</dd></div>}
+              {booking.total_amount !== null && <div className="details-total"><dt>{confirmed ? 'Total dibayar' : 'Total pesanan'}</dt><dd className="price">{formatRupiah(booking.total_amount)}</dd></div>}
+            </dl>
+          </section>
 
-      {state === 'PENDING_PAYMENT' && <p className="notice wait"><Icon name="clock" className="sm" /><span>Anda dapat <Link to={`/pesanan/${booking.id}/bayar`}>kembali ke halaman pembayaran</Link> selama waktu tahan kursi belum habis.</span></p>}
-      {pollingStopped && (
-        <div className="notice info" role="status">
-          <Icon name="info" className="sm" />
-          <span>Pembaruan otomatis dihentikan. <button type="button" className="link-btn" onClick={reload}>Perbarui status</button></span>
+          {state === 'PENDING_PAYMENT' && <Alert tone="wait">Anda dapat <Link to={`/pesanan/${booking.id}/bayar`}>kembali ke halaman pembayaran</Link> selama waktu tahan kursi belum habis.</Alert>}
+          {pollingStopped && <Alert role="status" action={<Button variant="plain" size="sm" onClick={reload}>Perbarui status</Button>}>Pembaruan otomatis dihentikan.</Alert>}
+          {error && <Alert tone="bad" role="alert">{describeError(error)}</Alert>}
         </div>
-      )}
-      {error && <p className="form-error" role="alert">{describeError(error)}</p>}
 
-      <div className="bottombar">
-        {confirmed && <TicketAction issued={issued} tickets={tickets} />}
-        <Link className="btn ghost" style={{ marginTop: confirmed ? 10 : 0, height: 46 }} to="/cari">Ke Beranda</Link>
+        <aside className="action-bar" aria-label="Tindakan pesanan">
+          {confirmed && <TicketAction issued={issued} tickets={tickets} />}
+          <Button variant="secondary" block to="/cari">Ke Beranda</Button>
+        </aside>
       </div>
     </div>
   );
 }
 
-function TripCard({ detail }) {
-  const t = detail.trip_snapshot;
+function TripSection({ booking }) {
+  const t = booking.trip_snapshot;
   return (
-    <div className="card">
-      <div className="kv"><span className="label">Rute</span><span className="value" style={{ fontSize: 14 }}>{t.origin_city} → {t.destination_city}</span></div>
-      <div className="kv"><span className="label">Berangkat</span><span className="value" style={{ fontSize: 13.5 }}>{formatDateTime(t.departure_at)}</span></div>
-      <div className="dash" style={{ margin: '10px 0' }} />
-      <ul className="plain-list passengers">
-        {detail.items.map((i) => <li key={i.id} className="kv"><span className="label">Kursi {i.seat_label}</span><span className="value" style={{ fontSize: 14 }}>{i.passenger_name}</span></li>)}
-      </ul>
-    </div>
+    <section className="card">
+      <h2 className="heading">Perjalanan</h2>
+      <p className="muted">{formatDateLong(wibDateKey(new Date(t.departure_at)))}, {formatTime(t.departure_at)} WIB</p>
+      <TripRoute departureAt={t.departure_at} arrivalAt={t.arrival_at} origin={t.origin_city} destination={t.destination_city} boarding={t.boarding_point} dropping={t.dropping_point} />
+      <dl className="details">
+        {booking.items.map((i) => <div key={i.id}><dt>Kursi {i.seat_label}</dt><dd>{i.passenger_name}</dd></div>)}
+      </dl>
+    </section>
   );
 }
 
@@ -138,20 +133,20 @@ function TripCard({ detail }) {
 function TicketAction({ issued, tickets }) {
   const list = tickets.data?.data.tickets ?? [];
   if (issued && list.length > 0) {
-    return <Link className="btn" to={`/tiket/${list[0].id}`}><Icon name="check" />Lihat E-ticket{list.length > 1 ? ` (${list.length})` : ''}</Link>;
+    return <Button block icon="ticket" to={`/tiket/${list[0].id}`}>Lihat E-ticket{list.length > 1 ? ` (${list.length})` : ''}</Button>;
   }
   if (issued && tickets.status === 'error') {
     return (
       <>
-        <button type="button" className="btn" onClick={tickets.reload}><Icon name="refresh" />Muat e-ticket</button>
-        <p className="ssl">E-ticket belum dapat dimuat. {describeError(tickets.error)}</p>
+        <p className="form-note tone-bad" role="alert">E-ticket belum dapat dimuat. {describeError(tickets.error)}</p>
+        <Button block icon="refresh" onClick={tickets.reload}>Muat e-ticket</Button>
       </>
     );
   }
   return (
     <>
-      <button type="button" className="btn" disabled aria-disabled="true"><Icon name="check" />Lihat E-ticket</button>
-      <p className="ssl">{issued ? 'Memuat e-ticket…' : 'E-ticket dapat dibuka setelah selesai diterbitkan.'}</p>
+      <Button block icon="ticket" disabled>Lihat E-ticket</Button>
+      <p className="muted small secure-note">{issued ? 'Memuat e-ticket…' : 'E-ticket dapat dibuka setelah selesai diterbitkan.'}</p>
     </>
   );
 }

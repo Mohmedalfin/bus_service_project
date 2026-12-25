@@ -5,7 +5,7 @@ import { App } from './App.jsx';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { MotionProvider } from './motion/MotionProvider.jsx';
 import { SessionProvider } from './session/SessionProvider.jsx';
-import './styles/base.css';
+import './styles/index.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

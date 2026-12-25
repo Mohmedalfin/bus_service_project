@@ -43,13 +43,15 @@ describe('HistoryPage (layar 09)', () => {
     const cards = await screen.findAllByRole('listitem');
     expect(cards).toHaveLength(3);
     expect(within(cards[0]).getByText('Surabaya → Jakarta')).toBeInTheDocument();
-    expect(within(cards[0]).getByText('Menunggu bayar', { selector: '.chip' })).toBeInTheDocument();
-    expect(within(cards[0]).getByText(/2 Jan 2027 · 17:00 WIB · 2 kursi · BKG-B0000001/)).toBeInTheDocument();
+    expect(within(cards[0]).getByText('Menunggu bayar', { selector: '.badge' })).toBeInTheDocument();
+    expect(within(cards[0]).getByText('2 Jan 2027, 17:00 WIB')).toBeInTheDocument();
+    expect(within(cards[0]).getByText('2 kursi')).toBeInTheDocument();
+    expect(within(cards[0]).getByText(/BKG-B0000001/)).toBeInTheDocument();
     expect(within(cards[0]).getByText('Rp700.000')).toBeInTheDocument();
-    expect(within(cards[0]).getByRole('link', { name: 'Lanjut bayar' })).toHaveAttribute('href', '/pesanan/b0000001-0000-4000-8000-000000000001/bayar');
-    expect(within(cards[1]).getByText('Terkonfirmasi', { selector: '.chip' })).toBeInTheDocument();
-    expect(within(cards[1]).getByRole('link', { name: /Lihat tiket/ })).toHaveAttribute('href', '/pesanan/b0000002-0000-4000-8000-000000000001');
-    expect(within(cards[2]).getByText('Kedaluwarsa', { selector: '.chip' })).toBeInTheDocument();
+    expect(within(cards[0]).getByRole('link', { name: /Lanjut bayar/ })).toHaveAttribute('href', '/pesanan/b0000001-0000-4000-8000-000000000001/bayar');
+    expect(within(cards[1]).getByText('Terkonfirmasi', { selector: '.badge' })).toBeInTheDocument();
+    expect(within(cards[1]).getByRole('link', { name: /Lihat tiket/ })).toHaveAttribute('href', '/pesanan/b0000002-0000-4000-8000-000000000001/tiket');
+    expect(within(cards[2]).getByText('Kedaluwarsa', { selector: '.badge' })).toBeInTheDocument();
     expect(within(cards[2]).getByRole('link', { name: /Detail/ })).toBeInTheDocument();
   });
 
@@ -60,7 +62,7 @@ describe('HistoryPage (layar 09)', () => {
     renderPage();
     await screen.findAllByRole('listitem');
     await user.click(screen.getByRole('button', { name: 'Dibatalkan' }));
-    expect(await screen.findByText('Dibatalkan', { selector: '.chip' })).toBeInTheDocument();
+    expect(await screen.findByText('Dibatalkan', { selector: '.badge' })).toBeInTheDocument();
     expect(seen).toEqual([null, 'CANCELLED']);
     expect(screen.getByRole('button', { name: 'Dibatalkan' })).toHaveAttribute('aria-pressed', 'true');
   });

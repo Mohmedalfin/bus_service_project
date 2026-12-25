@@ -61,10 +61,30 @@ describe('ResultsPage (layar 03)', () => {
     expect(screen.getAllByRole('link', { name: /^Pilih/ })).toHaveLength(1);
   });
 
-  it('chip "Hampir penuh" saat sisa ≤ 5 kursi atau ≤ 25%', async () => {
+  it('badge "Hampir penuh" saat sisa ≤ 5 kursi atau ≤ 25%', async () => {
     mockFetch(() => list([makeTrip({ available_seats: 3, capacity: 8 })]));
     renderAt();
     expect(await screen.findByText('Hampir penuh')).toBeInTheDocument();
+  });
+
+  it('urutan harga hanya ditawarkan bila semua hasil termuat, tanpa parameter tambahan ke server', async () => {
+    const user = userEvent.setup();
+    const items = [makeTrip({ schedule_id: 'x1', fleet_name: 'Mahal', unit_price: 500000 }), makeTrip({ schedule_id: 'x2', fleet_name: 'Murah', unit_price: 200000 })];
+    const fetchFn = mockFetch(() => list(items));
+    const { unmount } = renderAt();
+    const names = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    await screen.findByText('Mahal');
+    await user.click(screen.getByRole('combobox', { name: /Urutkan/ }));
+    await user.click(screen.getByRole('option', { name: 'Harga terendah' }));
+    expect(names()).toEqual(['Murah', 'Mahal']);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(fetchFn.mock.calls[0][0]).not.toMatch(/sort|urut/);
+    unmount();
+    mockFetch(() => list(items, { has_more: true }));
+    renderAt(`${URL_BASE}&urut=harga`);
+    await screen.findByText('Mahal');
+    expect(names()).toEqual(['Mahal', 'Murah']);
+    expect(screen.queryByRole('combobox', { name: /Urutkan/ })).not.toBeInTheDocument();
   });
 
   it('kegagalan upstream tampil sebagai error dengan coba lagi, BUKAN sebagai hasil kosong', async () => {

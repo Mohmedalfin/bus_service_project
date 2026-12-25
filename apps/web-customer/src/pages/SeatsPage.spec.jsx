@@ -49,7 +49,7 @@ describe('SeatsPage (layar 04)', () => {
     await user.click(await screen.findByRole('button', { name: 'Kursi A1, tersedia' }));
     await user.click(screen.getByRole('button', { name: 'Kursi A3, tersedia' }));
     expect(screen.getByText('Rp700.000')).toBeInTheDocument();
-    expect(screen.getByText('Perkiraan total · 2 kursi')).toBeInTheDocument();
+    expect(screen.getByText('A1, A3')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Kursi A1, dipilih' })); // batal pilih
     expect(screen.getByText('Rp350.000')).toBeInTheDocument();
   });

@@ -12,3 +12,6 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
     disconnect() {}
   };
 }
+
+// jsdom belum mengimplementasikan scrollTo; aplikasi memanggilnya saat berpindah halaman.
+window.scrollTo = () => {};

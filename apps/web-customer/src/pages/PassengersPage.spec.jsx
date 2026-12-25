@@ -66,8 +66,8 @@ describe('PassengersPage (layar 05)', () => {
   it('menampilkan ringkasan, satu kolom nama per kursi, kontak terisi dari akun, dan total perkiraan', async () => {
     mockFetch(handler(() => { throw new Error('tidak boleh'); }));
     renderPage();
-    expect(await screen.findByLabelText('Kursi 1A · Nama lengkap')).toBeInTheDocument();
-    expect(screen.getByLabelText('Kursi 1B · Nama lengkap')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Nama lengkap, kursi 1A')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nama lengkap, kursi 1B')).toBeInTheDocument();
     expect(screen.getByText('Surabaya → Jakarta')).toBeInTheDocument();
     expect(screen.getByText(/17:00 WIB/)).toBeInTheDocument();
     expect(screen.getByText('Rp700.000')).toBeInTheDocument();
@@ -170,7 +170,7 @@ describe('PassengersPage (layar 05)', () => {
     await fill(user);
     await user.click(screen.getByRole('button', { name: 'Buat Pesanan' }));
     await screen.findByRole('alert');
-    await user.type(screen.getByLabelText('Kursi 1A · Nama lengkap'), 'x');
+    await user.type(screen.getByLabelText('Nama lengkap, kursi 1A'), 'x');
     await user.click(screen.getByRole('button', { name: 'Buat Pesanan' }));
     await waitFor(() => expect(keys).toHaveLength(2));
     expect(keys[0]).not.toBe(keys[1]);

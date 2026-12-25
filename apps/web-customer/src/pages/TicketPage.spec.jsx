@@ -58,12 +58,12 @@ describe('TicketPage (layar 08)', () => {
     expect(await screen.findByRole('img', { name: 'Kode QR tiket' })).toBeInTheDocument();
     expect(screen.getByText('SUR')).toBeInTheDocument();
     expect(screen.getByText('JAK')).toBeInTheDocument();
-    expect(screen.getByText('2 Jan · 17:00')).toBeInTheDocument();
-    expect(screen.getByText('3 Jan · 05:00')).toBeInTheDocument();
-    expect(screen.getByText('Budi Satu', { selector: '.value' })).toBeInTheDocument();
+    expect(screen.getByText('2 Jan, 17:00')).toBeInTheDocument();
+    expect(screen.getByText('3 Jan, 05:00')).toBeInTheDocument();
+    expect(screen.getByText('Budi Satu', { selector: 'dd' })).toBeInTheDocument();
     expect(screen.getAllByText('TKT-AAAA1111BBBB').length).toBeGreaterThan(0);
     expect(screen.getByText('Terminal Purabaya')).toBeInTheDocument();
-    expect(screen.getByText('Diterbitkan', { selector: '.chip' })).toBeInTheDocument();
+    expect(screen.getByText('Diterbitkan', { selector: '.badge' })).toBeInTheDocument();
     expect(container.innerHTML).not.toContain(QR);
   });
 
@@ -71,19 +71,19 @@ describe('TicketPage (layar 08)', () => {
     const user = userEvent.setup();
     api({ detail: (id) => env(ticket(id)), list: () => two() });
     renderAt();
-    const tab2 = await screen.findByRole('link', { name: /1B · Siti Dua/ });
-    expect(screen.getByRole('link', { name: /1A · Budi Satu/ })).toHaveAttribute('aria-current', 'page');
+    const tab2 = await screen.findByRole('link', { name: /1B, Siti Dua/ });
+    expect(screen.getByRole('link', { name: /1A, Budi Satu/ })).toHaveAttribute('aria-current', 'page');
     await user.click(tab2);
-    expect(await screen.findByText('Siti Dua', { selector: '.value' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /1B · Siti Dua/ })).toHaveAttribute('aria-current', 'page');
+    expect(await screen.findByText('Siti Dua', { selector: 'dd' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /1B, Siti Dua/ })).toHaveAttribute('aria-current', 'page');
   });
 
   it('USED: tanpa QR, menyatakan sudah digunakan beserta waktu check-in', async () => {
     api({ detail: (id) => env(ticket(id, { status: 'USED', used_at: '2027-01-02T09:30:00Z' })), list: () => two() });
     renderAt();
-    expect(await screen.findByText('Sudah digunakan', { selector: '.chip' })).toBeInTheDocument();
+    expect(await screen.findByText('Sudah digunakan', { selector: '.badge' })).toBeInTheDocument();
     expect(screen.queryByRole('img', { name: 'Kode QR tiket' })).not.toBeInTheDocument();
-    expect(screen.getByText(/Check-in 2 Jan · 16:30 WIB/)).toBeInTheDocument();
+    expect(screen.getByText(/Check-in 2 Jan, 16:30\sWIB/)).toBeInTheDocument();
   });
 
   it('tiket orang lain / tidak ada => tidak ditemukan tanpa detail', async () => {

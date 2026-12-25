@@ -1,60 +1,50 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useStaggerIn } from '../motion/useStaggerIn.js';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { searchTrips } from '../api/trips.js';
 import { describeError } from '../api/errors.js';
-import { Icon } from '../components/Icon.jsx';
-import { Topbar } from '../components/Topbar.jsx';
+import { TripRoute } from '../components/TripRoute.jsx';
+import { Button } from '../components/ui/Button.jsx';
+import { Badge, Skeleton, StateMessage } from '../components/ui/Feedback.jsx';
+import { OptionBar } from '../components/ui/OptionBar.jsx';
+import { Select } from '../components/ui/Select.jsx';
+import { DateStrip } from '../components/DateStrip.jsx';
 import { MAX_SEATS, VEHICLE_FILTERS } from '../config/search.js';
-import { addDays, dayParts, durationLabel, formatDateLong, formatRupiah, formatTime, isDateKey, wibDateKey } from '../lib/format.js';
+import { PageHeader } from '../layout/PageHeader.jsx';
+import { useStaggerIn } from '../motion/useStaggerIn.js';
+import { formatDateLong, formatRupiah, formatTime, isDateKey, wibDateKey } from '../lib/format.js';
 
-const DATE_STRIP_DAYS = 5;
+const SORTS = [{ value: '', label: 'Berangkat paling awal' }, { value: 'harga', label: 'Harga terendah' }];
 
-function availability(trip) {
+// Badge hanya untuk keadaan yang perlu diperhatikan; ketersediaan biasa cukup dari teks "Sisa n kursi".
+function warning(trip) {
   if (!trip.bookable) {
-    return trip.available_seats === 0 ? { label: 'Penuh', tone: 'off' } : { label: 'Penjualan ditutup', tone: 'off' };
+    return { label: trip.available_seats === 0 ? 'Penuh' : 'Penjualan ditutup', tone: 'off' };
   }
   // Label visual saja (bukan aturan bisnis): sisa ≤ 5 kursi atau ≤ 25% kapasitas.
-  return trip.available_seats <= 5 || trip.available_seats / trip.capacity <= 0.25 ? { label: 'Hampir penuh', tone: 'wait' } : { label: 'Tersedia', tone: 'ok' };
+  return trip.available_seats <= 5 || trip.available_seats / trip.capacity <= 0.25 ? { label: 'Hampir penuh', tone: 'wait' } : null;
 }
 
 function TripCard({ trip, pax }) {
-  const state = availability(trip);
-  const ratio = trip.capacity > 0 ? Math.round((trip.available_seats / trip.capacity) * 100) : 0;
-  const body = (
-    <>
-      <div className="head">
-        <div className="op">
-          <span className="logo"><Icon name={trip.vehicle_type === 'TRAVEL' ? 'van' : 'bus'} /></span>
+  const badge = warning(trip);
+  return (
+    <li>
+      <article className={`card trip${trip.bookable ? '' : ' is-closed'}`}>
+        <div className="trip-operator">
+          <h2 className="strong">{trip.fleet_name}</h2>
+          <p className="muted small">{trip.vehicle_type === 'TRAVEL' ? 'Travel' : 'Bus'} {trip.capacity} kursi</p>
+          {badge && <Badge tone={badge.tone}>{badge.label}</Badge>}
+        </div>
+        <TripRoute departureAt={trip.departure_at} arrivalAt={trip.arrival_at} origin={trip.origin_city} destination={trip.destination_city} boarding={trip.boarding_point} dropping={trip.dropping_point} />
+        <div className="trip-buy">
           <div>
-            <div className="value" style={{ fontSize: 14 }}>{trip.fleet_name}</div>
-            <div className="label">{trip.fleet_code} · {trip.capacity} kursi</div>
+            <p className="price">{formatRupiah(trip.unit_price)}<small> /kursi</small></p>
+            <p className={`small ${badge?.tone === 'wait' ? 'tone-wait strong' : 'muted'}`}>{trip.available_seats > 0 ? `Sisa ${trip.available_seats} kursi` : 'Kursi habis'}</p>
           </div>
+          <Button to={`/trip/${trip.schedule_id}/kursi?pax=${pax}`} disabled={!trip.bookable} aria-label={`Pilih ${trip.fleet_name} berangkat ${formatTime(trip.departure_at)}`}>Pilih</Button>
         </div>
-        <span className={`chip ${state.tone}`}>{state.label}</span>
-      </div>
-      <div className="route">
-        <div><div className="time">{formatTime(trip.departure_at)}</div><div className="label">{trip.origin_city}</div></div>
-        <div className="line"><span>{durationLabel(trip.departure_at, trip.arrival_at)}</span></div>
-        <div style={{ textAlign: 'right' }}><div className="time">{formatTime(trip.arrival_at)}</div><div className="label">{trip.destination_city}</div></div>
-      </div>
-      <div className="label trip-point">Naik: {trip.boarding_point} · Turun: {trip.dropping_point}</div>
-      <div className="dash" />
-      <div className="row">
-        <div>
-          <div className="label">{trip.available_seats > 0 ? `Sisa ${trip.available_seats} kursi` : 'Kursi habis'}</div>
-          <div className="meter" aria-hidden="true"><i style={{ width: `${ratio}%`, background: state.tone === 'wait' ? '#E8A317' : undefined }} /></div>
-        </div>
-        <div className="row" style={{ gap: 12 }}>
-          <div className="price">{formatRupiah(trip.unit_price)}<small>/kursi</small></div>
-          {trip.bookable
-            ? <Link className="btn sm" to={`/trip/${trip.schedule_id}/kursi?pax=${pax}`} aria-label={`Pilih ${trip.fleet_name} berangkat ${formatTime(trip.departure_at)}`}>Pilih</Link>
-            : <span className="btn sm btn-off" aria-disabled="true">Pilih</span>}
-        </div>
-      </div>
-    </>
+      </article>
+    </li>
   );
-  return <li><article className={`card trip${trip.bookable ? '' : ' disabled'}`}>{body}</article></li>;
 }
 
 // Layar 03 · Hasil pencarian (PUB-26). Gagal upstream tidak pernah ditampilkan sebagai hasil kosong.
@@ -116,6 +106,10 @@ export function ResultsPage() {
     );
   }, [originCity, destinationCity, date, vehicleType, state.page]);
 
+  // Pengurutan harga dilakukan di klien, jadi hanya ditawarkan bila seluruh hasil sudah termuat (API tidak menerima `sort`).
+  const sort = params.get('urut') === 'harga' ? 'harga' : '';
+  const sorted = useMemo(() => (sort && !state.hasMore ? [...state.items].sort((a, b) => a.unit_price - b.unit_price) : state.items), [sort, state.hasMore, state.items]);
+
   if (!valid) {
     return <Navigate to="/cari" replace />;
   }
@@ -131,62 +125,33 @@ export function ResultsPage() {
     }
     return `/hasil?${next.toString()}`;
   };
-  const stripStart = (() => {
-    const start = addDays(date, -2);
-    return start < today ? today : start;
-  })();
-  const strip = Array.from({ length: DATE_STRIP_DAYS }, (_, i) => addDays(stripStart, i));
-
+  const { items, hasMore } = state;
   return (
-    <div className="page results">
-      <Topbar title={`${originCity} → ${destinationCity}`} subtitle={`${pax} penumpang · ${formatDateLong(date)}`} backTo="/cari" />
-      <nav className="dates" aria-label="Pilih tanggal">
-        {strip.map((key) => {
-          const d = dayParts(key);
-          return (
-            <Link key={key} to={withParam({ date: key })} replace className={`d${key === date ? ' on' : ''}`} aria-current={key === date ? 'date' : undefined} aria-label={formatDateLong(key).replace(', ', ' ')}>
-              <small>{d.weekday}</small>{" "}<b>{d.day}</b>
-            </Link>
-          );
-        })}
-      </nav>
-      <div className="pills" role="group" aria-label="Jenis kendaraan">
-        {VEHICLE_FILTERS.map((v) => (
-          <Link key={v.value} to={withParam({ vehicle_type: v.value })} replace className={`pill${vehicleType === v.value ? ' on' : ''}`} aria-current={vehicleType === v.value ? 'true' : undefined}>{v.label}</Link>
-        ))}
+    <div className="page page-results">
+      <PageHeader title={`${originCity} → ${destinationCity}`} subtitle={`${formatDateLong(date)}, ${pax} penumpang`} backTo="/cari" />
+      <DateStrip value={date} today={today} hrefFor={(key) => withParam({ date: key })} />
+      <div className="results-bar">
+        <OptionBar variant="chips" label="Jenis kendaraan" items={VEHICLE_FILTERS.map((v) => ({ key: v.value || 'ALL', label: v.label, to: withParam({ vehicle_type: v.value }), replace: true, active: vehicleType === v.value }))} />
+        {state.status === 'success' && items.length > 1 && !hasMore && <Select label="Urutkan" className="select-inline" align="end" value={sort} options={SORTS} onChange={(value) => navigate(withParam({ urut: value }), { replace: true })} />}
       </div>
 
-      {state.status === 'loading' && (
-        <ul className="trip-list" aria-busy="true" aria-label="Memuat jadwal">
-          {[0, 1].map((i) => <li key={i}><div className="card trip skeleton" /></li>)}
-        </ul>
-      )}
+      {state.status === 'loading' && <Skeleton rows={3} height={170} label="Memuat jadwal" />}
 
       {state.status === 'error' && (
-        <div className="card state-card" role="alert">
-          <h2 className="value">Jadwal belum dapat dimuat</h2>
-          <p className="muted">{describeError(state.error)}</p>
-          <button type="button" className="btn sm" onClick={() => setTick((n) => n + 1)}>Coba lagi</button>
-        </div>
+        <StateMessage icon="alert" role="alert" title="Jadwal belum dapat dimuat" action={<Button variant="secondary" onClick={() => setTick((n) => n + 1)}>Coba lagi</Button>}>{describeError(state.error)}</StateMessage>
       )}
 
-      {state.status === 'success' && state.items.length === 0 && (
-        <div className="card state-card">
-          <h2 className="value">Belum ada jadwal</h2>
-          <p className="muted">Tidak ada perjalanan {originCity} → {destinationCity} pada {formatDateLong(date)}. Coba tanggal lain atau jenis kendaraan lain.</p>
-          <button type="button" className="btn sm ghost" onClick={() => navigate('/cari')}>Ubah pencarian</button>
-        </div>
+      {state.status === 'success' && items.length === 0 && (
+        <StateMessage icon="bus" title="Belum ada jadwal" action={<Button variant="secondary" to="/cari">Ubah pencarian</Button>}>
+          Tidak ada perjalanan {originCity} → {destinationCity} pada {formatDateLong(date)}. Coba tanggal lain atau jenis kendaraan lain.
+        </StateMessage>
       )}
 
-      {state.status === 'success' && state.items.length > 0 && (
+      {state.status === 'success' && items.length > 0 && (
         <>
-          <ul className="trip-list" ref={listRef}>{state.items.map((trip) => <TripCard key={trip.schedule_id} trip={trip} pax={pax} />)}</ul>
-          {state.loadMoreError && <p className="form-error" role="alert">{describeError(state.loadMoreError)}</p>}
-          {state.hasMore && (
-            <button type="button" className="btn ghost more" disabled={state.loadingMore} onClick={loadMore}>
-              {state.loadingMore ? 'Memuat…' : 'Muat jadwal lainnya'}
-            </button>
-          )}
+          <ul className="stack" ref={listRef}>{sorted.map((trip) => <TripCard key={trip.schedule_id} trip={trip} pax={pax} />)}</ul>
+          {state.loadMoreError && <p className="form-note tone-bad" role="alert">{describeError(state.loadMoreError)}</p>}
+          {hasMore && <Button variant="secondary" block className="load-more" loading={state.loadingMore} onClick={loadMore}>{state.loadingMore ? 'Memuat…' : 'Muat jadwal lainnya'}</Button>}
         </>
       )}
     </div>

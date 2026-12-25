@@ -73,9 +73,33 @@ describe('AuthPage — masuk', () => {
     const user = userEvent.setup();
     renderAuth('login');
     await user.click(await screen.findByRole('button', { name: 'Masuk' }));
-    expect(screen.getByText('Format email tidak valid.')).toBeInTheDocument();
+    expect(screen.getByText('Email wajib diisi.')).toBeInTheDocument();
+    await vi.waitFor(() => expect(screen.getByLabelText(/email/i)).toHaveFocus()); // fokus ke isian pertama yang salah
     expect(screen.getByText('Kata sandi wajib diisi.')).toBeInTheDocument();
     expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('format email diperiksa saat meninggalkan isian dan galatnya hilang begitu benar', async () => {
+    const user = userEvent.setup();
+    renderAuth('login');
+    const email = await screen.findByLabelText(/email/i);
+    await user.type(email, 'budi@');
+    expect(email).not.toHaveAttribute('aria-invalid'); // tidak menyela saat masih mengetik
+    await user.tab();
+    expect(screen.getByText('Format email tidak valid.')).toBeInTheDocument();
+    expect(email).toHaveAccessibleDescription('Format email tidak valid.');
+    await user.type(email, 'example.test');
+    expect(screen.queryByText('Format email tidak valid.')).not.toBeInTheDocument();
+  });
+
+  it('kata sandi dapat ditampilkan dan disembunyikan kembali', async () => {
+    const user = userEvent.setup();
+    renderAuth('login');
+    const field = await screen.findByLabelText(/kata sandi/i);
+    await user.click(screen.getByRole('button', { name: 'Tampilkan karakter' }));
+    expect(field).toHaveAttribute('type', 'text');
+    await user.click(screen.getByRole('button', { name: 'Sembunyikan karakter' }));
+    expect(field).toHaveAttribute('type', 'password');
   });
 
   it('menolak akun non-pelanggan tanpa menyimpan token', async () => {

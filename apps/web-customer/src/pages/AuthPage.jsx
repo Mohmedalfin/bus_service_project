@@ -1,42 +1,36 @@
 import { useRef, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { describeError, fieldErrors } from '../api/errors.js';
 import { Brand } from '../components/Brand.jsx';
 import { BusHero } from '../components/BusHero.jsx';
-import { Icon } from '../components/Icon.jsx';
+import { Alert } from '../components/ui/Alert.jsx';
+import { Button } from '../components/ui/Button.jsx';
+import { OptionBar } from '../components/ui/OptionBar.jsx';
+import { TextField } from '../components/ui/TextField.jsx';
+import { useIsWide } from '../hooks/useMediaQuery.js';
+import { focusFirstError } from '../lib/focusFirstError.js';
 import { newUuid } from '../lib/uuid.js';
 import { safeReturnPath } from '../lib/returnPath.js';
+import { emailError, nameError, onlyErrors, phoneError } from '../lib/validators.js';
 import { useSession } from '../session/SessionProvider.jsx';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_RE = /^[+0-9][0-9\s()-]{5,31}$/;
+const PASSWORD_MIN = 12;
+const PASSWORD_MAX = 128;
+const passwordOk = (value) => { const n = Array.from(value).length; return n >= PASSWORD_MIN && n <= PASSWORD_MAX; };
 
-// Validasi bantu di klien; aturan sebenarnya tetap di server (auth.validator.js).
-function validate(mode, f) {
-  const e = {};
-  if (!EMAIL_RE.test(f.email.trim()) || f.email.trim().length > 254) {
-    e.email = 'Format email tidak valid.';
+// Satu aturan per field agar dapat diperiksa saat kirim maupun saat meninggalkan isian.
+function checkField(mode, name, value) {
+  switch (name) {
+    case 'email': return emailError(value);
+    case 'fullName': return nameError(value);
+    case 'phone': return value.trim() ? phoneError(value) : null;
+    default: return mode === 'login'
+      ? (value.length > 0 ? null : 'Kata sandi wajib diisi.')
+      : (passwordOk(value) ? null : `Kata sandi harus ${PASSWORD_MIN}–${PASSWORD_MAX} karakter.`);
   }
-  if (mode === 'login') {
-    if (f.password.length === 0) {
-      e.password = 'Kata sandi wajib diisi.';
-    }
-    return e;
-  }
-  const len = Array.from(f.password).length;
-  if (len < 12 || len > 128) {
-    e.password = 'Kata sandi harus 12–128 karakter.';
-  }
-  const name = f.fullName.trim();
-  if (name.length === 0 || name.length > 120) {
-    e.fullName = 'Nama wajib diisi (maksimal 120 karakter).';
-  }
-  if (f.phone.trim() && !PHONE_RE.test(f.phone.trim())) {
-    e.phone = 'Nomor telepon tidak valid.';
-  }
-  return e;
 }
 
+const FIELDS = { login: ['email', 'password'], register: ['fullName', 'email', 'phone', 'password'] };
 const SERVER_FIELD = { full_name: 'fullName', email: 'email', password: 'password', phone: 'phone' };
 
 // Layar 10 · Masuk / Daftar (PUB-01, PUB-02). Daftar selalu menjadi CUSTOMER.
@@ -45,6 +39,8 @@ export function AuthPage({ mode }) {
   const { status, notice, login, register } = useSession();
   const navigate = useNavigate();
   const location = useLocation();
+  const wide = useIsWide();
+  const formRef = useRef(null);
   const [fields, setFields] = useState({ fullName: '', email: '', phone: '', password: '' });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState(null);
@@ -58,20 +54,31 @@ export function AuthPage({ mode }) {
     return <Navigate to={target} replace />;
   }
 
-  const set = (name) => (event) => {
-    setFields((prev) => ({ ...prev, [name]: event.target.value }));
-    setErrors((prev) => ({ ...prev, [name]: undefined }));
-  };
+  const setError = (name, message) => setErrors((prev) => ({ ...prev, [name]: message || undefined }));
+  const bind = (name) => ({
+    value: fields[name],
+    error: errors[name],
+    // Galat yang sedang tampil hilang begitu isian menjadi benar; galat baru muncul setelah isian ditinggalkan.
+    onChange: (event) => {
+      const { value } = event.target;
+      setFields((prev) => ({ ...prev, [name]: value }));
+      if (errors[name]) {
+        setError(name, checkField(mode, name, value) && errors[name]);
+      }
+    },
+    onBlur: () => { if (fields[name]) { setError(name, checkField(mode, name, fields[name])); } }
+  });
 
   async function onSubmit(event) {
     event.preventDefault();
     if (pending) {
       return;
     }
-    const found = validate(mode, fields);
+    const found = onlyErrors(Object.fromEntries(FIELDS[mode].map((name) => [name, checkField(mode, name, fields[name])])));
     setErrors(found);
     setFormError(null);
     if (Object.keys(found).length > 0) {
+      focusFirstError(formRef.current);
       return;
     }
     const email = fields.email.trim().toLowerCase();
@@ -88,97 +95,50 @@ export function AuthPage({ mode }) {
       }
       navigate(target, { replace: true });
     } catch (error) {
-      const server = fieldErrors(error);
       const mapped = {};
-      for (const [name, message] of Object.entries(server)) {
+      for (const [name, message] of Object.entries(fieldErrors(error))) {
         if (SERVER_FIELD[name]) {
           mapped[SERVER_FIELD[name]] = message;
         }
       }
-      setErrors(mapped);
-      setFormError(Object.keys(mapped).length > 0 ? null : describeError(error));
       if (isRegister && error.code === 'EMAIL_UNAVAILABLE') {
-        setErrors({ email: describeError(error) });
-        setFormError(null);
+        mapped.email = describeError(error);
+      }
+      setErrors(mapped);
+      if (Object.keys(mapped).length > 0) {
+        focusFirstError(formRef.current);
+      } else {
+        setFormError(describeError(error));
       }
     } finally {
       setPending(false);
     }
   }
 
-  const hint = (name) => (errors[name] ? <p className="field-error" id={`${name}-error`}>{errors[name]}</p> : null);
-  const bind = (name) => ({ 'aria-invalid': errors[name] ? 'true' : undefined, 'aria-describedby': errors[name] ? `${name}-error` : undefined });
-
+  const tab = (key, label, to) => ({ key, label, to, state: location.state, replace: true, active: mode === key, current: 'page' });
   return (
     <div className="auth">
-      <div className="blob" style={{ width: 260, height: 260, left: -60, top: 20 }} />
-      <div className="auth-hero">
-        <Brand size={19} />
+      <div className="auth-side">
+        {!wide && <Brand />}
         <BusHero className="auth-bus" />
+        {wide && <p className="auth-tagline">Pilih kursi sendiri, bayar, dan terima e-ticket langsung di ponsel.</p>}
       </div>
       <div className="auth-form">
-        <nav className="seg" aria-label="Mode">
-          <Link to="/masuk" state={location.state} className={isRegister ? '' : 'on'} aria-current={isRegister ? undefined : 'page'}>Masuk</Link>
-          <Link to="/daftar" state={location.state} className={isRegister ? 'on' : ''} aria-current={isRegister ? 'page' : undefined}>Daftar</Link>
-        </nav>
-        <h1 className="h-title auth-title">
-          {isRegister ? 'Buat akun' : 'Selamat datang'}<b>{isRegister ? 'pelanggan baru' : 'kembali'}</b>
-        </h1>
-        {notice && !formError && <p className="notice" role="status">{notice}</p>}
-        <form onSubmit={onSubmit} noValidate>
-          {isRegister && (
-            <div className="field-block">
-              <label className="field">
-                <Icon name="user" />
-                <span className="field-body">
-                  <span className="label">Nama lengkap</span>
-                  <input className="value" type="text" name="full_name" autoComplete="name" maxLength={120} value={fields.fullName} onChange={set('fullName')} {...bind('fullName')} />
-                </span>
-              </label>
-              {hint('fullName')}
-            </div>
-          )}
-          <div className="field-block">
-            <label className="field">
-              <Icon name="mail" />
-              <span className="field-body">
-                <span className="label">Email</span>
-                <input className="value" type="email" name="email" autoComplete="email" inputMode="email" maxLength={254} value={fields.email} onChange={set('email')} {...bind('email')} />
-              </span>
-            </label>
-            {hint('email')}
-          </div>
-          {isRegister && (
-            <div className="field-block">
-              <label className="field">
-                <Icon name="phone" />
-                <span className="field-body">
-                  <span className="label">Telepon (opsional)</span>
-                  <input className="value" type="tel" name="phone" autoComplete="tel" inputMode="tel" maxLength={32} value={fields.phone} onChange={set('phone')} {...bind('phone')} />
-                </span>
-              </label>
-              {hint('phone')}
-            </div>
-          )}
-          <div className="field-block">
-            <label className="field">
-              <Icon name="lock" />
-              <span className="field-body">
-                <span className="label">Kata sandi</span>
-                <input className="value" type="password" name="password" autoComplete={isRegister ? 'new-password' : 'current-password'} maxLength={512} value={fields.password} onChange={set('password')} {...bind('password')} />
-              </span>
-            </label>
-            {hint('password')}
-            {isRegister && !errors.password && <p className="muted field-note">12–128 karakter.</p>}
-          </div>
-          {formError && <p className="form-error" role="alert">{formError}</p>}
-          <button type="submit" className="btn" disabled={pending}>
-            {pending ? 'Memproses…' : (isRegister ? 'Daftar' : 'Masuk')}
-          </button>
+        <OptionBar label="Masuk atau daftar" items={[tab('login', 'Masuk', '/masuk'), tab('register', 'Daftar', '/daftar')]} />
+        <h1 className="title">{isRegister ? 'Buat akun' : 'Selamat datang'} <b>{isRegister ? 'pelanggan baru' : 'kembali'}</b></h1>
+        {notice && !formError && <Alert tone="wait" role="status">{notice}</Alert>}
+        <form className="form" onSubmit={onSubmit} ref={formRef} noValidate>
+          {isRegister && <TextField id="auth-name" label="Nama lengkap" icon="user" name="full_name" autoComplete="name" maxLength={120} {...bind('fullName')} />}
+          <TextField id="auth-email" label="Email" icon="mail" type="email" name="email" autoComplete="email" inputMode="email" maxLength={254} {...bind('email')} />
+          {isRegister && <TextField id="auth-phone" label="Telepon (opsional)" icon="phone" type="tel" name="phone" autoComplete="tel" inputMode="tel" maxLength={32} {...bind('phone')} />}
+          <TextField
+            id="auth-password" label="Kata sandi" icon="lock" type="password" name="password" autoComplete={isRegister ? 'new-password' : 'current-password'} maxLength={512}
+            hint={isRegister ? `${PASSWORD_MIN}–${PASSWORD_MAX} karakter.` : undefined} hintTone={passwordOk(fields.password) ? 'ok' : undefined} {...bind('password')}
+          />
+          {formError && <Alert tone="bad" role="alert">{formError}</Alert>}
+          <Button type="submit" block loading={pending}>{pending ? 'Memproses…' : (isRegister ? 'Daftar' : 'Masuk')}</Button>
         </form>
-        <p className="muted auth-foot">
-          {isRegister ? 'Dengan mendaftar' : 'Dengan masuk'}, Anda menyetujui syarat dan ketentuan layanan.
-        </p>
+        <p className="muted small auth-foot">{isRegister ? 'Dengan mendaftar' : 'Dengan masuk'}, Anda menyetujui syarat dan ketentuan layanan.</p>
       </div>
     </div>
   );

@@ -3,52 +3,31 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { createBooking } from '../api/bookings.js';
 import { describeError, fieldErrors } from '../api/errors.js';
 import { clearDraft, loadDraft, updateDraft } from '../booking/draft.js';
-import { Icon } from '../components/Icon.jsx';
 import { Stepper } from '../components/Stepper.jsx';
-import { Topbar } from '../components/Topbar.jsx';
-import { MAX_SEATS } from '../config/search.js';
+import { TripRoute } from '../components/TripRoute.jsx';
+import { Alert } from '../components/ui/Alert.jsx';
+import { Button } from '../components/ui/Button.jsx';
+import { TextField } from '../components/ui/TextField.jsx';
+import { PageHeader } from '../layout/PageHeader.jsx';
+import { focusFirstError } from '../lib/focusFirstError.js';
 import { formatDateLong, formatRupiah, formatTime, wibDateKey } from '../lib/format.js';
 import { newUuid } from '../lib/uuid.js';
+import { emailError, nameError, onlyErrors, phoneError } from '../lib/validators.js';
 import { useSession } from '../session/SessionProvider.jsx';
 
-const PHONE_RE = /^[+0-9][0-9\s()-]{5,31}$/;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Galat definitif: server menolak tanpa membuat hold; percobaan berikutnya wajib memakai kunci baru (PRD-05 §7).
 const DEFINITIVE = new Set(['PRICE_CHANGED', 'SEAT_UNAVAILABLE', 'SCHEDULE_NOT_BOOKABLE', 'BOOKING_CUTOFF_PASSED', 'IDEMPOTENCY_CONFLICT']);
 const BACK_TO_SEATS = new Set(['PRICE_CHANGED', 'SEAT_UNAVAILABLE', 'SCHEDULE_NOT_BOOKABLE', 'BOOKING_CUTOFF_PASSED']);
 
-function validate(passengers, contact) {
-  const errors = {};
-  passengers.forEach((name, i) => {
-    const n = name.trim();
-    if (!n || n.length > 120) {
-      errors[`items[${i}].passenger_name`] = 'Nama penumpang wajib diisi (maksimal 120 karakter).';
-    }
-  });
-  if (!contact.name.trim() || contact.name.trim().length > 120) {
-    errors['contact.name'] = 'Nama pemesan wajib diisi (maksimal 120 karakter).';
-  }
-  const email = contact.email.trim();
-  if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
-    errors['contact.email'] = 'Format email tidak valid.';
-  }
-  const phone = contact.phone.trim();
-  if (!phone || phone.length > 32 || !PHONE_RE.test(phone)) {
-    errors['contact.phone'] = 'Nomor telepon tidak valid.';
-  }
-  return errors;
-}
+const passengerField = (i) => `items[${i}].passenger_name`;
 
-function Field({ id, icon, label, error, children }) {
-  return (
-    <div className="field-block">
-      <label className="field" htmlFor={id}>
-        <Icon name={icon} />
-        <span className="field-body"><span className="label">{label}</span>{children}</span>
-      </label>
-      {error && <p className="field-error" id={`${id}-error`}>{error}</p>}
-    </div>
-  );
+function validate(passengers, contact) {
+  return onlyErrors({
+    ...Object.fromEntries(passengers.map((name, i) => [passengerField(i), nameError(name, 'Nama penumpang')])),
+    'contact.name': nameError(contact.name, 'Nama pemesan'),
+    'contact.email': emailError(contact.email),
+    'contact.phone': phoneError(contact.phone)
+  });
 }
 
 // Layar 05 · Data penumpang & ringkasan (PUB-29). Total ditampilkan sebagai perkiraan; server menghitung total final.
@@ -63,6 +42,7 @@ export function PassengersPage() {
   const [backToSeats, setBackToSeats] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
+  const formRef = useRef(null);
 
   if (!draft) {
     return <Navigate to="/cari" replace />;
@@ -70,7 +50,11 @@ export function PassengersPage() {
   const { trip, seats, unitPrice } = draft;
   const dateKey = wibDateKey(new Date(trip.departureAt));
   const estimate = unitPrice * seats.length;
-  const bind = (id, name) => ({ id, name, 'aria-invalid': errors[name] ? 'true' : undefined, 'aria-describedby': errors[name] ? `${id}-error` : undefined });
+  const clear = (name) => setErrors((prev) => ({ ...prev, [name]: undefined }));
+  const bindContact = (key) => ({
+    id: `contact-${key}`, name: `contact.${key}`, value: contact[key], error: errors[`contact.${key}`],
+    onChange: (e) => { setContact((c) => ({ ...c, [key]: e.target.value })); clear(`contact.${key}`); }
+  });
 
   async function submit(event) {
     event.preventDefault();
@@ -81,6 +65,7 @@ export function PassengersPage() {
     setErrors(found);
     setFormError(null);
     if (Object.keys(found).length > 0) {
+      focusFirstError(formRef.current);
       return;
     }
     const items = seats.map((s, i) => ({ ...s, passengerName: passengers[i].trim() }));
@@ -119,63 +104,44 @@ export function PassengersPage() {
     }
   }
 
+  const seatsPath = `/trip/${draft.scheduleId}/kursi?pax=${draft.pax}`;
   return (
-    <form className="page passengers-page" onSubmit={submit} noValidate>
-      <Topbar title="Detail Pemesanan" backTo={`/trip/${draft.scheduleId}/kursi?pax=${draft.pax}`} />
+    <form className="page page-flow" onSubmit={submit} ref={formRef} noValidate>
+      <PageHeader title="Detail Pemesanan" backTo={seatsPath} />
       <Stepper current={2} />
-      <div className="card summary">
-        <div className="row">
-          <div>
-            <div className="value">{trip.originCity} → {trip.destinationCity}</div>
-            <div className="label" style={{ marginTop: 2 }}>{formatDateLong(dateKey)} · {formatTime(trip.departureAt)} WIB · {trip.vehicleType === 'TRAVEL' ? 'Travel' : 'Bus'}</div>
-          </div>
-          <span className="tag" style={{ margin: 0 }}>{seats.map((s) => s.seatLabel).join(' · ')}</span>
+      <div className="flow">
+        <div className="flow-main stack">
+          <section className="card">
+            <div className="title-row"><h2 className="heading">{trip.originCity} → {trip.destinationCity}</h2><span className="strong">Kursi {seats.map((s) => s.seatLabel).join(', ')}</span></div>
+            <p className="muted">{formatDateLong(dateKey)}, {formatTime(trip.departureAt)} WIB</p>
+            <TripRoute departureAt={trip.departureAt} arrivalAt={trip.arrivalAt} origin={trip.originCity} destination={trip.destinationCity} />
+          </section>
+          <section className="card form">
+            <h2 className="heading">Penumpang</h2>
+            {seats.map((seat, i) => (
+              <TextField
+                key={seat.scheduleSeatId} id={`passenger-${i}`} name={passengerField(i)} icon="user" label={`Nama lengkap, kursi ${seat.seatLabel}`} autoComplete="off" maxLength={120} error={errors[passengerField(i)]}
+                value={passengers[i]} onChange={(e) => { setPassengers((p) => p.map((v, k) => (k === i ? e.target.value : v))); clear(passengerField(i)); }}
+              />
+            ))}
+          </section>
+          <section className="card form">
+            <h2 className="heading">Kontak pemesan</h2>
+            <TextField {...bindContact('name')} label="Nama pemesan" icon="user" autoComplete="name" maxLength={120} />
+            <TextField {...bindContact('email')} label="Email" icon="mail" type="email" inputMode="email" autoComplete="email" maxLength={254} />
+            <TextField {...bindContact('phone')} label="Telepon" icon="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={32} />
+          </section>
+          <p className="muted small page-note">Kursi ditahan 15 menit setelah pesanan dibuat. Total final dihitung server.</p>
         </div>
-      </div>
-      <div className="card">
-        <div className="row"><b style={{ fontSize: 14 }}>Penumpang</b><span className="label">{seats.length} dari {MAX_SEATS} maks.</span></div>
-        <div style={{ marginTop: 12 }}>
-          {seats.map((seat, i) => {
-            const name = `items[${i}].passenger_name`;
-            return (
-              <Field key={seat.scheduleSeatId} id={`passenger-${i}`} icon="user" label={`Kursi ${seat.seatLabel} · Nama lengkap`} error={errors[name]}>
-                <input className="value" type="text" autoComplete="off" maxLength={120} value={passengers[i]} onChange={(e) => setPassengers((p) => p.map((v, k) => (k === i ? e.target.value : v)))} {...bind(`passenger-${i}`, name)} />
-              </Field>
-            );
-          })}
-        </div>
-      </div>
-      <div className="card">
-        <b style={{ fontSize: 14 }}>Kontak pemesan</b>
-        <div style={{ marginTop: 12 }}>
-          <Field id="contact-name" icon="user" label="Nama pemesan" error={errors['contact.name']}>
-            <input className="value" type="text" autoComplete="name" maxLength={120} value={contact.name} onChange={(e) => setContact((c) => ({ ...c, name: e.target.value }))} {...bind('contact-name', 'contact.name')} />
-          </Field>
-          <Field id="contact-email" icon="mail" label="Email" error={errors['contact.email']}>
-            <input className="value" type="email" inputMode="email" autoComplete="email" maxLength={254} value={contact.email} onChange={(e) => setContact((c) => ({ ...c, email: e.target.value }))} {...bind('contact-email', 'contact.email')} />
-          </Field>
-          <Field id="contact-phone" icon="phone" label="Telepon" error={errors['contact.phone']}>
-            <input className="value" type="tel" inputMode="tel" autoComplete="tel" maxLength={32} value={contact.phone} onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))} {...bind('contact-phone', 'contact.phone')} />
-          </Field>
-        </div>
-      </div>
-      <div className="bottombar">
-      {formError && (
-        <div className="form-error bar-error" role="alert">
-          {formError}
-          {backToSeats && <> <Link to={`/trip/${draft.scheduleId}/kursi?pax=${draft.pax}`} className="form-error-link">Pilih kursi lagi</Link></>}
-        </div>
-      )}
 
-        <div className="row" style={{ marginBottom: 10 }}>
-          <div>
-            <div className="label">Perkiraan total</div>
-            <div className="label" style={{ fontSize: 11.5 }}>{seats.length} kursi × {formatRupiah(unitPrice)}</div>
-          </div>
-          <span className="price" style={{ fontSize: 22, color: 'var(--blue-600)' }}>{formatRupiah(estimate)}</span>
-        </div>
-        <p className="notice info"><Icon name="info" className="sm" />Kursi ditahan 15 menit setelah pesanan dibuat. Total final dihitung server.</p>
-        <button type="submit" className="btn" disabled={submitting}>{submitting ? 'Membuat pesanan…' : 'Buat Pesanan'}</button>
+        <aside className="action-bar" aria-label="Ringkasan harga">
+          {formError && <Alert tone="bad" role="alert" action={backToSeats && <Link to={seatsPath}>Pilih kursi lagi</Link>}>{formError}</Alert>}
+          <dl className="action-sum">
+            <div><dt>Perkiraan total</dt><dd className="muted small">{seats.length} kursi × {formatRupiah(unitPrice)}</dd></div>
+            <div><dt className="sr-only">Jumlah</dt><dd className="price">{formatRupiah(estimate)}</dd></div>
+          </dl>
+          <Button type="submit" block loading={submitting}>{submitting ? 'Membuat pesanan…' : 'Buat Pesanan'}</Button>
+        </aside>
       </div>
     </form>
   );

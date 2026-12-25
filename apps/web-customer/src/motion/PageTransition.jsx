@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { useMotion } from './MotionProvider.jsx';
 
-// Masuknya layar: konten dirender penuh lebih dulu, animasi hanya transform + opacity.
+// Masuknya layar hanya memakai opacity. `transform` sengaja dihindari: ia menjadi acuan `position: fixed/sticky`
+// keturunannya sehingga bilah aksi akan melompat selama animasi.
 export function PageTransition({ children }) {
   const ref = useRef(null);
   const { reduced } = useMotion();
@@ -11,9 +12,9 @@ export function PageTransition({ children }) {
     if (reduced || !ref.current) {
       return undefined;
     }
-    const tween = gsap.fromTo(ref.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, clearProps: 'transform,opacity' });
+    const tween = gsap.fromTo(ref.current, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: 'none', clearProps: 'opacity' });
     return () => tween.kill();
   }, [reduced]);
 
-  return <div ref={ref}>{children}</div>;
+  return <div className="page-transition" ref={ref}>{children}</div>;
 }

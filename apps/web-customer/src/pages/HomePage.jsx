@@ -1,48 +1,67 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BusHero } from '../components/BusHero.jsx';
-import { FloatingNav } from '../components/FloatingNav.jsx';
 import { Icon } from '../components/Icon.jsx';
+import { Button, IconButton } from '../components/ui/Button.jsx';
+import { CityField } from '../components/ui/CityField.jsx';
+import { DateField } from '../components/ui/DateField.jsx';
+import { OptionBar } from '../components/ui/OptionBar.jsx';
+import { Select } from '../components/ui/Select.jsx';
 import { addRecent, clearRecent, loadRecent } from '../booking/recentSearches.js';
 import { MAX_SEATS, SUGGESTED_CITIES, VEHICLE_FILTERS } from '../config/search.js';
-import { formatDateLong, greeting, initials, wibDateKey } from '../lib/format.js';
+import { useIsWide } from '../hooks/useMediaQuery.js';
+import { greeting, initials, wibDateKey } from '../lib/format.js';
+import { useNotifications } from '../notifications/NotificationProvider.jsx';
 import { useSession } from '../session/SessionProvider.jsx';
+
+const PAX_OPTIONS = Array.from({ length: MAX_SEATS }, (_, i) => ({ value: i + 1, label: `${i + 1} orang` }));
+const VEHICLE_ICON = { BUS: 'bus', TRAVEL: 'van' };
+
+// Baris akun pada hero ponsel (mockup); di layar lebar perannya diambil navbar atas.
+function HeroAccount() {
+  const { status, user } = useSession();
+  const { unread } = useNotifications();
+  if (status !== 'authenticated') {
+    return <div className="hero-account"><div><span>{greeting()}</span><Link to="/masuk">Masuk atau daftar</Link></div></div>;
+  }
+  return (
+    <div className="hero-account">
+      <Link to="/profil" className="avatar"><span aria-hidden="true">{initials(user.full_name)}</span><span className="sr-only">Buka profil</span></Link>
+      <div><span>{greeting()}</span><b>{user.full_name}</b></div>
+      <Link to="/notifikasi" className="icon-btn" aria-label={unread > 0 ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi'}>
+        <Icon name="bell" />{unread > 0 && <span className="count" aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}
+      </Link>
+    </div>
+  );
+}
 
 // Layar 02 · Beranda & cari jadwal (PUB-26 dipanggil di layar hasil). Tamu boleh mencari.
 export function HomePage() {
   const navigate = useNavigate();
-  const { status, user } = useSession();
+  const wide = useIsWide();
   const today = wibDateKey();
   const [form, setForm] = useState({ origin: '', destination: '', date: today, vehicle: '', pax: 1 });
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(null); // { field, message }
   const [recent, setRecent] = useState(loadRecent);
 
-  const set = (name) => (event) => {
-    setForm((prev) => ({ ...prev, [name]: event.target.value }));
+  const set = (name) => (value) => {
+    setForm((prev) => ({ ...prev, [name]: value }));
     setError(null);
   };
-
-  function swap() {
-    setForm((prev) => ({ ...prev, origin: prev.destination, destination: prev.origin }));
-  }
+  const swap = () => setForm((prev) => ({ ...prev, origin: prev.destination, destination: prev.origin }));
 
   function go(next) {
     const origin = next.origin.trim();
     const destination = next.destination.trim();
     if (!origin || !destination) {
-      setError('Isi kota asal dan tujuan.');
+      setError({ fields: [!origin && 'origin', !destination && 'destination'], message: 'Isi kota asal dan tujuan.' });
       return;
     }
     if (origin.toLowerCase() === destination.toLowerCase()) {
-      setError('Kota asal dan tujuan harus berbeda.');
+      setError({ fields: ['destination'], message: 'Kota asal dan tujuan harus berbeda.' });
       return;
     }
-    if (!next.date || next.date < today) {
-      setError('Pilih tanggal keberangkatan hari ini atau setelahnya.');
-      return;
-    }
-    addRecent({ origin, destination, pax: Number(next.pax) });
-    setRecent(loadRecent());
+    addRecent({ origin, destination, pax: next.pax });
     const params = new URLSearchParams({ origin_city: origin, destination_city: destination, date: next.date, pax: String(next.pax) });
     if (next.vehicle) {
       params.set('vehicle_type', next.vehicle);
@@ -50,97 +69,54 @@ export function HomePage() {
     navigate(`/hasil?${params.toString()}`);
   }
 
-  const authed = status === 'authenticated';
+  const invalid = (field) => Boolean(error?.fields.includes(field));
   return (
     <div className="home">
       <header className="hero">
-        <div className="blob" style={{ width: 240, height: 240, right: -70, top: -40 }} />
-        <div className="row hero-top">
-          <div className="row" style={{ gap: 12 }}>
-            <div className="avatar" aria-hidden="true">{authed ? initials(user.full_name) : <Icon name="user" />}</div>
-            <div>
-              <div className="label hero-label">{greeting()}</div>
-              <div className="value" style={{ fontSize: 16 }}>{authed ? user.full_name : <Link to="/masuk" className="hero-link">Masuk atau daftar</Link>}</div>
-            </div>
-          </div>
+        <div className="hero-in">
+          {!wide && <HeroAccount />}
+          <h1>Mau pergi ke <b>mana hari ini?</b></h1>
+          <BusHero className="hero-bus" />
         </div>
-        <h1 className="hero-title">Mau pergi ke <b>mana hari ini?</b></h1>
-        <BusHero className="hero-bus" />
       </header>
 
       <div className="home-body">
-        <form className="card search-card" onSubmit={(e) => { e.preventDefault(); go(form); }} noValidate>
-          <div className="seg seg-buttons" role="group" aria-label="Jenis kendaraan">
-            {VEHICLE_FILTERS.map((v) => (
-              <button type="button" key={v.value} className={form.vehicle === v.value ? 'on' : ''} aria-pressed={form.vehicle === v.value} onClick={() => setForm((p) => ({ ...p, vehicle: v.value }))}>
-                {v.value === 'BUS' && <Icon name="bus" className="sm" />}
-                {v.value === 'TRAVEL' && <Icon name="van" className="sm" />}
-                {v.label}
-              </button>
-            ))}
+        <form className="search-card" aria-label="Cari jadwal" onSubmit={(e) => { e.preventDefault(); go(form); }} noValidate>
+          <OptionBar label="Jenis kendaraan" className="search-type" items={VEHICLE_FILTERS.map((v) => ({ key: v.value || 'ALL', label: v.label, icon: VEHICLE_ICON[v.value], active: form.vehicle === v.value, onSelect: () => set('vehicle')(v.value) }))} />
+          <div className="search-grid">
+            <div className="search-cities">
+              <CityField label="Asal" name="origin" icon="dot" iconClass="route-start" placeholder="Kota asal" cities={SUGGESTED_CITIES} value={form.origin} onChange={set('origin')} invalid={invalid('origin')} />
+              <CityField label="Tujuan" name="destination" icon="pin" iconClass="route-end" placeholder="Kota tujuan" cities={SUGGESTED_CITIES} value={form.destination} onChange={set('destination')} invalid={invalid('destination')} />
+              <IconButton icon="swap" label="Tukar asal dan tujuan" className="swap" tip="top" onClick={swap} />
+            </div>
+            <div className="search-when">
+              <DateField label="Berangkat" value={form.date} min={today} today={today} onChange={set('date')} />
+              <Select label="Penumpang" name="pax" icon="users" value={form.pax} options={PAX_OPTIONS} onChange={set('pax')} />
+            </div>
+            <Button type="submit" icon="search" className="search-submit">Cari Jadwal</Button>
           </div>
-          <div className="route-box">
-            <span className="dot" />
-            <label className="route-row">
-              <span className="label">Asal</span>
-              <input className="value route-input" name="origin" list="city-options" autoComplete="off" placeholder="Kota asal" value={form.origin} onChange={set('origin')} maxLength={100} />
-            </label>
-            <div className="divider route-divider" />
-            <Icon name="pin" className="sm pinicon" />
-            <label className="route-row">
-              <span className="label">Tujuan</span>
-              <input className="value route-input" name="destination" list="city-options" autoComplete="off" placeholder="Kota tujuan" value={form.destination} onChange={set('destination')} maxLength={100} />
-            </label>
-            <button type="button" className="swap" aria-label="Tukar asal dan tujuan" onClick={swap}><Icon name="swap" /></button>
-          </div>
-          <datalist id="city-options">{SUGGESTED_CITIES.map((c) => <option key={c} value={c} />)}</datalist>
-          <div className="two">
-            <label className="field">
-              <Icon name="cal" />
-              <span className="field-body">
-                <span className="label">Berangkat</span>
-                <input className="value" type="date" name="date" min={today} value={form.date} onChange={set('date')} aria-label={`Tanggal berangkat, ${form.date ? formatDateLong(form.date) : ''}`} />
-              </span>
-            </label>
-            <label className="field">
-              <Icon name="users" />
-              <span className="field-body">
-                <span className="label">Penumpang</span>
-                <select className="value" name="pax" value={form.pax} onChange={set('pax')}>
-                  {Array.from({ length: MAX_SEATS }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} orang</option>)}
-                </select>
-              </span>
-            </label>
-          </div>
-          {error && <p className="form-error" role="alert">{error}</p>}
-          <button type="submit" className="btn"><Icon name="search" />Cari Jadwal</button>
+          {error && <p className="form-note tone-bad" role="alert"><Icon name="alert" className="sm" />{error.message}</p>}
         </form>
 
         {recent.length > 0 && (
-          <>
-            <div className="sec-title"><b>Pencarian terakhir</b><button type="button" className="link-btn" onClick={() => { clearRecent(); setRecent([]); }}>Hapus</button></div>
-            <ul className="recent">
+          <section className="recent">
+            <div className="title-row"><h2 className="heading">Pencarian terakhir</h2><Button variant="plain" size="sm" onClick={() => { clearRecent(); setRecent([]); }}>Hapus</Button></div>
+            <ul>
               {recent.map((r) => (
                 <li key={`${r.origin}-${r.destination}`}>
-                  <button type="button" className="r" onClick={() => go({ ...form, origin: r.origin, destination: r.destination, pax: r.pax })}>
-                    <span className="value" style={{ fontSize: 13.5 }}>{r.origin} → {r.destination}</span>
-                    <span className="label">{r.pax} orang</span>
+                  <button type="button" className="recent-item" onClick={() => go({ ...form, origin: r.origin, destination: r.destination, pax: r.pax })}>
+                    <Icon name="hist" />
+                    <span><span className="strong">{r.origin} → {r.destination}</span><span className="muted small">{r.pax} orang</span></span>
+                    <Icon name="chev" className="sm" />
                   </button>
                 </li>
               ))}
             </ul>
-          </>
+          </section>
         )}
 
-        <div className="card assure">
-          <span className="icon-btn assure-icon"><Icon name="shield" /></span>
-          <div>
-            <div className="value" style={{ fontSize: 13.5 }}>Kursi dijamin setelah pembayaran</div>
-            <div className="label">Pembayaran diverifikasi sebelum tiket terbit.</div>
-          </div>
-        </div>
+        <p className="assure"><Icon name="shield" /><span><b>Kursi dijamin setelah pembayaran.</b> Pembayaran diverifikasi sebelum tiket terbit.</span></p>
       </div>
-      <FloatingNav />
     </div>
   );
 }

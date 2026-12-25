@@ -80,19 +80,41 @@ export function initials(name) {
 
 const dateTimeFmt = new Intl.DateTimeFormat('en-GB', { timeZone: WIB, day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
-// "30 Des 2026 · 17:05 WIB"
+// "30 Des 2026, 17:05 WIB"
 export function formatDateTime(iso) {
   const parts = Object.fromEntries(dateTimeFmt.formatToParts(new Date(iso)).map((p) => [p.type, p.value]));
-  return `${Number(parts.day)} ${MONTHS[Number(parts.month) - 1]} ${parts.year} · ${parts.hour}:${parts.minute} WIB`;
+  return `${Number(parts.day)} ${MONTHS[Number(parts.month) - 1]} ${parts.year}, ${parts.hour}:${parts.minute} WIB`;
 }
 
-// "20 Des · 17:00" (WIB) untuk kartu tiket.
+// "20 Des, 17:00" (WIB) untuk kartu tiket.
 export function formatShortDateTime(iso) {
-  const full = formatDateTime(iso); // "20 Des 2026 · 17:00 WIB"
-  return full.replace(/ \d{4} /, ' ').replace(' WIB', '');
+  const full = formatDateTime(iso); // "20 Des 2026, 17:00 WIB"
+  return full.replace(/ \d{4},/, ',').replace(' WIB', '');
 }
 
 // Kode kota 3 huruf untuk tampilan tiket ("Surabaya" -> "SUB" tidak tersedia di API, jadi 3 huruf pertama).
 export function cityCode(city) {
   return String(city).replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || '---';
+}
+
+// Selisih hari kalender WIB antara dua instan (untuk penanda tiba "+1 hari").
+export function dayDifference(startIso, endIso) {
+  const at = (iso) => Date.parse(`${wibDateKey(new Date(iso))}T00:00:00Z`);
+  return Math.round((at(endIso) - at(startIso)) / 86400000);
+}
+
+// "Baru saja", "5 menit lalu", "3 jam lalu", "Kemarin", lalu tanggal.
+export function relativeTime(iso, now = Date.now()) {
+  const minutes = Math.floor((now - Date.parse(iso)) / 60000);
+  if (minutes < 1) {
+    return 'Baru saja';
+  }
+  if (minutes < 60) {
+    return `${minutes} menit lalu`;
+  }
+  const days = dayDifference(iso, now);
+  if (days <= 0) {
+    return `${Math.floor(minutes / 60)} jam lalu`;
+  }
+  return days === 1 ? 'Kemarin' : formatDateLong(wibDateKey(new Date(iso)));
 }

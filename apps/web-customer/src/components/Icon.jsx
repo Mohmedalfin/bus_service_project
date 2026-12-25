@@ -1,4 +1,4 @@
-// Subset ikon mockup (gaya garis). Dekoratif: disembunyikan dari pembaca layar.
+// Ikon mockup (gaya garis). Dekoratif: disembunyikan dari pembaca layar.
 const PATHS = {
   mail: <><rect x="3" y="5.5" width="18" height="13" rx="3" /><path d="M4 8l8 5.5L20 8" /></>,
   lock: <><rect x="5" y="10.5" width="14" height="10" rx="3" /><path d="M8 10.5V8a4 4 0 018 0v2.5" /></>,
@@ -22,7 +22,18 @@ const PATHS = {
   clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
   wallet: <><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M16 14.5h2" /></>,
   refresh: <path d="M20 12a8 8 0 11-2.3-5.7M20 4v4.5h-4.5" />,
-  info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 8v.01" /></>
+  info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 8v.01" /></>,
+  ticket: <><path d="M4 7a2 2 0 012-2h12a2 2 0 012 2v3a2 2 0 000 4v3a2 2 0 01-2 2H6a2 2 0 01-2-2v-3a2 2 0 000-4z" /><path d="M14 5v2.5M14 10.8v2.4M14 16.5V19" /></>,
+  bell: <><path d="M6 10a6 6 0 0112 0c0 5 2 6.5 2 6.5H4S6 15 6 10z" /><path d="M10 20a2.2 2.2 0 004 0" /></>,
+  alert: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v5.5M12 16v.01" /></>,
+  dot: <circle cx="12" cy="12" r="5.5" strokeWidth="3" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+  down: <path d="M6 9l6 6 6-6" />,
+  prev: <path d="M15 6l-6 6 6 6" />,
+  eye: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>,
+  eyeOff: <path d="M4 4l16 16M9.9 5.8A9 9 0 0112 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 01-2.8 3.5M6.2 7.4A15.6 15.6 0 002.5 12s3.5 6.5 9.5 6.5a9 9 0 004-.9M10 10a3 3 0 004.1 4.1" />,
+  logout: <path d="M14 4H7a2 2 0 00-2 2v12a2 2 0 002 2h7M10.5 12H20M16.5 8.5L20 12l-3.5 3.5" />,
+  edit: <path d="M4 20l1-4L16.5 4.5a2 2 0 013 3L8 19zM14.5 6.5l3 3" />,
 };
 
 export function Icon({ name, className = '' }) {

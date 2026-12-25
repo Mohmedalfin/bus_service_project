@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import { describeError } from '../api/errors.js';
 import { getPayment, startPayment } from '../api/payments.js';
 import { markPaying } from '../booking/paymentMarker.js';
 import { isTrustedCheckoutUrl, navigation } from '../lib/checkoutUrl.js';
 import { useSession } from '../session/SessionProvider.jsx';
+import { bookingCode } from '../booking/bookingCode.js';
 import { Icon } from '../components/Icon.jsx';
 import { Stepper } from '../components/Stepper.jsx';
-import { Topbar } from '../components/Topbar.jsx';
+import { Alert } from '../components/ui/Alert.jsx';
+import { Button } from '../components/ui/Button.jsx';
+import { ConfirmDialog } from '../components/ui/Dialog.jsx';
+import { Badge, Skeleton, StateMessage } from '../components/ui/Feedback.jsx';
 import { useBookingStatus } from '../hooks/useBookingStatus.js';
 import { useCountdown } from '../hooks/useCountdown.js';
-import { formatRupiah } from '../lib/format.js';
+import { PageHeader } from '../layout/PageHeader.jsx';
+import { formatRupiah, formatTime } from '../lib/format.js';
 
 // Penantian checkout saat PUB-32 membalas 202 (INITIATING/UNKNOWN): baca PUB-33 sampai checkout siap.
 export const CHECKOUT_WAIT = { pollMs: 2000, maxPolls: 30 };
@@ -20,13 +25,11 @@ const sleep = (ms, signal) => new Promise((resolve) => {
 });
 
 const pad = (n) => String(n ?? 0).padStart(2, '0');
-// Kode tampilan singkat; id booking (UUID) tetap rujukan sebenarnya.
-const bookingCode = (id) => `BKG-${id.slice(0, 8).toUpperCase()}`;
 
 const TERMINAL = {
-  EXPIRED: { title: 'Waktu pembayaran habis', body: 'Pesanan kedaluwarsa dan kursi dilepas. Anda dapat memesan ulang bila kursi masih tersedia.' },
-  CANCELLED: { title: 'Pesanan dibatalkan', body: 'Kursi telah dilepas. Tidak ada pembayaran yang diproses.' },
-  FAILED: { title: 'Pesanan tidak dapat dibuat', body: 'Kursi tidak berhasil ditahan, jadi tidak ada tagihan. Silakan pilih kursi lagi.' }
+  EXPIRED: { icon: 'clock', title: 'Waktu pembayaran habis', body: 'Pesanan kedaluwarsa dan kursi dilepas. Anda dapat memesan ulang bila kursi masih tersedia.' },
+  CANCELLED: { icon: 'close', title: 'Pesanan dibatalkan', body: 'Kursi telah dilepas. Tidak ada pembayaran yang diproses.' },
+  FAILED: { icon: 'alert', title: 'Pesanan tidak dapat dibuat', body: 'Kursi tidak berhasil ditahan, jadi tidak ada tagihan. Silakan pilih kursi lagi.' }
 };
 
 // Backend baru menandai EXPIRED setelah pemindaian deadline berikutnya (bisa puluhan detik setelah expires_at):
@@ -39,7 +42,7 @@ function Countdown({ booking, offsetMs, onExpire }) {
   const { minutes, seconds } = useCountdown(booking.expires_at, offsetMs, onExpire);
   return (
     <div className="countdown" role="timer" aria-label={`Sisa waktu ${minutes} menit ${seconds} detik`}>
-      <div><b>{pad(minutes)}</b><small>menit</small></div><span className="colon">:</span><div><b>{pad(seconds)}</b><small>detik</small></div>
+      <span><b>{pad(minutes)}</b> menit</span><span><b>{pad(seconds)}</b> detik</span>
     </div>
   );
 }
@@ -125,18 +128,16 @@ export function PayPage() {
   if (status === 'error') {
     const missing = ['NOT_FOUND', 'INVALID_ID'].includes(error.code);
     return (
-      <div className="page">
-        <Topbar title="Pembayaran" backTo="/cari" />
-        <div className="card state-card" role="alert">
-          <h2 className="value">Pesanan belum dapat ditampilkan</h2>
-          <p className="muted">{missing ? 'Pesanan tidak ditemukan.' : describeError(error)}</p>
-          {missing ? <Link className="btn sm ghost" to="/cari">Cari jadwal</Link> : <button type="button" className="btn sm" onClick={reload}>Coba lagi</button>}
-        </div>
+      <div className="page page-flow">
+        <PageHeader title="Pembayaran" backTo="/pesanan" />
+        <StateMessage icon="alert" role="alert" title="Pesanan belum dapat ditampilkan" action={missing ? <Button variant="secondary" to="/cari">Cari jadwal</Button> : <Button variant="secondary" onClick={reload}>Coba lagi</Button>}>
+          {missing ? 'Pesanan tidak ditemukan.' : describeError(error)}
+        </StateMessage>
       </div>
     );
   }
   if (!booking) {
-    return <div className="page"><Topbar title="Pembayaran" backTo="/cari" /><div className="card skeleton" aria-busy="true" aria-label="Memuat pesanan" /></div>;
+    return <div className="page page-flow"><PageHeader title="Pembayaran" backTo="/pesanan" /><Stepper current={3} /><Skeleton height={220} label="Memuat pesanan" /></div>;
   }
 
   const code = bookingCode(booking.id);
@@ -149,79 +150,54 @@ export function PayPage() {
 
   if (TERMINAL[state]) {
     return (
-      <div className="page">
-        <Topbar title="Pesanan" backTo="/cari" />
-        <div className="card state-card" role="status">
-          <span className="chip off">{state === 'EXPIRED' ? 'Kedaluwarsa' : state === 'CANCELLED' ? 'Dibatalkan' : 'Gagal'}</span>
-          <h2 className="value" style={{ fontSize: 18 }}>{TERMINAL[state].title}</h2>
-          <p className="muted">{TERMINAL[state].body}</p>
-          <p className="label">{code}</p>
-          <Link className="btn sm" to={`/trip/${booking.schedule_id}/kursi`}>Pilih kursi lagi</Link>
-          <Link className="link" to="/cari">Cari jadwal lain</Link>
-        </div>
+      <div className="page page-flow">
+        <PageHeader title="Pesanan" subtitle={code} backTo="/pesanan" />
+        <StateMessage icon={TERMINAL[state].icon} role="status" title={TERMINAL[state].title} action={<><Button to={`/trip/${booking.schedule_id}/kursi?pax=${booking.seat_count}`}>Pilih kursi lagi</Button><Button variant="secondary" to="/cari">Cari jadwal lain</Button></>}>{TERMINAL[state].body}</StateMessage>
       </div>
     );
   }
 
   const waiting = state === 'CREATING' || state === 'CLOSING';
   const holding = state === 'PENDING_PAYMENT';
-  const chip = { CREATING: 'Menahan kursi…', CLOSING: 'Membatalkan…', PENDING_PAYMENT: 'Menunggu pembayaran', }[state] || state;
+  const label = { CREATING: 'Menahan kursi…', CLOSING: 'Membatalkan…', PENDING_PAYMENT: 'Menunggu pembayaran' }[state] || state;
 
   return (
-    <div className="page pay-page">
-      <Topbar title="Pembayaran" backTo="/cari" />
+    <div className="page page-flow">
+      <PageHeader title="Pembayaran" backTo="/pesanan" />
       <Stepper current={3} />
-      <div className="card blue hold-card">
-        <div className="blob" style={{ width: 180, height: 180, right: -50, top: -60, opacity: 0.2 }} />
-        <span className="chip wait">{chip}</span>
-        {holding && (
-          <>
-            <div className="label" style={{ marginTop: 14 }}>Selesaikan dalam</div>
-            <Countdown booking={booking} offsetMs={offsetMs} onExpire={reload} />
-          </>
-        )}
-        {waiting && <p className="label" style={{ marginTop: 14 }} aria-live="polite">{state === 'CREATING' ? 'Sedang menahan kursi Anda. Jangan tutup halaman ini.' : 'Sedang membatalkan dan melepas kursi.'}</p>}
-        {booking.total_amount !== null && (
-          <>
-            <div className="label" style={{ marginTop: 16 }}>Total pembayaran</div>
-            <div className="hold-total">{formatRupiah(booking.total_amount)}</div>
-          </>
-        )}
-      </div>
-      <div className="card">
-        <div className="kv"><span className="label">Kode booking</span><span className="value">{code}</span></div>
-        <div className="dash" style={{ margin: '8px 0' }} />
-        <div className="kv"><span className="label">Jumlah kursi</span><span className="value" style={{ fontSize: 14 }}>{booking.seat_count} kursi{booking.unit_price !== null ? ` × ${formatRupiah(booking.unit_price)}` : ''}</span></div>
-      </div>
-      {state === 'PENDING_PAYMENT' && <p className="notice wait"><Icon name="clock" className="sm" />Kursi dilepas hanya setelah sistem memastikan tidak ada pembayaran yang masuk.</p>}
-      {error && <p className="form-error" role="alert">{describeError(error)}</p>}
-
-      {(holding || state === 'CREATING') && (
-        <div className="bottombar">
-          {holding && (
-            <>
-              <button type="button" className="btn" onClick={doPay} disabled={pay.phase !== 'idle' || cancelling}>
-                <Icon name="wallet" />
-                {{ idle: 'Bayar Sekarang', starting: 'Menyiapkan pembayaran…', waiting: 'Menyiapkan pembayaran…', redirecting: 'Mengalihkan ke Midtrans…' }[pay.phase]}
-              </button>
-              {pay.message && <p className="form-error bar-error" role="alert">{pay.message}</p>}
-              <p className="ssl"><Icon name="lock" className="sm" />Anda diarahkan ke halaman pembayaran aman Midtrans (Sandbox)</p>
-            </>
-          )}
-          {cancelError && <p className="form-error" role="alert">{cancelError}</p>}
-          {!confirming ? (
-            <button type="button" className="btn ghost" style={{ marginTop: 10, height: 46 }} onClick={() => { setConfirming(true); setCancelError(null); }} disabled={cancelling || pay.phase !== 'idle'}>Batalkan Pesanan</button>
-          ) : (
-            <div className="confirm-box" role="alertdialog" aria-label="Konfirmasi pembatalan">
-              <p className="muted">Batalkan pesanan ini? Kursi akan dilepas dan tidak dapat dikembalikan.</p>
-              <div className="row" style={{ gap: 10 }}>
-                <button type="button" className="btn ghost" style={{ height: 46 }} onClick={() => setConfirming(false)} disabled={cancelling}>Kembali</button>
-                <button type="button" className="btn" style={{ height: 46 }} onClick={doCancel} disabled={cancelling}>{cancelling ? 'Membatalkan…' : 'Ya, batalkan'}</button>
-              </div>
-            </div>
-          )}
+      <div className="flow">
+        <div className="flow-main stack">
+          <section className="hold">
+            <Badge tone="wait">{label}</Badge>
+            {holding && <><p>Selesaikan dalam</p><Countdown booking={booking} offsetMs={offsetMs} onExpire={reload} /><p className="small">Batas waktu {formatTime(booking.expires_at)} WIB</p></>}
+            {waiting && <p aria-live="polite">{state === 'CREATING' ? 'Sedang menahan kursi Anda. Jangan tutup halaman ini.' : 'Sedang membatalkan dan melepas kursi.'}</p>}
+          </section>
+          <section className="card">
+            <h2 className="heading">Rincian pesanan</h2>
+            <dl className="details">
+              <div><dt>Kode booking</dt><dd>{code}</dd></div>
+              <div><dt>Jumlah kursi</dt><dd>{booking.seat_count} kursi{booking.unit_price !== null ? ` × ${formatRupiah(booking.unit_price)}` : ''}</dd></div>
+              {booking.total_amount !== null && <div className="details-total"><dt>Total pembayaran</dt><dd className="price">{formatRupiah(booking.total_amount)}</dd></div>}
+            </dl>
+          </section>
+          {holding && <p className="muted small page-note">Kursi dilepas hanya setelah sistem memastikan tidak ada pembayaran yang masuk.</p>}
+          {error && <Alert tone="bad" role="alert">{describeError(error)}</Alert>}
         </div>
-      )}
+
+        {holding && (
+          <aside className="action-bar" aria-label="Tindakan pembayaran">
+            {pay.message && <Alert tone="bad" role="alert">{pay.message}</Alert>}
+            <Button block icon="wallet" onClick={doPay} loading={pay.phase !== 'idle'} disabled={cancelling}>
+              {{ idle: 'Bayar Sekarang', starting: 'Menyiapkan pembayaran…', waiting: 'Menyiapkan pembayaran…', redirecting: 'Mengalihkan ke Midtrans…' }[pay.phase]}
+            </Button>
+            <p className="muted small secure-note"><Icon name="lock" className="sm" />Anda diarahkan ke halaman pembayaran aman Midtrans (Sandbox)</p>
+            <Button variant="plain" block className="btn-danger-text" onClick={() => { setConfirming(true); setCancelError(null); }} disabled={cancelling || pay.phase !== 'idle'}>Batalkan Pesanan</Button>
+          </aside>
+        )}
+      </div>
+      <ConfirmDialog open={confirming} onClose={() => setConfirming(false)} onConfirm={doCancel} title="Batalkan pesanan ini?" confirmLabel="Ya, batalkan" busyLabel="Membatalkan…" cancelLabel="Kembali" busy={cancelling} error={cancelError}>
+        Kursi akan dilepas dan tidak dapat dikembalikan.
+      </ConfirmDialog>
     </div>
   );
 }

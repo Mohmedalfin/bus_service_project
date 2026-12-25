@@ -4,6 +4,10 @@ import { SCREENS } from '../config/screens.js';
 const APP_NAME = 'Travel & Bus Booking';
 const EXTRA = [
   { path: '/daftar', title: 'Daftar' },
+  { path: '/tiket', title: 'Tiket perjalanan' },
+  { path: '/pesanan/:bookingId/tiket', title: 'E-ticket' },
+  { path: '/profil', title: 'Profil' },
+  { path: '/notifikasi', title: 'Notifikasi' },
   { path: '/pembayaran/selesai', title: 'Memeriksa pembayaran' }
 ];
 

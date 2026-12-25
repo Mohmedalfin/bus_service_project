@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, setUnauthorizedHandler } from '../api/client.js';
-import { getMe, loginCustomer, registerCustomer } from '../api/auth.js';
+import { getMe, loginCustomer, registerCustomer, updateMe } from '../api/auth.js';
 import { clearSession, loadSession, saveSession } from './storage.js';
 
 const SessionContext = createContext(null);
@@ -80,7 +80,14 @@ export function SessionProvider({ children }) {
 
   const logout = useCallback(() => drop(null), [drop]);
 
-  const value = useMemo(() => ({ ...state, login, register, logout }), [state, login, register, logout]);
+  // Profil yang tampil selalu berasal dari jawaban server, bukan dari isian form.
+  const updateProfile = useCallback(async (patch) => {
+    const { data } = await updateMe(patch, { token: state.token });
+    setState((prev) => (prev.status === 'authenticated' ? { ...prev, user: { ...prev.user, ...data } } : prev));
+    return data;
+  }, [state.token]);
+
+  const value = useMemo(() => ({ ...state, login, register, logout, updateProfile }), [state, login, register, logout, updateProfile]);
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 

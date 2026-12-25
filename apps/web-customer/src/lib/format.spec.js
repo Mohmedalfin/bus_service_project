@@ -46,7 +46,7 @@ describe('format', () => {
     expect(initials('')).toBe('?');
   });
   it('formatDateTime dalam WIB, melewati tengah malam', () => {
-    expect(formatDateTime('2026-12-30T10:05:00Z')).toBe('30 Des 2026 · 17:05 WIB');
-    expect(formatDateTime('2026-12-30T17:30:00Z')).toBe('31 Des 2026 · 00:30 WIB');
+    expect(formatDateTime('2026-12-30T10:05:00Z')).toBe('30 Des 2026, 17:05 WIB');
+    expect(formatDateTime('2026-12-30T17:30:00Z')).toBe('31 Des 2026, 00:30 WIB');
   });
 });

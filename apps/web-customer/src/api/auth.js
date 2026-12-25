@@ -18,3 +18,8 @@ export function loginCustomer({ email, password }) {
 export function getMe(token, signal) {
   return apiRequest({ path: '/users/me', token, signal });
 }
+
+// PUB-04. Hanya `full_name` dan `phone` (phone boleh null) yang dapat diubah; email dan kata sandi tidak.
+export function updateMe(patch, { token, signal }) {
+  return apiRequest({ method: 'PATCH', path: '/users/me', token, signal, body: patch });
+}

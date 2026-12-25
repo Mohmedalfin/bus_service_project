@@ -121,7 +121,7 @@ describe('PayPage (layar 06)', () => {
     renderPage();
     await user.click(await screen.findByRole('button', { name: 'Batalkan Pesanan' }));
     await user.click(screen.getByRole('button', { name: 'Ya, batalkan' }));
-    expect(await screen.findByText('Membatalkan…', { selector: '.chip' })).toBeInTheDocument();
+    expect(await screen.findByText('Membatalkan…', { selector: '.badge' })).toBeInTheDocument();
     expect(await screen.findByText('Pesanan dibatalkan', undefined, { timeout: 10000 })).toBeInTheDocument();
   }, 20000);
 
