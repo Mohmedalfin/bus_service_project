@@ -1,12 +1,23 @@
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { describeError } from '../api/errors.js';
+import { getPayment, startPayment } from '../api/payments.js';
+import { markPaying } from '../booking/paymentMarker.js';
+import { isTrustedCheckoutUrl, navigation } from '../lib/checkoutUrl.js';
+import { useSession } from '../session/SessionProvider.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { Stepper } from '../components/Stepper.jsx';
 import { Topbar } from '../components/Topbar.jsx';
 import { useBookingStatus } from '../hooks/useBookingStatus.js';
 import { useCountdown } from '../hooks/useCountdown.js';
 import { formatRupiah } from '../lib/format.js';
+
+// Penantian checkout saat PUB-32 membalas 202 (INITIATING/UNKNOWN): baca PUB-33 sampai checkout siap.
+export const CHECKOUT_WAIT = { pollMs: 2000, maxPolls: 30 };
+const sleep = (ms, signal) => new Promise((resolve) => {
+  const t = setTimeout(resolve, ms);
+  signal?.addEventListener('abort', () => { clearTimeout(t); resolve(); });
+});
 
 const pad = (n) => String(n ?? 0).padStart(2, '0');
 // Kode tampilan singkat; id booking (UUID) tetap rujukan sebenarnya.
@@ -27,13 +38,67 @@ function Countdown({ booking, offsetMs, onExpire }) {
   );
 }
 
-// Layar 06 · Hold kursi & menunggu pembayaran (PUB-30, PUB-31). Tombol bayar (PUB-32) ditambahkan pada fase F04.
+// Layar 06 · Hold kursi & menunggu pembayaran (PUB-30, PUB-31, PUB-32). Hasil bayar hanya dipercaya dari status server (halaman pesanan).
 export function PayPage() {
   const { bookingId } = useParams();
+  const { token } = useSession();
   const { status, booking, offsetMs, error, reload, cancel } = useBookingStatus(bookingId);
   const [confirming, setConfirming] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState(null);
+  const [pay, setPay] = useState({ phase: 'idle', message: null }); // idle | starting | waiting | redirecting
+  const abortRef = useRef(null);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+  // Kembali dari halaman checkout lewat tombol back (bfcache): jangan terjebak pada "Mengalihkan…".
+  useEffect(() => {
+    const onShow = (e) => { if (e.persisted) { setPay({ phase: 'idle', message: null }); reload(); } };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, [reload]);
+
+  async function doPay() {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setPay({ phase: 'starting', message: null });
+    try {
+      let { data: payment } = await startPayment(bookingId, { token, signal: controller.signal });
+      for (let i = 0; i < CHECKOUT_WAIT.maxPolls && !payment.checkout && ['INITIATING', 'UNKNOWN'].includes(payment.status); i += 1) {
+        setPay({ phase: 'waiting', message: null });
+        await sleep(CHECKOUT_WAIT.pollMs, controller.signal);
+        if (controller.signal.aborted) {
+          return;
+        }
+        ({ data: payment } = await getPayment(bookingId, { token, signal: controller.signal }));
+      }
+      if (payment.checkout && isTrustedCheckoutUrl(payment.checkout.redirect_url)) {
+        markPaying(bookingId);
+        setPay({ phase: 'redirecting', message: null });
+        navigation.goTo(payment.checkout.redirect_url);
+        return;
+      }
+      if (payment.checkout) {
+        setPay({ phase: 'idle', message: 'Alamat pembayaran tidak dikenali, jadi tidak dibuka. Hubungi petugas bila berulang.' });
+      } else if (payment.status === 'SUCCESS') {
+        reload(); // pembayaran sudah tercatat: status booking dari server yang menentukan layar berikutnya
+        setPay({ phase: 'idle', message: null });
+      } else {
+        setPay({ phase: 'idle', message: payment.status === 'INITIATING' || payment.status === 'UNKNOWN'
+          ? 'Halaman pembayaran belum siap. Coba lagi beberapa saat lagi; menekan "Bayar Sekarang" tidak akan membuat tagihan ganda.'
+          : 'Pembayaran tidak dapat dilanjutkan untuk pesanan ini.' });
+        reload();
+      }
+    } catch (e) {
+      if (controller.signal.aborted) {
+        return;
+      }
+      setPay({ phase: 'idle', message: e.code === 'PAYMENT_METHOD_UNSUPPORTED' ? 'Metode pembayaran belum tersedia. Coba lagi nanti.' : describeError(e) });
+      if (['INVALID_STATE', 'NOT_FOUND'].includes(e.code)) {
+        reload();
+      }
+    }
+  }
 
   async function doCancel() {
     setCancelling(true);
@@ -71,6 +136,11 @@ export function PayPage() {
   const code = bookingCode(booking.id);
   const state = booking.status;
 
+  // Setelah pembayaran masuk, seluruh kelanjutan (verifikasi, konfirmasi, tiket) ditampilkan di halaman pesanan.
+  if (['CONFIRMING', 'CONFIRMED', 'PAYMENT_EXCEPTION'].includes(state)) {
+    return <Navigate to={`/pesanan/${booking.id}`} replace />;
+  }
+
   if (TERMINAL[state]) {
     return (
       <div className="page">
@@ -89,8 +159,7 @@ export function PayPage() {
 
   const waiting = state === 'CREATING' || state === 'CLOSING';
   const holding = state === 'PENDING_PAYMENT';
-  const beyond = !waiting && !holding; // CONFIRMING / CONFIRMED / PAYMENT_EXCEPTION: ditangani penuh pada fase pembayaran
-  const chip = { CREATING: 'Menahan kursi…', CLOSING: 'Membatalkan…', PENDING_PAYMENT: 'Menunggu pembayaran', CONFIRMING: 'Memverifikasi pembayaran', CONFIRMED: 'Terkonfirmasi', PAYMENT_EXCEPTION: 'Perlu bantuan petugas' }[state] || state;
+  const chip = { CREATING: 'Menahan kursi…', CLOSING: 'Membatalkan…', PENDING_PAYMENT: 'Menunggu pembayaran', }[state] || state;
 
   return (
     <div className="page pay-page">
@@ -98,7 +167,7 @@ export function PayPage() {
       <Stepper current={3} />
       <div className="card blue hold-card">
         <div className="blob" style={{ width: 180, height: 180, right: -50, top: -60, opacity: 0.2 }} />
-        <span className={`chip ${beyond ? 'ok' : 'wait'}`}>{chip}</span>
+        <span className="chip wait">{chip}</span>
         {holding && (
           <>
             <div className="label" style={{ marginTop: 14 }}>Selesaikan dalam</div>
@@ -119,22 +188,23 @@ export function PayPage() {
         <div className="kv"><span className="label">Jumlah kursi</span><span className="value" style={{ fontSize: 14 }}>{booking.seat_count} kursi{booking.unit_price !== null ? ` × ${formatRupiah(booking.unit_price)}` : ''}</span></div>
       </div>
       {state === 'PENDING_PAYMENT' && <p className="notice wait"><Icon name="clock" className="sm" />Kursi dilepas hanya setelah sistem memastikan tidak ada pembayaran yang masuk.</p>}
-      {state === 'CONFIRMING' && <p className="notice wait" role="status"><Icon name="clock" className="sm" />Pembayaran Anda sedang diverifikasi. Jangan membayar ulang.</p>}
-      {state === 'CONFIRMED' && <p className="notice info" role="status"><Icon name="check" className="sm" />Pesanan terkonfirmasi. <Link to={`/pesanan/${booking.id}`}>Lihat pesanan</Link></p>}
-      {state === 'PAYMENT_EXCEPTION' && <p className="notice wait" role="status"><Icon name="info" className="sm" />Ada kendala pada pembayaran ini. Hubungi petugas dengan menyebut kode {code}.</p>}
       {error && <p className="form-error" role="alert">{describeError(error)}</p>}
 
       {(holding || state === 'CREATING') && (
         <div className="bottombar">
           {holding && (
             <>
-              <button type="button" className="btn" disabled aria-disabled="true"><Icon name="wallet" />Bayar Sekarang</button>
-              <p className="ssl">Pembayaran Sandbox Midtrans diaktifkan pada fase berikutnya.</p>
+              <button type="button" className="btn" onClick={doPay} disabled={pay.phase !== 'idle' || cancelling}>
+                <Icon name="wallet" />
+                {{ idle: 'Bayar Sekarang', starting: 'Menyiapkan pembayaran…', waiting: 'Menyiapkan pembayaran…', redirecting: 'Mengalihkan ke Midtrans…' }[pay.phase]}
+              </button>
+              {pay.message && <p className="form-error bar-error" role="alert">{pay.message}</p>}
+              <p className="ssl"><Icon name="lock" className="sm" />Anda diarahkan ke halaman pembayaran aman Midtrans (Sandbox)</p>
             </>
           )}
           {cancelError && <p className="form-error" role="alert">{cancelError}</p>}
           {!confirming ? (
-            <button type="button" className="btn ghost" style={{ marginTop: 10, height: 46 }} onClick={() => { setConfirming(true); setCancelError(null); }} disabled={cancelling}>Batalkan Pesanan</button>
+            <button type="button" className="btn ghost" style={{ marginTop: 10, height: 46 }} onClick={() => { setConfirming(true); setCancelError(null); }} disabled={cancelling || pay.phase !== 'idle'}>Batalkan Pesanan</button>
           ) : (
             <div className="confirm-box" role="alertdialog" aria-label="Konfirmasi pembatalan">
               <p className="muted">Batalkan pesanan ini? Kursi akan dilepas dan tidak dapat dikembalikan.</p>

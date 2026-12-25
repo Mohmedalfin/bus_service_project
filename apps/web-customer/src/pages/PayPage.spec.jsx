@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { PayPage } from './PayPage.jsx';
+import { CHECKOUT_WAIT, PayPage } from './PayPage.jsx';
+import { navigation } from '../lib/checkoutUrl.js';
 import { MotionProvider } from '../motion/MotionProvider.jsx';
 import { RequireAuth } from '../session/RequireAuth.jsx';
 import { SessionProvider } from '../session/SessionProvider.jsx';
@@ -40,8 +41,8 @@ function api(handlers) {
 }
 
 describe('PayPage (layar 06)', () => {
-  beforeEach(() => { sessionStorage.clear(); saveSession({ accessToken: 'tok.en.value', expiresAt: Date.now() + 600000 }); });
-  afterEach(() => { vi.useRealTimers(); });
+  beforeEach(() => { CHECKOUT_WAIT.pollMs = 2000; CHECKOUT_WAIT.maxPolls = 30; sessionStorage.clear(); saveSession({ accessToken: 'tok.en.value', expiresAt: Date.now() + 600000 }); });
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
   it('PENDING_PAYMENT: total dari server, kode booking, hitung mundur memakai jam server, tombol bayar belum aktif', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -53,7 +54,7 @@ describe('PayPage (layar 06)', () => {
     expect(screen.getByText('Rp700.000')).toBeInTheDocument();
     expect(screen.getByText('BKG-B0000000')).toBeInTheDocument();
     expect(screen.getByRole('timer')).toHaveAccessibleName(/12 menit 48 detik/);
-    expect(screen.getByRole('button', { name: /Bayar Sekarang/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Bayar Sekarang/ })).toBeEnabled();
   });
 
   it('hitung mundur habis => memuat ulang status dari server dan tidak menganggap kursi masih milik pengguna', async () => {
@@ -119,8 +120,8 @@ describe('PayPage (layar 06)', () => {
     renderPage();
     await user.click(await screen.findByRole('button', { name: 'Batalkan Pesanan' }));
     await user.click(screen.getByRole('button', { name: 'Ya, batalkan' }));
-    expect(await screen.findByText(/sedang diverifikasi/)).toBeInTheDocument();
-    expect(screen.getByText('Memverifikasi pembayaran')).toBeInTheDocument();
+    // Status berubah menjadi CONFIRMING di server: kelanjutannya ditampilkan di halaman pesanan.
+    expect(await screen.findByText('HALAMAN PESANAN')).toBeInTheDocument();
   });
 
   it('FAILED, status tak dikenal-aman, dan CONFIRMED tidak menampilkan sukses palsu', async () => {
@@ -130,11 +131,10 @@ describe('PayPage (layar 06)', () => {
     expect(screen.getByText(/tidak ada tagihan/)).toBeInTheDocument();
   });
 
-  it('PAYMENT_EXCEPTION mengarahkan ke petugas, bukan menyatakan gagal/berhasil', async () => {
-    api({ 'GET /bookings/:id/status': () => env(makeBooking({ status: 'PAYMENT_EXCEPTION' })) });
+  it.each(['CONFIRMING', 'CONFIRMED', 'PAYMENT_EXCEPTION'])('status %s dialihkan ke halaman pesanan (tanpa tombol bayar/batal)', async (st) => {
+    api({ 'GET /bookings/:id/status': () => env(makeBooking({ status: st })) });
     renderPage();
-    expect(await screen.findByText(/Hubungi petugas/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Batalkan Pesanan' })).not.toBeInTheDocument();
+    expect(await screen.findByText('HALAMAN PESANAN')).toBeInTheDocument();
   });
 
   it('pesanan milik orang lain / tidak ada => tidak ditemukan (404), tanpa detail', async () => {
@@ -151,5 +151,102 @@ describe('PayPage (layar 06)', () => {
     await screen.findByRole('alert');
     await user.click(screen.getByRole('button', { name: 'Coba lagi' }));
     expect(await screen.findByText('Menunggu pembayaran')).toBeInTheDocument();
+  });
+  describe('Bayar Sekarang (PUB-32)', () => {
+    const checkout = (url = 'https://app.sandbox.midtrans.com/snap/v2/vtweb/abc') => ({ id: 'p1', booking_id: BID, status: 'PENDING', amount: 700000, currency: 'IDR', paid_at: null, verified_at: null, updated_at: '2026-12-30T10:00:00Z', checkout: { redirect_url: url, expires_at: '2026-12-30T10:15:00Z' }, booking_status: 'PENDING_PAYMENT' });
+    const noCheckout = (status) => ({ ...checkout(), status, checkout: null });
+    let goTo;
+    beforeEach(() => { goTo = vi.spyOn(navigation, 'goTo').mockImplementation(() => {}); });
+
+    it('201: mengirim body kosong tanpa nominal, menandai booking, lalu mengalihkan ke host Snap tepercaya', async () => {
+      const user = userEvent.setup();
+      let body;
+      api({
+        'GET /bookings/:id/status': () => env(makeBooking()),
+        'POST /bookings/:id/payment': (init) => { body = init.body; return env(checkout(), 201); }
+      });
+      renderPage();
+      await user.click(await screen.findByRole('button', { name: /Bayar Sekarang/ }));
+      await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith('https://app.sandbox.midtrans.com/snap/v2/vtweb/abc'));
+      expect(body).toBe('{}');
+      expect(JSON.parse(sessionStorage.getItem('tb.pay.v1'))).toEqual({ bookingId: BID });
+      expect(screen.getByRole('button', { name: /Mengalihkan ke Midtrans/ })).toBeDisabled();
+    });
+
+    it('URL checkout dari host tak dikenal TIDAK dibuka', async () => {
+      const user = userEvent.setup();
+      api({
+        'GET /bookings/:id/status': () => env(makeBooking()),
+        'POST /bookings/:id/payment': () => env(checkout('https://evil.example.com/pay'), 201)
+      });
+      renderPage();
+      await user.click(await screen.findByRole('button', { name: /Bayar Sekarang/ }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('tidak dikenali');
+      expect(goTo).not.toHaveBeenCalled();
+      expect(sessionStorage.getItem('tb.pay.v1')).toBeNull();
+    });
+
+    it('202 INITIATING: menunggu lewat PUB-33 sampai checkout siap, lalu mengalihkan', async () => {
+      const user = userEvent.setup();
+      CHECKOUT_WAIT.pollMs = 20;
+      let gets = 0;
+      api({
+        'GET /bookings/:id/status': () => env(makeBooking()),
+        'POST /bookings/:id/payment': () => env(noCheckout('INITIATING'), 202),
+        'GET /bookings/:id/payment': () => env(++gets < 3 ? noCheckout('INITIATING') : checkout())
+      });
+      renderPage();
+      await user.click(await screen.findByRole('button', { name: /Bayar Sekarang/ }));
+      await vi.waitFor(() => expect(goTo).toHaveBeenCalled(), { timeout: 3000 });
+      expect(gets).toBe(3);
+    });
+
+    it('checkout tak kunjung siap: pesan aman diulang, tombol aktif lagi, tidak mengalihkan', async () => {
+      const user = userEvent.setup();
+      CHECKOUT_WAIT.pollMs = 5; CHECKOUT_WAIT.maxPolls = 3;
+      api({
+        'GET /bookings/:id/status': () => env(makeBooking()),
+        'POST /bookings/:id/payment': () => env(noCheckout('UNKNOWN'), 202),
+        'GET /bookings/:id/payment': () => env(noCheckout('UNKNOWN'))
+      });
+      renderPage();
+      await user.click(await screen.findByRole('button', { name: /Bayar Sekarang/ }));
+      expect(await screen.findByRole('alert', undefined, { timeout: 3000 })).toHaveTextContent(/tidak akan membuat tagihan ganda/);
+      expect(screen.getByRole('button', { name: /Bayar Sekarang/ })).toBeEnabled();
+      expect(goTo).not.toHaveBeenCalled();
+    });
+
+    it('PAYMENT_METHOD_UNSUPPORTED dan gangguan layanan ditampilkan tanpa mengalihkan', async () => {
+      const user = userEvent.setup();
+      let n = 0;
+      api({
+        'GET /bookings/:id/status': () => env(makeBooking()),
+        'POST /bookings/:id/payment': () => (++n === 1 ? fail(503, 'PAYMENT_METHOD_UNSUPPORTED') : fail(503, 'UPSTREAM_UNAVAILABLE'))
+      });
+      renderPage();
+      await user.click(await screen.findByRole('button', { name: /Bayar Sekarang/ }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('Metode pembayaran belum tersedia');
+      await user.click(screen.getByRole('button', { name: /Bayar Sekarang/ }));
+      await vi.waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Layanan sedang tidak tersedia'));
+      expect(goTo).not.toHaveBeenCalled();
+    });
+
+    it('klik ganda hanya memicu satu permintaan', async () => {
+      const user = userEvent.setup();
+      let posts = 0;
+      let release;
+      const gate = new Promise((r) => { release = r; });
+      mockFetch(async (url, init) => {
+        if (url.endsWith('/users/me')) { return ok(CUSTOMER); }
+        if (init.method === 'POST') { posts += 1; await gate; return env(checkout(), 201); }
+        return env(makeBooking());
+      });
+      renderPage();
+      await user.click(await screen.findByRole('button', { name: /Bayar Sekarang/ }));
+      await user.click(screen.getByRole('button', { name: /Menyiapkan pembayaran/ }));
+      release();
+      await vi.waitFor(() => expect(goTo).toHaveBeenCalledTimes(1));
+      expect(posts).toBe(1);
+    });
   });
 });

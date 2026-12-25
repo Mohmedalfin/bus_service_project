@@ -77,3 +77,11 @@ export function initials(name) {
   }
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
+
+const dateTimeFmt = new Intl.DateTimeFormat('en-GB', { timeZone: WIB, day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+// "30 Des 2026 · 17:05 WIB"
+export function formatDateTime(iso) {
+  const parts = Object.fromEntries(dateTimeFmt.formatToParts(new Date(iso)).map((p) => [p.type, p.value]));
+  return `${Number(parts.day)} ${MONTHS[Number(parts.month) - 1]} ${parts.year} · ${parts.hour}:${parts.minute} WIB`;
+}

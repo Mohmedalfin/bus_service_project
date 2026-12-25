@@ -14,7 +14,7 @@ npm run web:build      # output dist/ (di-ignore git)
 ```
 
 ## Konfigurasi
-`.env.example`: hanya `VITE_API_BASE_URL` (default `/api/v1`). Semua variabel `VITE_*` masuk bundle — **jangan** menaruh secret.
+`.env.example`: `VITE_API_BASE_URL` (default `/api/v1`) dan `VITE_CHECKOUT_HOSTS` (host yang boleh menerima redirect checkout; default `app.sandbox.midtrans.com`). Semua variabel `VITE_*` masuk bundle — **jangan** menaruh secret.
 Untuk akses langsung tanpa proxy, tambahkan origin persis ke `ALLOWED_ORIGINS` Gateway (tanpa wildcard).
 
 ## Struktur
@@ -31,6 +31,11 @@ Tamu dapat mencari tanpa login (PUB-26/27/28). Jadwal hanya muncul bila admin su
 
 ## Pesan dan hold kursi (F03)
 Buat pesanan memerlukan login pelanggan. Kursi ditahan server selama 15 menit (hitung mundur dari `expires_at` server). `Idempotency-Key` per niat pesan disimpan di draf `sessionStorage` sehingga mencoba ulang setelah koneksi putus tidak menggandakan pesanan. Pembatalan dan kedaluwarsa dikonfirmasi dari status server, bukan dari jam perangkat. Tombol bayar baru aktif di F04.
+
+## Pembayaran dan status pesanan (F04)
+Tombol **Bayar Sekarang** memanggil PUB-32 lalu mengalihkan ke `checkout.redirect_url` bila host-nya ada di `VITE_CHECKOUT_HOSTS` (HTTPS). Setelah membayar, Midtrans mengembalikan pengguna ke `/pembayaran/selesai`; halaman itu **mengabaikan** parameter query dan hanya membuka `/pesanan/:bookingId`, yang memantau status dari server. Status "berhasil" hanya muncul bila booking `CONFIRMED`.
+
+**Wajib dikonfigurasi di dashboard Midtrans Sandbox** (Settings → Snap Preferences): Finish, Unfinish, dan Error Redirect URL = `<origin-frontend>/pembayaran/selesai` (backend tidak mengirim `callbacks.finish`). Untuk uji lokal tanpa Midtrans, jalankan Payment Service dengan `NODE_ENV=test` + provider palsu loopback dan jalankan Vite dengan `VITE_CHECKOUT_HOSTS=app.sandbox.midtrans.com,127.0.0.1`.
 
 ## Catatan
 - Aset bus 3D mockup masih berwatermark (tampak samar di hero Beranda); ganti sebelum publikasi.

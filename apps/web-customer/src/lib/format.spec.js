@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, dayParts, durationLabel, formatDateLong, formatRupiah, formatTime, greeting, initials, isDateKey, wibDateKey } from './format.js';
+import { formatDateTime, addDays, dayParts, durationLabel, formatDateLong, formatRupiah, formatTime, greeting, initials, isDateKey, wibDateKey } from './format.js';
 
 describe('format', () => {
   it('formatRupiah memakai pemisah ribuan titik tanpa spasi', () => {
@@ -44,5 +44,9 @@ describe('format', () => {
     expect(initials('Pelanggan Demo')).toBe('PD');
     expect(initials('budi')).toBe('B');
     expect(initials('')).toBe('?');
+  });
+  it('formatDateTime dalam WIB, melewati tengah malam', () => {
+    expect(formatDateTime('2026-12-30T10:05:00Z')).toBe('30 Des 2026 · 17:05 WIB');
+    expect(formatDateTime('2026-12-30T17:30:00Z')).toBe('31 Des 2026 · 00:30 WIB');
   });
 });

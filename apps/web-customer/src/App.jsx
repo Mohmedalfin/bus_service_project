@@ -3,7 +3,9 @@ import { AppShell } from './layout/AppShell.jsx';
 import { AuthPage } from './pages/AuthPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
+import { OrderPage } from './pages/OrderPage.jsx';
 import { PassengersPage } from './pages/PassengersPage.jsx';
+import { PaymentReturnPage } from './pages/PaymentReturnPage.jsx';
 import { PayPage } from './pages/PayPage.jsx';
 import { PlaceholderPage } from './pages/PlaceholderPage.jsx';
 import { ResultsPage } from './pages/ResultsPage.jsx';
@@ -21,6 +23,7 @@ const IMPLEMENTED = {
   seats: () => <SeatsPage />,
   passengers: () => <PassengersPage />,
   pay: () => <PayPage />,
+  confirmed: () => <OrderPage />,
   login: () => <AuthPage mode="login" />
 };
 const PROTECTED = new Set(['passengers', 'pay', 'confirmed', 'ticket', 'history']);
@@ -37,6 +40,7 @@ export function App() {
           }
           return <Route key={screen.key} path={screen.path} element={element} />;
         })}
+        <Route path="/pembayaran/selesai" element={<RequireAuth><PaymentReturnPage /></RequireAuth>} />
         <Route path="/daftar" element={<AuthPage mode="register" />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
