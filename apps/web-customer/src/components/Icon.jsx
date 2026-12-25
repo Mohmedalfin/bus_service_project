@@ -18,6 +18,9 @@ const PATHS = {
   shield: <><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M9 12l2.2 2.2L15.5 10" /></>,
   door: <><rect x="6" y="3" width="12" height="18" rx="2" /><path d="M12 3v18M9.5 12h.01M14.5 12h.01" /></>,
   wheel: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="2" /><path d="M3.8 11h5.5M14.7 11h5.5M12 14v6.5" /></>,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
+  wallet: <><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M16 14.5h2" /></>,
   refresh: <path d="M20 12a8 8 0 11-2.3-5.7M20 4v4.5h-4.5" />,
   info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 8v.01" /></>
 };

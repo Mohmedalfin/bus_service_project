@@ -3,6 +3,8 @@ import { AppShell } from './layout/AppShell.jsx';
 import { AuthPage } from './pages/AuthPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
+import { PassengersPage } from './pages/PassengersPage.jsx';
+import { PayPage } from './pages/PayPage.jsx';
 import { PlaceholderPage } from './pages/PlaceholderPage.jsx';
 import { ResultsPage } from './pages/ResultsPage.jsx';
 import { SeatsPage } from './pages/SeatsPage.jsx';
@@ -17,6 +19,8 @@ const IMPLEMENTED = {
   search: () => <HomePage />,
   results: () => <ResultsPage />,
   seats: () => <SeatsPage />,
+  passengers: () => <PassengersPage />,
+  pay: () => <PayPage />,
   login: () => <AuthPage mode="login" />
 };
 const PROTECTED = new Set(['passengers', 'pay', 'confirmed', 'ticket', 'history']);

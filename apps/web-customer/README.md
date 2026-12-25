@@ -1,7 +1,7 @@
 # web-customer — Frontend customer (mobile web)
 
 Spesifikasi: [`docs/prd/09-frontend-customer.md`](../../docs/prd/09-frontend-customer.md). Acuan visual: `docs/mockup/customer/`.
-Status: **F02** — Welcome, Masuk/Daftar, Beranda/Cari, Hasil, dan Pilih kursi berfungsi (tamu boleh mencari); layar lain masih kerangka (lihat `src/config/screens.js`).
+Status: **F03** — Welcome, Masuk/Daftar, Beranda/Cari, Hasil, Pilih kursi, Data penumpang, dan Hold/hitung mundur/batalkan berfungsi; pembayaran, tiket, dan riwayat masih kerangka (lihat `src/config/screens.js`).
 
 ## Menjalankan
 Prasyarat: Node.js >= 20 (React Router 7). Backend berjalan bila layar sudah memanggil API (`npm run start:all`, Gateway `:3000`).
@@ -28,6 +28,9 @@ Prasyarat backend: `npm run start:all` (Gateway, Auth, User + database). Daftar 
 
 ## Cari jadwal dan pilih kursi (F02)
 Tamu dapat mencari tanpa login (PUB-26/27/28). Jadwal hanya muncul bila admin sudah mem-publish-nya (seed awal berisi jadwal DRAFT, jadi pencarian kosong sampai ada jadwal terpublikasi). Waktu ditampilkan dalam WIB. Ketersediaan kursi bersifat indikatif; kursi baru ditahan server saat pesanan dibuat (F03). Draf pilihan kursi disimpan di `sessionStorage` (`tb.draft.v1`), pencarian terakhir di `localStorage` (`tb.recent-searches.v1`, hanya kota dan jumlah penumpang).
+
+## Pesan dan hold kursi (F03)
+Buat pesanan memerlukan login pelanggan. Kursi ditahan server selama 15 menit (hitung mundur dari `expires_at` server). `Idempotency-Key` per niat pesan disimpan di draf `sessionStorage` sehingga mencoba ulang setelah koneksi putus tidak menggandakan pesanan. Pembatalan dan kedaluwarsa dikonfirmasi dari status server, bukan dari jam perangkat. Tombol bayar baru aktif di F04.
 
 ## Catatan
 - Aset bus 3D mockup masih berwatermark (tampak samar di hero Beranda); ganti sebelum publikasi.

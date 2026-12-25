@@ -15,6 +15,10 @@ const MESSAGES = {
   INVALID_ID: 'Alamat tidak valid.',
   INVALID_QUERY: 'Parameter pencarian tidak valid.',
   SCHEDULE_NOT_BOOKABLE: 'Jadwal ini sudah tidak dapat dipesan.',
+  PRICE_CHANGED: 'Harga jadwal telah berubah. Periksa harga terbaru lalu pilih kursi kembali.',
+  SEAT_UNAVAILABLE: 'Satu atau lebih kursi baru saja diambil penumpang lain. Pilih kursi lain.',
+  BOOKING_CUTOFF_PASSED: 'Batas waktu pemesanan untuk jadwal ini sudah lewat.',
+  INVALID_STATE: 'Pesanan tidak dapat dibatalkan pada status ini. Muat ulang untuk melihat status terbaru.',
   RATE_LIMITED: 'Terlalu banyak percobaan.',
   UPSTREAM_UNAVAILABLE: 'Layanan sedang tidak tersedia. Coba lagi sebentar lagi.',
   UPSTREAM_TIMEOUT: 'Layanan terlalu lama merespons. Coba lagi.',
@@ -28,7 +32,11 @@ const FIELD_MESSAGES = {
   INVALID_PASSWORD: 'Kata sandi tidak valid.',
   INVALID_PASSWORD_LENGTH: 'Kata sandi harus 12–128 karakter.',
   INVALID_FULL_NAME: 'Nama wajib diisi (maksimal 120 karakter).',
-  INVALID_PHONE: 'Nomor telepon tidak valid.'
+  INVALID_PHONE: 'Nomor telepon tidak valid.',
+  INVALID_PASSENGER_NAME: 'Nama penumpang wajib diisi (maksimal 120 karakter).',
+  INVALID_CONTACT_NAME: 'Nama pemesan wajib diisi (maksimal 120 karakter).',
+  INVALID_CONTACT_EMAIL: 'Format email tidak valid.',
+  INVALID_CONTACT_PHONE: 'Nomor telepon tidak valid.'
 };
 
 export function describeError(error) {

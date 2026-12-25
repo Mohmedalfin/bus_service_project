@@ -24,7 +24,7 @@ describe('kerangka rute F00', () => {
     }
   });
 
-  const IMPLEMENTED = new Set(['welcome', 'login', 'search', 'results', 'seats']);
+  const IMPLEMENTED = new Set(['welcome', 'login', 'search', 'results', 'seats', 'passengers', 'pay']);
 
   // Layar yang belum diimplementasikan dan memerlukan login: tamu dialihkan ke /masuk (deny by default).
   it.each(SCREENS.filter((s) => !IMPLEMENTED.has(s.key)))('layar $id ($path) mengalihkan tamu ke login', async (s) => {

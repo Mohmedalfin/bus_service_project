@@ -41,6 +41,14 @@ export function loadDraft() {
   return null;
 }
 
+// Menggabungkan sebagian field ke draf yang ada (mis. niat pemesanan: Idempotency-Key + tanda tangan payload).
+export function updateDraft(patch) {
+  const current = loadDraft();
+  if (current) {
+    saveDraft({ ...current, ...patch });
+  }
+}
+
 export function clearDraft() {
   const s = store();
   if (s) {

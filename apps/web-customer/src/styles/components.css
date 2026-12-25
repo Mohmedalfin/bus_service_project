@@ -126,7 +126,7 @@
 .two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; margin-top: 12px; }
 .two > * { min-width: 0; }
 .two .field { margin: 0; padding: 10px 12px; gap: 10px; }
-.field-body { display: block; min-width: 0; flex: 1; }
+.two .field-body { display: block; }
 .two .field input[type=date] { width: 100%; min-width: 0; font-family: var(--font); background: transparent; border: 0; padding: 0; color: var(--ink-900); outline: none; }
 .two .field input, .two .field select { font-size: 14px; }
 .field select { width: 100%; border: 0; background: transparent; padding: 0; font: 700 14px var(--font); color: var(--ink-900); outline: none; }
@@ -194,3 +194,33 @@
 .sumbar .muted { min-height: 18px; font-size: 12px; color: var(--st-wait-fg); }
 .tag { display: inline-flex; padding: 4px 10px; border-radius: 10px; background: var(--blue-100); color: var(--blue-600); font-size: 12px; font-weight: 800; margin-right: 6px; }
 .seat-skeleton { min-height: 360px; }
+
+/* ---------- F03: penumpang & hold (layar 05-06) ---------- */
+.passengers-page { padding-bottom: 320px; }
+.pay-page { padding-bottom: 260px; }
+.bar-error { margin: 0 0 10px; }
+.passengers-page .card + .card, .pay-page .card + .card { margin-top: 14px; }
+.passengers-page .card, .pay-page .card { margin-bottom: 0; }
+.passengers-page > .card, .pay-page > .card { margin-top: 14px; }
+.bottombar { position: fixed; left: 50%; transform: translateX(-50%); width: min(430px, 100%); bottom: 0; background: #fff; border-radius: 28px 28px 0 0; padding: 16px 20px 24px; box-shadow: 0 -12px 30px rgba(63,111,216,.12); z-index: 20; }
+.bottombar .notice { margin: 0 0 12px; }
+.notice.info { display: flex; gap: 10px; align-items: flex-start; background: var(--blue-50); color: var(--blue-600); padding: 10px 12px; font-size: 12.5px; font-weight: 600; }
+.notice .icon { margin-top: 2px; flex: none; }
+.notice a { color: inherit; font-weight: 800; }
+.form-error-link { color: inherit; font-weight: 800; }
+.hold-card { text-align: center; position: relative; overflow: hidden; }
+.hold-total { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+.countdown { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 10px; }
+.countdown div { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.25); border-radius: 14px; padding: 8px 0; text-align: center; width: 62px; }
+.countdown b { font-size: 24px; display: block; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.countdown small { font-size: 10px; opacity: .85; }
+.countdown .colon { background: none; border: 0; width: auto; font-size: 22px; font-weight: 800; padding: 0; }
+.kv { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+.ssl { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; color: var(--ink-500); margin: 10px 0 0; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.confirm-box { margin-top: 10px; display: grid; gap: 10px; }
+.confirm-box .row > * { flex: 1; }
+.link { font-size: 12.5px; font-weight: 700; color: var(--blue-600); }
+.card.blue { background: linear-gradient(160deg, #5C8EF0, var(--blue-500) 50%, #3A68D0); color: #fff; border: 0; }
+.card.blue .label { color: rgba(255,255,255,.8); }
+.stepper .s.done i .icon { width: 14px; height: 14px; stroke-width: 2.6; color: #fff; }
