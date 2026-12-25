@@ -135,7 +135,7 @@ NOT RUN: jalannya folder 05–06 end-to-end lewat Postman dengan Sandbox nyata (
 | F03 Penumpang, buat booking, hold + hitung mundur, batalkan | APPROVED (instruksi pengguna 2026-12-25 "Setujui, lanjut F04") | bagian F03 di bawah |
 | F04 Bayar (Midtrans Sandbox), polling status, halaman terkonfirmasi | APPROVED (instruksi pengguna 2026-12-25 "Setujui, lanjut F05") | bagian F04 di bawah |
 | F05 E-ticket + QR, riwayat, detail | APPROVED (instruksi pengguna 2026-12-25 "Setujui, lanjut F06") | bagian F05 di bawah |
-| F06 Kondisi khusus, aksesibilitas, E2E, README/demo, audit akhir | READY_FOR_REVIEW | bagian F06 di bawah |
+| F06 Kondisi khusus, aksesibilitas, E2E, README/demo, audit akhir | APPROVED (instruksi pengguna 2026-12-25 "Setujui F06") | bagian F06 di bawah |
 
 ### F00 — hasil (2026-12-25)
 - Workspace `apps/web-customer` (React 18.3.1, Vite 5.4.21, React Router 7.18.8, GSAP 3.15.1, Lenis 1.3.32, Vitest 2.1.9). Kerangka 10 layar mockup + rute daftar + 404, tema dari `tokens.css`, font Plus Jakarta Sans, `MotionProvider` (Lenis via ticker GSAP, mati saat reduced-motion), `PageTransition` GSAP, proxy dev `/api` → Gateway `:3000`. Layar masih placeholder; tidak ada panggilan API.
