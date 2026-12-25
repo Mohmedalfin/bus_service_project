@@ -1,19 +1,26 @@
 import { Route, Routes } from 'react-router-dom';
 import { AppShell } from './layout/AppShell.jsx';
-import { PlaceholderPage } from './pages/PlaceholderPage.jsx';
+import { AuthPage } from './pages/AuthPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
-import { REGISTER_PATH, SCREENS } from './config/screens.js';
+import { PlaceholderPage } from './pages/PlaceholderPage.jsx';
+import { WelcomePage } from './pages/WelcomePage.jsx';
+import { SCREENS } from './config/screens.js';
 
-const REGISTER_SCREEN = { id: '10', key: 'register', title: 'Daftar', phase: 'F01', endpoints: ['PUB-01 POST /auth/register'] };
+// Layar yang sudah diimplementasikan; sisanya tetap kerangka sampai fasenya dikerjakan.
+const IMPLEMENTED = {
+  welcome: () => <WelcomePage />,
+  login: () => <AuthPage mode="login" />
+};
 
 export function App() {
   return (
     <Routes>
       <Route element={<AppShell />}>
-        {SCREENS.map((screen) => (
-          <Route key={screen.key} path={screen.path} element={<PlaceholderPage screen={screen} />} />
-        ))}
-        <Route path={REGISTER_PATH} element={<PlaceholderPage screen={REGISTER_SCREEN} />} />
+        {SCREENS.map((screen) => {
+          const render = IMPLEMENTED[screen.key];
+          return <Route key={screen.key} path={screen.path} element={render ? render() : <PlaceholderPage screen={screen} />} />;
+        })}
+        <Route path="/daftar" element={<AuthPage mode="register" />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

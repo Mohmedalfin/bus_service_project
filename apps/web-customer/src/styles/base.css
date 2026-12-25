@@ -1,5 +1,6 @@
 @import "./fonts.css";
 @import "./tokens.css";
+@import "./components.css";
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -17,14 +18,13 @@ a { color: var(--blue-600); }
 :focus-visible { outline: 3px solid var(--blue-500); outline-offset: 2px; }
 
 /* Transisi CSS sederhana; dimatikan bila pengguna meminta gerak berkurang. */
-.btn { transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease; }
-.btn:active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; scroll-behavior: auto !important; }
 }
 
 /* Kerangka aplikasi mobile-first: konten dibatasi 430px, tanpa bingkai ponsel. */
-.app-shell { min-height: 100dvh; max-width: 430px; margin: 0 auto; background: var(--bg-grad); padding: 24px 20px 32px; }
+.app-shell { min-height: 100dvh; max-width: 430px; margin: 0 auto; background: var(--bg-grad); position: relative; overflow-x: hidden; }
+.page { padding: 24px 20px 32px; }
 .page-card { background: var(--white); border-radius: var(--r-md); box-shadow: var(--shadow-card); padding: 20px; margin-top: 16px; }
 .page-card .label { display: block; margin-bottom: 6px; }
 .page-title { font-size: 28px; font-weight: 800; letter-spacing: -.5px; }

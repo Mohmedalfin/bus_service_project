@@ -129,11 +129,19 @@ NOT RUN: jalannya folder 05–06 end-to-end lewat Postman dengan Sandbox nyata (
 
 | Fase | Status | Bukti |
 |---|---|---|
-| F00 Scaffold | READY_FOR_REVIEW | `apps/web-customer/` — lihat bagian F00 di bawah |
-| F01–F06 | NOT_STARTED | Menunggu persetujuan F00 |
+| F00 Scaffold | APPROVED (dasar: instruksi pengguna 2026-12-25 "next kita mulai dari F01"; pengguna dapat membatalkan) | `apps/web-customer/` — bagian F00 di bawah |
+| F01 Klien API, Masuk/Daftar, sesi | READY_FOR_REVIEW | bagian F01 di bawah |
+| F02–F06 | NOT_STARTED | Menunggu persetujuan F01 |
 
 ### F00 — hasil (2026-12-25)
 - Workspace `apps/web-customer` (React 18.3.1, Vite 5.4.21, React Router 7.18.8, GSAP 3.15.1, Lenis 1.3.32, Vitest 2.1.9). Kerangka 10 layar mockup + rute daftar + 404, tema dari `tokens.css`, font Plus Jakarta Sans, `MotionProvider` (Lenis via ticker GSAP, mati saat reduced-motion), `PageTransition` GSAP, proxy dev `/api` → Gateway `:3000`. Layar masih placeholder; tidak ada panggilan API.
 - Validasi: `npm run lint` PASS (16 file frontend, 0 error); `npm run web:test` PASS 17/17; `npm run web:build` PASS; `npm test` backend PASS 66/66; browser (Playwright, 390×844): render, navigasi klien, deep link, Lenis aktif / tidak aktif pada reduced-motion, proxy `/api/v1/trips` mencapai Gateway (503 envelope karena service lain sengaja tidak dijalankan); pindai `dist/` tanpa secret.
 - `npm audit --omit=dev`: 0 kerentanan. Dependensi dev (vitest/vite 5/esbuild, jsdom/parse5, tinypool) memiliki advisori yang hanya memengaruhi server dev/test lokal; ditunda ke pembaruan toolchain (butuh Vite/Vitest mayor baru).
 - Lisensi: Lenis MIT; GSAP "Standard 'no charge' license" (gsap.com/standard-license), perlu dibaca pengguna sebelum publikasi komersial.
+
+### F01 — hasil (2026-12-25)
+- **Klien API** (`src/api/client.js`): satu pintu fetch ke Gateway, envelope sukses `{data,meta}` dan galat `{error,meta}`, `ApiError` (status, code, details, request/correlation id, Retry-After), `X-Correlation-Id` per request, timeout 15 detik, `credentials: omit`, tanpa log token/body. Handler 401 hanya untuk token yang dikirim dengan kode `AUTH_REQUIRED`/`INVALID_TOKEN` (bukan `INVALID_CREDENTIALS`).
+- **Sesi**: token + waktu kedaluwarsa di `sessionStorage` (D-F03), profil dimuat dari PUB-03 saat muat ulang, timer kedaluwarsa otomatis (15 menit), logout lokal, `RequireAuth` untuk fase berikutnya, tujuan kembali divalidasi (`safeReturnPath`, anti open-redirect). Akun non-pelanggan ditolak tanpa menyimpan token.
+- **Layar**: 01 Welcome dan 10 Masuk/Daftar sesuai mockup. Daftar memakai `Idempotency-Key` (kunci sama untuk retry isian yang sama, kunci baru bila isian berubah) lalu masuk otomatis (register tidak mengembalikan token). Pesan galat dipetakan dari `error.code`; kesalahan validasi server ditempel ke field.
+- Validasi: `npm run lint` PASS; `npm run web:test` PASS 68/68; `npm test` backend PASS 66/66; `npm run web:build` PASS; `npm audit --omit=dev` 0 kerentanan; pindai bundle tanpa secret. Browser (Playwright, backend nyata + MySQL, 390×844): 14/14 PASS — login salah (pesan generik), akun admin ditolak, validasi password pendek, daftar + masuk otomatis, token hanya di sessionStorage (tanpa password), muat ulang memulihkan sesi, pengguna masuk dialihkan dari /masuk, logout, token tidak valid dibersihkan, semua panggilan same-origin `/api/v1`.
+- Belum: pengujian pada perangkat nyata; aset bus berwatermark masih dipakai di layar 01/10 (lihat D-F05).

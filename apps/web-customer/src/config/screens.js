@@ -12,5 +12,3 @@ export const SCREENS = Object.freeze([
   { id: '09', key: 'history', path: '/pesanan', title: 'Riwayat pesanan', phase: 'F05', endpoints: ['PUB-43 GET /bookings', 'PUB-44 GET /bookings/:id'] },
   { id: '10', key: 'login', path: '/masuk', title: 'Masuk', phase: 'F01', endpoints: ['PUB-01 POST /auth/register', 'PUB-02 POST /auth/login', 'PUB-03 GET /users/me'] }
 ]);
-
-export const REGISTER_PATH = '/daftar';

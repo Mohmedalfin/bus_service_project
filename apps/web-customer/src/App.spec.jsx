@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { App } from './App.jsx';
 import { MotionProvider } from './motion/MotionProvider.jsx';
+import { SessionProvider } from './session/SessionProvider.jsx';
 import { SCREENS } from './config/screens.js';
 import { mockMatchMedia } from './test/matchMedia.js';
 
@@ -10,7 +11,7 @@ function renderAt(path) {
   mockMatchMedia(true);
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <MotionProvider><App /></MotionProvider>
+      <MotionProvider><SessionProvider><App /></SessionProvider></MotionProvider>
     </MemoryRouter>
   );
 }
@@ -23,10 +24,19 @@ describe('kerangka rute F00', () => {
     }
   });
 
-  it.each(SCREENS)('layar $id ($path) dirender dengan judul', (s) => {
+  const IMPLEMENTED = new Set(['welcome', 'login']);
+
+  it.each(SCREENS.filter((s) => !IMPLEMENTED.has(s.key)))('kerangka layar $id ($path) dirender dengan judul', (s) => {
     const path = s.path.replace(':scheduleId', 'abc').replace(':bookingId', 'abc').replace(':ticketId', 'abc');
     renderAt(path);
     expect(screen.getByRole('heading', { level: 1, name: s.title })).toBeInTheDocument();
+  });
+
+  it('layar 01 dan 10 sudah diimplementasikan', () => {
+    renderAt('/');
+    expect(screen.getByRole('heading', { level: 1, name: /Pilih Perjalanan/ })).toBeInTheDocument();
+    renderAt('/masuk');
+    expect(screen.getAllByRole('heading', { level: 1 }).some((h) => /Selamat datang/.test(h.textContent))).toBe(true);
   });
 
   it('menampilkan halaman 404 untuk rute tidak dikenal', () => {
@@ -36,6 +46,6 @@ describe('kerangka rute F00', () => {
 
   it('merender rute daftar', () => {
     renderAt('/daftar');
-    expect(screen.getByRole('heading', { level: 1, name: 'Daftar' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Buat akun');
   });
 });

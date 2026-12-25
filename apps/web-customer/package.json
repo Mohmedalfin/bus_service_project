@@ -2,7 +2,9 @@
   "name": "@travel-booking/web-customer",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": ">=20.0.0" },
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "type": "module",
   "description": "Frontend customer (mobile web) untuk Travel & Bus Booking; hanya memakai API Gateway",
   "scripts": {
@@ -21,6 +23,7 @@
   "devDependencies": {
     "@testing-library/jest-dom": "6.10.0",
     "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.1",
     "@vitejs/plugin-react": "4.7.0",
     "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "4.6.2",

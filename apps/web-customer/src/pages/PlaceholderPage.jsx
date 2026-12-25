@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
+import { SessionBar } from '../components/SessionBar.jsx';
 import { SCREENS } from '../config/screens.js';
 
 // Kerangka F00: menunjukkan layar mana, fase implementasinya, dan endpoint yang akan dipakai.
 // Bukan layar final dan tidak memanggil API.
 export function PlaceholderPage({ screen }) {
   return (
-    <>
+    <div className="page">
+      <SessionBar />
       <p className="label">Layar {screen.id} · direncanakan {screen.phase}</p>
       <h1 className="page-title">{screen.title}</h1>
       <section className="page-card">
@@ -31,6 +33,6 @@ export function PlaceholderPage({ screen }) {
           </ul>
         </nav>
       )}
-    </>
+    </div>
   );
 }
