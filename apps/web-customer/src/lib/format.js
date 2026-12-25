@@ -85,3 +85,14 @@ export function formatDateTime(iso) {
   const parts = Object.fromEntries(dateTimeFmt.formatToParts(new Date(iso)).map((p) => [p.type, p.value]));
   return `${Number(parts.day)} ${MONTHS[Number(parts.month) - 1]} ${parts.year} · ${parts.hour}:${parts.minute} WIB`;
 }
+
+// "20 Des · 17:00" (WIB) untuk kartu tiket.
+export function formatShortDateTime(iso) {
+  const full = formatDateTime(iso); // "20 Des 2026 · 17:00 WIB"
+  return full.replace(/ \d{4} /, ' ').replace(' WIB', '');
+}
+
+// Kode kota 3 huruf untuk tampilan tiket ("Surabaya" -> "SUB" tidak tersedia di API, jadi 3 huruf pertama).
+export function cityCode(city) {
+  return String(city).replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || '---';
+}

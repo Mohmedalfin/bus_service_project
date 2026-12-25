@@ -33,3 +33,13 @@ export function serverOffsetMs(meta, receivedAt = Date.now()) {
   const asOf = meta && Date.parse(meta.as_of);
   return Number.isFinite(asOf) ? asOf - receivedAt : 0;
 }
+
+// PUB-43 (riwayat milik pelanggan). meta: page, limit, has_more. `status` tunggal; from/to wajib berpasangan (tidak dipakai UI).
+export function listBookings({ page = 1, limit = 10, status }, { token, signal }) {
+  return apiRequest({ path: '/bookings', query: { page, limit, status }, token, signal });
+}
+
+// PUB-44 (detail komposit: booking, pembayaran, tiket, jadwal langsung). Pelengkap tampilan; bisa 503 bila sumber lain gagal.
+export function getBookingDetail(bookingId, { token, signal }) {
+  return apiRequest({ path: `/bookings/${encodeURIComponent(bookingId)}`, token, signal });
+}

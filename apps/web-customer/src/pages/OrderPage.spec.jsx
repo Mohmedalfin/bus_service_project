@@ -14,6 +14,7 @@ import { makeBooking } from '../test/booking.js';
 import { saveSession } from '../session/storage.js';
 
 const BID = 'b0000000-0000-4000-8000-000000000001';
+const TID = 'c0000000-0000-4000-8000-000000000001';
 const env = (data, status = 200) => jsonResponse(status, { data, meta: { request_id: 'r', correlation_id: 'c', as_of: '2026-12-30T10:00:00Z' } });
 const PAYMENT = (over = {}) => ({ id: 'p1', booking_id: BID, status: 'SUCCESS', amount: 700000, currency: 'IDR', paid_at: '2026-12-30T10:05:00Z', verified_at: '2026-12-30T10:05:02Z', updated_at: '2026-12-30T10:05:02Z', checkout: null, ...over });
 
@@ -27,6 +28,7 @@ function renderAt(path = `/pesanan/${BID}`) {
           <Route path="/pesanan/:bookingId/bayar" element={<div>HALAMAN BAYAR</div>} />
           <Route path="/pesanan" element={<div>HALAMAN RIWAYAT</div>} />
           <Route path="/pembayaran/selesai" element={<RequireAuth><PaymentReturnPage /></RequireAuth>} />
+          <Route path="/tiket/:id" element={<div>HALAMAN TIKET</div>} />
           <Route path="/cari" element={<div>HALAMAN CARI</div>} />
         </Routes>
       </SessionProvider></MotionProvider>
@@ -34,11 +36,13 @@ function renderAt(path = `/pesanan/${BID}`) {
   );
 }
 
-function api({ booking, payment = () => env(PAYMENT()) }) {
+function api({ booking, payment = () => env(PAYMENT()), tickets = () => env({ booking_id: BID, issuance_status: 'ISSUED', tickets: [{ id: TID }] }), detail = () => fail(503, 'UPSTREAM_UNAVAILABLE') }) {
   return mockFetch((url, init) => {
     if (url.endsWith('/users/me')) { return ok(CUSTOMER); }
     if (url.endsWith('/status')) { return booking(init); }
     if (url.endsWith('/payment')) { return payment(init); }
+    if (url.endsWith('/tickets')) { return tickets(init); }
+    if (/\/bookings\/[^/]+$/.test(url)) { return detail(init); }
     throw new Error(`panggilan tak terduga ${url}`);
   });
 }
@@ -144,6 +148,57 @@ describe('OrderPage (layar 07)', () => {
     renderAt();
     expect(await screen.findByRole('heading', { level: 2 })).toHaveTextContent('Pembayaran Berhasil!');
     expect(screen.queryByText('Dibayar')).not.toBeInTheDocument();
+  });
+});
+
+describe('OrderPage — e-ticket dan ringkasan perjalanan (F05)', () => {
+  beforeEach(() => { sessionStorage.clear(); saveSession({ accessToken: 'tok.en.value', expiresAt: Date.now() + 600000 }); });
+  const DETAIL = () => env({ booking: { ...makeBooking({ status: 'CONFIRMED', issuance_status: 'ISSUED' }), trip_snapshot: { origin_city: 'Surabaya', destination_city: 'Jakarta', departure_at: '2027-01-02T10:00:00Z' }, items: [{ id: 'i1', seat_label: '1A', passenger_name: 'Budi Satu' }, { id: 'i2', seat_label: '1B', passenger_name: 'Siti Dua' }] } });
+
+  it('ISSUED: "Lihat E-ticket" menjadi tautan ke tiket pertama (PUB-39)', async () => {
+    api({ booking: () => env(makeBooking({ status: 'CONFIRMED', issuance_status: 'ISSUED' })) });
+    renderAt();
+    expect(await screen.findByRole('link', { name: /Lihat E-ticket/ })).toHaveAttribute('href', `/tiket/${TID}`);
+  });
+
+  it('banyak tiket: jumlah ditampilkan', async () => {
+    api({ booking: () => env(makeBooking({ status: 'CONFIRMED', issuance_status: 'ISSUED' })), tickets: () => env({ booking_id: BID, issuance_status: 'ISSUED', tickets: [{ id: TID }, { id: 'c0000000-0000-4000-8000-000000000002' }] }) });
+    renderAt();
+    expect(await screen.findByRole('link', { name: /Lihat E-ticket \(2\)/ })).toBeInTheDocument();
+  });
+
+  it('belum ISSUED: tombol nonaktif dan tidak memanggil PUB-39', async () => {
+    let called = false;
+    api({ booking: () => env(makeBooking({ status: 'CONFIRMED', issuance_status: 'PENDING' })), tickets: () => { called = true; return env({}); } });
+    renderAt();
+    expect(await screen.findByRole('button', { name: /Lihat E-ticket/ })).toBeDisabled();
+    expect(screen.getByText(/setelah selesai diterbitkan/)).toBeInTheDocument();
+    expect(called).toBe(false);
+  });
+
+  it('PUB-39 gagal: pesan + tombol muat ulang; status pesanan tetap benar', async () => {
+    let up = false;
+    api({ booking: () => env(makeBooking({ status: 'CONFIRMED', issuance_status: 'ISSUED' })), tickets: () => (up ? env({ booking_id: BID, issuance_status: 'ISSUED', tickets: [{ id: TID }] }) : fail(503, 'UPSTREAM_UNAVAILABLE')) });
+    renderAt();
+    const retry = await screen.findByRole('button', { name: /Muat e-ticket/ });
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Pembayaran Berhasil!');
+    up = true;
+    await userEvent.setup().click(retry);
+    expect(await screen.findByRole('link', { name: /Lihat E-ticket/ })).toBeInTheDocument();
+  });
+
+  it('ringkasan perjalanan dari PUB-44 (rute, waktu WIB, penumpang per kursi); bila PUB-44 gagal halaman tetap tampil', async () => {
+    api({ booking: () => env(makeBooking({ status: 'CONFIRMED', issuance_status: 'ISSUED' })), detail: DETAIL });
+    const { unmount } = renderAt();
+    expect(await screen.findByText('Surabaya → Jakarta')).toBeInTheDocument();
+    expect(screen.getByText('2 Jan 2027 · 17:00 WIB')).toBeInTheDocument();
+    expect(screen.getByText('Budi Satu')).toBeInTheDocument();
+    expect(screen.getByText('Kursi 1B')).toBeInTheDocument();
+    unmount();
+    api({ booking: () => env(makeBooking({ status: 'CONFIRMED', issuance_status: 'ISSUED' })) });
+    renderAt();
+    expect(await screen.findByRole('heading', { level: 2 })).toHaveTextContent('Pembayaran Berhasil!');
+    expect(screen.queryByText('Surabaya → Jakarta')).not.toBeInTheDocument();
   });
 });
 

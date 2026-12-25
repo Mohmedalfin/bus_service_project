@@ -176,7 +176,7 @@
 .stepper .s.done i { background: var(--blue-500); border-color: var(--blue-500); color: #fff; }
 .stepper .s.on { color: var(--blue-600); }
 .stepper .s.on i { border-color: var(--blue-500); color: var(--blue-600); box-shadow: 0 0 0 4px rgba(74,127,229,.16); }
-.seats-page { padding-bottom: 210px; }
+.page.seats-page { padding-bottom: 210px; }
 .legend { display: flex; gap: 16px; font-size: 12px; color: var(--ink-500); justify-content: center; margin-bottom: 12px; font-weight: 600; }
 .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 5px; margin-right: 6px; vertical-align: -2px; }
 .seatmap { background: #fff; border-radius: 36px 36px 28px 28px; padding: 14px 20px; box-shadow: var(--shadow-card); border: 1px solid rgba(230,235,245,.8); }
@@ -196,8 +196,8 @@
 .seat-skeleton { min-height: 360px; }
 
 /* ---------- F03: penumpang & hold (layar 05-06) ---------- */
-.passengers-page { padding-bottom: 320px; }
-.pay-page { padding-bottom: 260px; }
+.page.passengers-page { padding-bottom: 320px; }
+.page.pay-page { padding-bottom: 260px; }
 .bar-error { margin: 0 0 10px; }
 .passengers-page .card + .card, .pay-page .card + .card { margin-top: 14px; }
 .passengers-page .card, .pay-page .card { margin-bottom: 0; }
@@ -226,7 +226,7 @@
 .stepper .s.done i .icon { width: 14px; height: 14px; stroke-width: 2.6; color: #fff; }
 
 /* ---------- F04: status pesanan (layar 07) ---------- */
-.order-page { padding-bottom: 190px; }
+.page.order-page { padding-bottom: 190px; }
 .order-page .card, .order-page .notice { margin-top: 14px; }
 .order-hero { text-align: center; position: relative; padding: 8px 12px 4px; }
 .order-hero .h-title { font-size: 28px; line-height: 1.15; font-weight: 300; color: var(--ink-500); letter-spacing: -.6px; margin: 4px 0; }
@@ -253,3 +253,41 @@
 .step .dot { width: 24px; height: 24px; border-radius: 50%; background: var(--blue-100); color: var(--blue-600); display: grid; place-items: center; flex: none; }
 .step.now .dot { background: var(--blue-500); color: #fff; box-shadow: 0 0 0 5px rgba(74,127,229,.18); }
 .bottombar a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* ---------- F05: e-ticket (layar 08) dan riwayat (layar 09) ---------- */
+.plain-list { list-style: none; margin: 0; padding: 0; }
+.page.pad-nav { padding-bottom: 120px; }
+.pills.scroll { overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.pills.scroll::-webkit-scrollbar { display: none; }
+.pill { cursor: pointer; min-height: 40px; text-decoration: none; display: inline-flex; align-items: center; transition: background-color .15s, color .15s; }
+.hist .card { padding: 16px; margin-bottom: 12px; }
+.hist .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.hist .cities { font-weight: 800; font-size: 16px; letter-spacing: -.2px; }
+.hist .sub { font-size: 12.5px; color: var(--ink-500); }
+.hist .link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.hist .more { width: 100%; margin-top: 4px; }
+.passengers .kv { margin: 6px 0; }
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
+.tabs .pill.on { background: var(--blue-500); border-color: var(--blue-500); color: #fff; }
+.page.ticket-page { padding-bottom: 130px; }
+.ticket-top { padding: 20px; border-radius: 28px 28px 0 0; background: #fff; position: relative; box-shadow: var(--shadow-card); }
+.ticket-top .band { margin: -20px -20px 16px; padding: 14px 20px; background: linear-gradient(120deg, #3F6FD8, #5C8EF0); border-radius: 28px 28px 0 0; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.band-t { display: flex; gap: 8px; align-items: center; font-weight: 800; font-size: 14px; }
+.band-t .icon { width: 20px; height: 20px; }
+.chip.glass { background: rgba(255,255,255,.2); color: #fff; }
+.ticket-bot { padding: 18px 20px 20px; border-radius: 0 0 28px 28px; background: #fff; position: relative; box-shadow: var(--shadow-card); }
+.ticket-bot::before, .ticket-bot::after { content: ""; position: absolute; top: -12px; width: 24px; height: 24px; border-radius: 50%; background: #EEF3FF; }
+.ticket-bot::before { left: -12px; } .ticket-bot::after { right: -12px; }
+.ticket-bot .cut { position: absolute; top: -1px; left: 18px; right: 18px; border-top: 2px dashed var(--line); }
+.ticket-bot .row { margin-top: 4px; align-items: flex-start; }
+.qrbox { width: 188px; margin: 14px auto 0; padding: 10px; border-radius: 20px; border: 1.5px solid var(--line); background: #fff; }
+.qrbox.used { width: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 18px; background: var(--st-off-bg); color: var(--st-off-fg); }
+.qrbox.used .icon { width: 28px; height: 28px; }
+.qr { width: 100%; display: block; }
+.qr-note { text-align: center; margin-top: 10px; font-size: 12px; }
+.big-city { font-size: 28px; font-weight: 800; letter-spacing: -.8px; }
+.route-mini { flex: 1; margin: 0 12px; position: relative; border-top: 2px dashed var(--blue-300); }
+.route-mini .icon { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); background: #fff; padding: 0 4px; width: 32px; height: 24px; color: var(--blue-500); }
+.value.sm { font-size: 13px; }
+.row-actions { display: flex; gap: 10px; }
+.row-actions .btn { flex: 1; height: 50px; display: flex; align-items: center; justify-content: center; text-decoration: none; }

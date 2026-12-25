@@ -1,10 +1,14 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
+import { getBookingDetail } from '../api/bookings.js';
 import { describeError } from '../api/errors.js';
+import { listBookingTickets } from '../api/tickets.js';
 import { Icon } from '../components/Icon.jsx';
 import { Topbar } from '../components/Topbar.jsx';
+import { useAsync } from '../hooks/useAsync.js';
 import { useBookingStatus } from '../hooks/useBookingStatus.js';
 import { usePaymentFact } from '../hooks/usePaymentFact.js';
 import { formatDateTime, formatRupiah } from '../lib/format.js';
+import { useSession } from '../session/SessionProvider.jsx';
 
 const bookingCode = (id) => `BKG-${id.slice(0, 8).toUpperCase()}`;
 
@@ -25,6 +29,12 @@ export function OrderPage() {
   const { bookingId } = useParams();
   const { status, booking, error, reload, pollingStopped } = useBookingStatus(bookingId, { ...ORDER_POLL, shouldPoll });
   const { payment } = usePaymentFact(bookingId, booking?.status);
+  const { token } = useSession();
+  const ready = Boolean(token && booking);
+  const issued = ready && booking.status === 'CONFIRMED' && booking.issuance_status === 'ISSUED';
+  // Pelengkap tampilan (PUB-44) — kegagalannya tidak boleh merusak status; tautan tiket lewat PUB-39 (service pemilik tiket).
+  const detail = useAsync((signal) => (ready ? getBookingDetail(bookingId, { token, signal }).catch(() => null) : Promise.resolve(null)), [bookingId, token, booking?.status, ready]);
+  const tickets = useAsync((signal) => (issued ? listBookingTickets(bookingId, { token, signal }) : Promise.resolve(null)), [bookingId, token, issued]);
 
   if (status === 'error') {
     const missing = ['NOT_FOUND', 'INVALID_ID'].includes(error.code);
@@ -91,6 +101,8 @@ export function OrderPage() {
         <div className="kv"><span className="label">Jumlah kursi</span><span className="value" style={{ fontSize: 14 }}>{booking.seat_count} kursi</span></div>
       </div>
 
+      {detail.data?.data.booking.trip_snapshot && <TripCard detail={detail.data.data.booking} />}
+
       {state === 'PENDING_PAYMENT' && <p className="notice wait"><Icon name="clock" className="sm" /><span>Anda dapat <Link to={`/pesanan/${booking.id}/bayar`}>kembali ke halaman pembayaran</Link> selama waktu tahan kursi belum habis.</span></p>}
       {pollingStopped && (
         <div className="notice info" role="status">
@@ -101,14 +113,45 @@ export function OrderPage() {
       {error && <p className="form-error" role="alert">{describeError(error)}</p>}
 
       <div className="bottombar">
-        {confirmed && (
-          <>
-            <button type="button" className="btn" disabled aria-disabled="true"><Icon name="check" />Lihat E-ticket</button>
-            <p className="ssl">Tampilan e-ticket diaktifkan pada fase berikutnya.</p>
-          </>
-        )}
+        {confirmed && <TicketAction issued={issued} tickets={tickets} />}
         <Link className="btn ghost" style={{ marginTop: confirmed ? 10 : 0, height: 46 }} to="/cari">Ke Beranda</Link>
       </div>
     </div>
+  );
+}
+
+function TripCard({ detail }) {
+  const t = detail.trip_snapshot;
+  return (
+    <div className="card">
+      <div className="kv"><span className="label">Rute</span><span className="value" style={{ fontSize: 14 }}>{t.origin_city} → {t.destination_city}</span></div>
+      <div className="kv"><span className="label">Berangkat</span><span className="value" style={{ fontSize: 13.5 }}>{formatDateTime(t.departure_at)}</span></div>
+      <div className="dash" style={{ margin: '10px 0' }} />
+      <ul className="plain-list passengers">
+        {detail.items.map((i) => <li key={i.id} className="kv"><span className="label">Kursi {i.seat_label}</span><span className="value" style={{ fontSize: 14 }}>{i.passenger_name}</span></li>)}
+      </ul>
+    </div>
+  );
+}
+
+// Tombol hanya aktif bila server sudah menerbitkan tiket (PUB-39 mengembalikan tiket milik pemesan).
+function TicketAction({ issued, tickets }) {
+  const list = tickets.data?.data.tickets ?? [];
+  if (issued && list.length > 0) {
+    return <Link className="btn" to={`/tiket/${list[0].id}`}><Icon name="check" />Lihat E-ticket{list.length > 1 ? ` (${list.length})` : ''}</Link>;
+  }
+  if (issued && tickets.status === 'error') {
+    return (
+      <>
+        <button type="button" className="btn" onClick={tickets.reload}><Icon name="refresh" />Muat e-ticket</button>
+        <p className="ssl">E-ticket belum dapat dimuat. {describeError(tickets.error)}</p>
+      </>
+    );
+  }
+  return (
+    <>
+      <button type="button" className="btn" disabled aria-disabled="true"><Icon name="check" />Lihat E-ticket</button>
+      <p className="ssl">{issued ? 'Memuat e-ticket…' : 'E-ticket dapat dibuka setelah selesai diterbitkan.'}</p>
+    </>
   );
 }

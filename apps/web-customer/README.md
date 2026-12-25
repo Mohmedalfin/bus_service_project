@@ -37,6 +37,9 @@ Tombol **Bayar Sekarang** memanggil PUB-32 lalu mengalihkan ke `checkout.redirec
 
 **Wajib dikonfigurasi di dashboard Midtrans Sandbox** (Settings → Snap Preferences): Finish, Unfinish, dan Error Redirect URL = `<origin-frontend>/pembayaran/selesai` (backend tidak mengirim `callbacks.finish`). Untuk uji lokal tanpa Midtrans, jalankan Payment Service dengan `NODE_ENV=test` + provider palsu loopback dan jalankan Vite dengan `VITE_CHECKOUT_HOSTS=app.sandbox.midtrans.com,127.0.0.1`.
 
+## E-ticket dan riwayat (F05)
+`/tiket/:ticketId` menampilkan tiket dan QR (PUB-39/40); QR hanya di memori dan digambar sebagai SVG, tidak disimpan atau dicatat. Tiket yang sudah dipakai tidak menampilkan QR. `/pesanan` menampilkan riwayat (PUB-43) dengan filter status dan "Muat lebih banyak". Seluruh akses dibatasi server per pemilik (tiket/pesanan orang lain → "tidak ditemukan").
+
 ## Catatan
 - Aset bus 3D mockup masih berwatermark (tampak samar di hero Beranda); ganti sebelum publikasi.
 - Hanya memakai API Gateway; tidak ada akses ke service internal atau Midtrans server API.

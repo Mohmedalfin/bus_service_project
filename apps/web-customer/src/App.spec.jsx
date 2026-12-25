@@ -24,10 +24,10 @@ describe('kerangka rute F00', () => {
     }
   });
 
-  const IMPLEMENTED = new Set(['welcome', 'login', 'search', 'results', 'seats', 'passengers', 'pay', 'confirmed']);
+  const PUBLIC = new Set(['welcome', 'login', 'search', 'results', 'seats']);
 
-  // Layar yang belum diimplementasikan dan memerlukan login: tamu dialihkan ke /masuk (deny by default).
-  it.each(SCREENS.filter((s) => !IMPLEMENTED.has(s.key)))('layar $id ($path) mengalihkan tamu ke login', async (s) => {
+  // Layar yang memerlukan login: tamu dialihkan ke /masuk (deny by default).
+  it.each(SCREENS.filter((s) => !PUBLIC.has(s.key)))('layar $id ($path) mengalihkan tamu ke login', async (s) => {
     const path = s.path.replace(':scheduleId', 'abc').replace(':bookingId', 'abc').replace(':ticketId', 'abc');
     renderAt(path);
     expect(await screen.findByRole('heading', { level: 1, name: /Selamat datang/ })).toBeInTheDocument();
