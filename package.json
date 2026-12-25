@@ -26,7 +26,10 @@
     "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/*.e2e.js\"",
     "test:perf": "node tests/performance/search-load.perf.js",
     "postman:build": "node scripts/testing/build-postman.js",
-    "probe:sandbox-closure": "node scripts/testing/sandbox-closure-probe.js"
+    "probe:sandbox-closure": "node scripts/testing/sandbox-closure-probe.js",
+    "web:dev": "npm run dev --workspace apps/web-customer",
+    "web:build": "npm run build --workspace apps/web-customer",
+    "web:test": "npm run test --workspace apps/web-customer"
   },
   "devDependencies": {
     "eslint": "8.57.1"

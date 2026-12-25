@@ -1,0 +1,24 @@
+/* Design tokens — acuan untuk theme React nanti. Gaya: biru lembut, radius besar, kartu putih. */
+:root {
+  --blue-600: #3F6FD8;
+  --blue-500: #4A7FE5;   /* aksen utama */
+  --blue-300: #A9C4F5;
+  --blue-100: #E3ECFF;
+  --blue-50:  #F2F6FF;
+  --ink-900: #0F1B3D;    /* teks tebal */
+  --ink-500: #6B7690;    /* teks sekunder */
+  --ink-300: #B8C0D2;
+  --line:    #E6EBF5;
+  --white:   #FFFFFF;
+  --bg-grad: linear-gradient(180deg, #D5E3FF 0%, #EAF1FF 38%, #FFFFFF 70%);
+
+  /* warna semantik status booking (PRD-05 §4) */
+  --st-wait-bg: #FFF4D6;  --st-wait-fg: #9A6700;   /* PENDING_PAYMENT, CREATING, CONFIRMING */
+  --st-ok-bg:   #DDF6E7;  --st-ok-fg:   #17803D;   /* CONFIRMED, ISSUED */
+  --st-off-bg:  #ECEFF5;  --st-off-fg:  #5B657C;   /* EXPIRED, CANCELLED, USED */
+  --st-bad-bg:  #FDE4E4;  --st-bad-fg:  #B42318;   /* FAILED, PAYMENT_EXCEPTION */
+
+  --r-sm: 12px; --r-md: 18px; --r-lg: 28px; --r-pill: 999px;
+  --shadow-card: 0 6px 24px rgba(63, 111, 216, .10);
+  --font: "Plus Jakarta Sans", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+}

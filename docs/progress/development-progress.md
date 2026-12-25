@@ -124,3 +124,16 @@ Berkas: `postman/travel-booking.postman_collection.json` (v2.1, dihasilkan dari 
 Sebelum newman lulus ditemukan tiga cacat pada koleksi saya sendiri (variabel `:id` tidak terisi, rentang dashboard harus half-open `to` eksklusif, ID kosong untuk detail payment/case) dan sudah diperbaiki; bukan cacat kode service.
 
 NOT RUN: jalannya folder 05–06 end-to-end lewat Postman dengan Sandbox nyata (E2E nyata sudah dibuktikan oleh test Phase 07 live), ledger traceability per source ID (INTG-AC09), E2E-04/05 nyata, batas WIB, evidence SEC-T penuh. Phase 09 belum READY_FOR_REVIEW.
+
+## Frontend customer (PRD-09)
+
+| Fase | Status | Bukti |
+|---|---|---|
+| F00 Scaffold | READY_FOR_REVIEW | `apps/web-customer/` — lihat bagian F00 di bawah |
+| F01–F06 | NOT_STARTED | Menunggu persetujuan F00 |
+
+### F00 — hasil (2026-12-25)
+- Workspace `apps/web-customer` (React 18.3.1, Vite 5.4.21, React Router 7.18.8, GSAP 3.15.1, Lenis 1.3.32, Vitest 2.1.9). Kerangka 10 layar mockup + rute daftar + 404, tema dari `tokens.css`, font Plus Jakarta Sans, `MotionProvider` (Lenis via ticker GSAP, mati saat reduced-motion), `PageTransition` GSAP, proxy dev `/api` → Gateway `:3000`. Layar masih placeholder; tidak ada panggilan API.
+- Validasi: `npm run lint` PASS (16 file frontend, 0 error); `npm run web:test` PASS 17/17; `npm run web:build` PASS; `npm test` backend PASS 66/66; browser (Playwright, 390×844): render, navigasi klien, deep link, Lenis aktif / tidak aktif pada reduced-motion, proxy `/api/v1/trips` mencapai Gateway (503 envelope karena service lain sengaja tidak dijalankan); pindai `dist/` tanpa secret.
+- `npm audit --omit=dev`: 0 kerentanan. Dependensi dev (vitest/vite 5/esbuild, jsdom/parse5, tinypool) memiliki advisori yang hanya memengaruhi server dev/test lokal; ditunda ke pembaruan toolchain (butuh Vite/Vitest mayor baru).
+- Lisensi: Lenis MIT; GSAP "Standard 'no charge' license" (gsap.com/standard-license), perlu dibaca pengguna sebelum publikasi komersial.

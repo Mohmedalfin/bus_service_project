@@ -9,7 +9,7 @@ module.exports = {
   parserOptions: {
     ecmaVersion: 2022
   },
-  ignorePatterns: ['node_modules/', 'coverage/', 'docs/', 'postman/'],
+  ignorePatterns: ['node_modules/', 'coverage/', 'dist/', 'docs/', 'postman/'],
   rules: {
     'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     'no-console': 'off',
