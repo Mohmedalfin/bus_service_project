@@ -138,7 +138,7 @@ Keputusan terbuka (jawaban pengguna dibutuhkan):
 | D-F07 | Animasi dan scroll | GSAP + Lenis + transisi CSS; Framer Motion tidak dipakai (diminta pengguna); lisensi dicek di F00 |
 | D-F06 | Layar tambahan di luar mockup (profil, halaman kondisi khusus) | Tambahkan hanya yang diperlukan FE-12 |
 
-## 10. Tambahan UI/UX (DEC-029, PROPOSED)
+## 10. Tambahan UI/UX (DEC-029, APPROVED)
 
 | Layar | Rute UI | Endpoint | Catatan perilaku |
 |---|---|---|---|

@@ -1,7 +1,7 @@
 # web-customer — Frontend customer (mobile web)
 
 Spesifikasi: [`docs/prd/09-frontend-customer.md`](../../docs/prd/09-frontend-customer.md). Acuan visual: `docs/mockup/customer/`.
-Status: F00–F06 APPROVED; penyempurnaan UI/UX (DEC-029) READY_FOR_REVIEW — seluruh 10 layar mockup berfungsi terhadap API Gateway: Welcome, Masuk/Daftar, Cari, Hasil, Kursi, Penumpang, Bayar (Midtrans Sandbox), Status pesanan, E-ticket + QR, Riwayat; plus kondisi khusus, aksesibilitas, dan uji E2E (lihat bagian F06 di bawah).
+Status: F00–F06 APPROVED; penyempurnaan UI/UX (DEC-029) APPROVED — seluruh 10 layar mockup berfungsi terhadap API Gateway: Welcome, Masuk/Daftar, Cari, Hasil, Kursi, Penumpang, Bayar (Midtrans Sandbox), Status pesanan, E-ticket + QR, Riwayat; plus kondisi khusus, aksesibilitas, dan uji E2E (lihat bagian F06 di bawah).
 
 ## Menjalankan
 Prasyarat: gunakan Node.js `24.12.0` sesuai `.nvmrc`. Node 20.20.0 pada perangkat ini membuat native Argon2 crash saat User Service dimuat; Node 24.12.0 sudah diverifikasi untuk register dan login. Frontend dan backend dijalankan dalam dua terminal; `web:dev` hanya menjalankan Vite.

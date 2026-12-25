@@ -1,6 +1,6 @@
 # Audit UI/UX dan Design System — Web Customer
 
-> Status: PROPOSED (DEC-029). Cakupan: `apps/web-customer` saja. Backend, database, dan kontrak API tidak diubah.
+> Status: APPROVED (DEC-029). Cakupan: `apps/web-customer` saja. Backend, database, dan kontrak API tidak diubah.
 > Acuan: `docs/mockup/customer`, PRD-09, dan standar mutu aplikasi pemesanan perjalanan (Traveloka sebagai tolok ukur mutu, bukan desain yang disalin).
 
 ## 1. Metode

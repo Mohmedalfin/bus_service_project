@@ -39,7 +39,7 @@ Tindak lanjut: `start:all` pada Windows memilih executable `.nvmrc` dari `NVM_HO
 
 ### DEC-029 - penyempurnaan UI/UX web customer
 
-Status: PROPOSED (menunggu persetujuan pengguna), 2026-12-26. Dasar: permintaan pengguna untuk audit dan penyempurnaan UI/UX frontend. Backend, database, dan kontrak API tidak berubah; tidak ada dependensi baru.
+Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui UI dan DEC-029"). Dasar: permintaan pengguna untuk audit dan penyempurnaan UI/UX frontend. Backend, database, dan kontrak API tidak berubah; tidak ada dependensi baru.
 
 1. Design system dan komponen bersama di `apps/web-customer/src/components/ui`; aturan di `docs/frontend/ui-audit-and-design-system.md`.
 2. Rute baru `/tiket`, `/profil`, `/notifikasi`, `/pesanan/:bookingId/tiket`. Ini membuka tab mockup yang ditunda pada DEC-024 (6) dan memperluas D-F06.

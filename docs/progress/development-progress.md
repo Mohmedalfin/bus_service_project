@@ -209,11 +209,11 @@ NOT RUN: jalannya folder 05–06 end-to-end lewat Postman dengan Sandbox nyata (
 
 ### Penyempurnaan UI/UX web customer - 2026-12-26
 
-Status: READY_FOR_REVIEW (DEC-029). Rincian temuan dan hasil: `docs/frontend/ui-audit-and-design-system.md`.
+Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui UI dan DEC-029"), DEC-029. Rincian temuan dan hasil: `docs/frontend/ui-audit-and-design-system.md`.
 
 - Tahap 1 audit dan design system; Tahap 2 navbar dan tata letak; Tahap 3 komponen inti; Tahap 4 masuk/daftar; Tahap 5 profil, notifikasi, konfirmasi keluar; Tahap 6 pengujian. Tidak ada perubahan backend, database, atau dependensi.
 - Validasi: lint PASS; `npm run web:test` PASS 232/232 (29 file); `npm test` backend PASS 67/67; `npm run web:build` PASS (JS 136 kB gzip, bundle tanpa secret); E2E browser ke backend + MySQL nyata dengan provider palsu lokal 22/22 PASS (daftar sampai e-ticket, profil, notifikasi, batal, keluar, balapan kursi) dan kedaluwarsa hold nyata 5/5 PASS; keadaan interaksi dan keyboard 48/48 PASS; axe WCAG 2.1 A/AA pada 98 tampilan (320–1280 px) 0 pelanggaran; satu tautan di dalam kalimat setinggi 39 px (dikecualikan WCAG 2.5.8)
 - NOT RUN: Midtrans Sandbox sungguhan (E2E memakai provider palsu lokal), perangkat nyata, browser selain Chromium, pembaca layar nyata.
 - Aset bus masih berwatermark (D-F05) dan harus diganti sebelum publikasi.
 
-Penyesuaian lengkungan dan navbar ke gaya mockup awal (2026-12-26, atas instruksi pengguna; READY_FOR_REVIEW): hanya CSS dan markup `BottomNav`. Lint PASS; web test 232/232 PASS; build PASS; interaksi 48/48 PASS; axe 98 tampilan 0 pelanggaran; kerangka navbar tetap di satu posisi dan CLS 0 pada 320, 390, dan 1280 px. E2E ke backend nyata NOT RUN ulang (logika tidak berubah; hasil sebelumnya 22/22 dan 5/5).
+Penyesuaian lengkungan dan navbar ke gaya mockup awal (2026-12-26, atas instruksi pengguna; APPROVED): hanya CSS dan markup `BottomNav`. Lint PASS; web test 232/232 PASS; build PASS; interaksi 48/48 PASS; axe 98 tampilan 0 pelanggaran; kerangka navbar tetap di satu posisi dan CLS 0 pada 320, 390, dan 1280 px. E2E ke backend nyata NOT RUN ulang (logika tidak berubah; hasil sebelumnya 22/22 dan 5/5).
