@@ -63,7 +63,7 @@
 .trip-end { display: grid; align-content: start; }
 .trip-end.is-last { justify-items: end; text-align: right; }
 .trip-time { font-size: var(--fs-xl); line-height: 28px; font-weight: 800; letter-spacing: -.5px; white-space: nowrap; }
-.trip-time sup { margin-left: 3px; font-size: var(--fs-xs); line-height: 1; font-weight: 600; letter-spacing: 0; color: var(--text-muted); }
+.trip-time small { margin-left: 6px; font-size: var(--fs-xs); line-height: 1; font-weight: 600; letter-spacing: 0; color: var(--text-muted); }
 .trip-line { padding-top: 13px; text-align: center; }
 .trip-line i { display: block; position: relative; border-top: 2px dashed var(--blue-300); }
 .trip-line i::before, .trip-line i::after { content: ""; position: absolute; top: -6px; width: 10px; height: 10px; border: 2px solid var(--route-start); border-radius: 50%; background: var(--surface); }
