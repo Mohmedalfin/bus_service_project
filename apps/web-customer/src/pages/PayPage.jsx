@@ -29,6 +29,12 @@ const TERMINAL = {
   FAILED: { title: 'Pesanan tidak dapat dibuat', body: 'Kursi tidak berhasil ditahan, jadi tidak ada tagihan. Silakan pilih kursi lagi.' }
 };
 
+// Backend baru menandai EXPIRED setelah pemindaian deadline berikutnya (bisa puluhan detik setelah expires_at):
+// begitu hitung mundur habis dan server masih PENDING_PAYMENT, terus pantau sampai server memutuskan (FE-04, FE-12).
+const EXPIRY_GRACE_POLL_MS = 3 * 60 * 1000;
+const pollPastDeadline = (booking, offsetMs) => ['CREATING', 'CLOSING'].includes(booking.status)
+  || (booking.status === 'PENDING_PAYMENT' && Date.parse(booking.expires_at) <= Date.now() + offsetMs);
+
 function Countdown({ booking, offsetMs, onExpire }) {
   const { minutes, seconds } = useCountdown(booking.expires_at, offsetMs, onExpire);
   return (
@@ -42,7 +48,7 @@ function Countdown({ booking, offsetMs, onExpire }) {
 export function PayPage() {
   const { bookingId } = useParams();
   const { token } = useSession();
-  const { status, booking, offsetMs, error, reload, cancel } = useBookingStatus(bookingId);
+  const { status, booking, offsetMs, error, reload, cancel } = useBookingStatus(bookingId, { shouldPoll: pollPastDeadline, maxPollMs: EXPIRY_GRACE_POLL_MS });
   const [confirming, setConfirming] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState(null);

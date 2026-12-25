@@ -14,7 +14,8 @@ body {
 }
 h1, h2, h3, p { margin: 0; }
 button { font-family: inherit; cursor: pointer; }
-a { color: var(--blue-600); }
+a { color: var(--blue-700); }
+.app-shell:focus { outline: none; }
 :focus-visible { outline: 3px solid var(--blue-500); outline-offset: 2px; }
 
 /* Transisi CSS sederhana; dimatikan bila pengguna meminta gerak berkurang. */

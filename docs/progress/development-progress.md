@@ -134,8 +134,8 @@ NOT RUN: jalannya folder 05–06 end-to-end lewat Postman dengan Sandbox nyata (
 | F02 Beranda, Hasil, Pilih kursi (guest) | APPROVED (instruksi pengguna 2026-12-25 "Setujui, lanjut F03") | bagian F02 di bawah |
 | F03 Penumpang, buat booking, hold + hitung mundur, batalkan | APPROVED (instruksi pengguna 2026-12-25 "Setujui, lanjut F04") | bagian F03 di bawah |
 | F04 Bayar (Midtrans Sandbox), polling status, halaman terkonfirmasi | APPROVED (instruksi pengguna 2026-12-25 "Setujui, lanjut F05") | bagian F04 di bawah |
-| F05 E-ticket + QR, riwayat, detail | READY_FOR_REVIEW | bagian F05 di bawah |
-| F06 | NOT_STARTED | Menunggu persetujuan F05 |
+| F05 E-ticket + QR, riwayat, detail | APPROVED (instruksi pengguna 2026-12-25 "Setujui, lanjut F06") | bagian F05 di bawah |
+| F06 Kondisi khusus, aksesibilitas, E2E, README/demo, audit akhir | READY_FOR_REVIEW | bagian F06 di bawah |
 
 ### F00 — hasil (2026-12-25)
 - Workspace `apps/web-customer` (React 18.3.1, Vite 5.4.21, React Router 7.18.8, GSAP 3.15.1, Lenis 1.3.32, Vitest 2.1.9). Kerangka 10 layar mockup + rute daftar + 404, tema dari `tokens.css`, font Plus Jakarta Sans, `MotionProvider` (Lenis via ticker GSAP, mati saat reduced-motion), `PageTransition` GSAP, proxy dev `/api` → Gateway `:3000`. Layar masih placeholder; tidak ada panggilan API.
@@ -182,4 +182,13 @@ NOT RUN: jalannya folder 05–06 end-to-end lewat Postman dengan Sandbox nyata (
 - Dependensi baru: `qrcode-generator@2.0.4` (MIT, tanpa dependensi turunan; ±10 kB gzip). Tidak ada perubahan backend.
 - Validasi: `npm run lint` PASS; `npm test` backend PASS 66/66; `npm run web:test` PASS 180/180 (3 kali); `npm run web:build` PASS (JS 126 kB gzip); pindai `dist/` tanpa secret/kunci; `npm audit --omit=dev` 0. Playwright 390×844 ke backend + MySQL nyata (Midtrans palsu lokal untuk membayar fixture): F05 26/26 PASS (riwayat 10/halaman + halaman 2, filter, tiket + QR, tab penumpang, deep link, tiket USED via check-in operator, pemilik lain → tidak ditemukan, tanpa galat/log konsol; QR di halaman didekode jsQR identik dengan `qr_code` API dan berbeda per tiket; QR tidak ada di URL/storage/request/DOM). Regresi setelah perbaikan CSS: F02 20/20, F03 17/17, F04 17/17.
 - NOT RUN: Midtrans Sandbox sungguhan; pemindaian QR oleh Ticket Validation di perangkat nyata (hanya check-in via API sebagai fixture `USED`); layar sempit < 360 px; perangkat nyata.
+
+### F06 — hasil (2026-12-25)
+- Kondisi khusus FE-12 ditangani inline (D-F06: tanpa layar tambahan di luar kebutuhan): 409 kursi diambil, jadwal tidak dapat dipesan, 401 → `/masuk` + kembali, 429 dengan `Retry-After`, 503/504/jaringan dengan "Coba lagi", hold kedaluwarsa.
+- Aksesibilitas: judul dokumen per rute + fokus ke `<main>` saat navigasi (`layout/routeMeta.js`, `AppShell.jsx`), `ErrorBoundary` (tanpa detail galat), `aria-pressed` pada tautan filter diganti `aria-current`, nama aksesibel chip tanggal memuat teks yang terlihat, kontras dinaikkan (token `--ink-500`, `--blue-700`, warna status, gradien hero/kartu/penghitung), target sentuh ≥ 44 px (tombol kecil, pil, tab, tautan hero).
+- **Bug nyata ditemukan lewat uji kedaluwarsa nyata (TTL hold 90 dtk) dan diperbaiki:** setelah hitung mundur mencapai 0, `PayPage` memuat ulang status sekali; backend baru menandai `EXPIRED` ±30 dtk kemudian (pemindaian deadline), sehingga halaman macet di "Pembayaran 00:00". Kini polling berlanjut (maks. 3 menit) sampai server memutuskan. Tes regresi ditambahkan dan terbukti gagal tanpa perbaikan.
+- Temuan perilaku backend (bukan bug UI): Payment menolak memulai checkout bila sisa hold < 5 menit (`checkout.service.js`), status `CANCELLED` tanpa checkout; UI menampilkan "Pembayaran tidak dapat dilanjutkan untuk pesanan ini." dan hold berakhir sendiri.
+- Dependensi baru: tidak ada. Perubahan backend: tidak ada.
+- Validasi: lihat matriks di laporan fase (lint, backend 66/66, web 194/194 ×3, build JS 127 kB gzip, bundle tanpa secret, `npm audit --omit=dev` 0, axe 15 tampilan 0 pelanggaran, E2E F02 20/20, F03 17/17, F04 17/17, F05 26/26, F06 journey+race 13/13, F06 kedaluwarsa nyata 5/5, kondisi khusus/reduced-motion/keyboard 14/14).
+- Risiko tercatat: `npm audit` penuh melaporkan 8 temuan pada dependensi **dev** (vite, vitest, jsdom, esbuild, tinypool, parse5; tidak masuk bundle produksi; perbaikan memerlukan pembaruan mayor dan tidak dilakukan tanpa persetujuan). Midtrans Sandbox sungguhan, perangkat nyata, layar < 360 px, pembaca layar nyata: NOT RUN.
 

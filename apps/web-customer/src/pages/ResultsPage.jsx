@@ -144,15 +144,15 @@ export function ResultsPage() {
         {strip.map((key) => {
           const d = dayParts(key);
           return (
-            <Link key={key} to={withParam({ date: key })} replace className={`d${key === date ? ' on' : ''}`} aria-current={key === date ? 'date' : undefined} aria-label={formatDateLong(key)}>
-              <small>{d.weekday}</small><b>{d.day}</b>
+            <Link key={key} to={withParam({ date: key })} replace className={`d${key === date ? ' on' : ''}`} aria-current={key === date ? 'date' : undefined} aria-label={formatDateLong(key).replace(', ', ' ')}>
+              <small>{d.weekday}</small>{" "}<b>{d.day}</b>
             </Link>
           );
         })}
       </nav>
       <div className="pills" role="group" aria-label="Jenis kendaraan">
         {VEHICLE_FILTERS.map((v) => (
-          <Link key={v.value} to={withParam({ vehicle_type: v.value })} replace className={`pill${vehicleType === v.value ? ' on' : ''}`} aria-pressed={vehicleType === v.value}>{v.label}</Link>
+          <Link key={v.value} to={withParam({ vehicle_type: v.value })} replace className={`pill${vehicleType === v.value ? ' on' : ''}`} aria-current={vehicleType === v.value ? 'true' : undefined}>{v.label}</Link>
         ))}
       </div>
 

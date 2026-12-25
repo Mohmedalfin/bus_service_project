@@ -71,6 +71,21 @@ describe('PayPage (layar 06)', () => {
     expect(screen.queryByRole('button', { name: /Bayar/ })).not.toBeInTheDocument();
   });
 
+  it('hitung mundur habis tetapi server belum memutuskan => terus memantau sampai EXPIRED (tidak berhenti di 00:00)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date('2026-12-30T10:00:00Z'));
+    saveSession({ accessToken: 'tok.en.value', expiresAt: Date.now() + 600000 });
+    let calls = 0;
+    api({ 'GET /bookings/:id/status': () => { calls += 1; return env(calls <= 3 ? makeBooking({ expires_at: '2026-12-30T10:00:02Z' }) : makeBooking({ status: 'EXPIRED', close_reason: 'EXPIRY' }), 200, new Date().toISOString()); } }); // as_of mengikuti jam (seperti server asli)
+    renderPage();
+    await screen.findByRole('timer');
+    await act(async () => { vi.advanceTimersByTime(3000); });
+    expect(screen.queryByText('Waktu pembayaran habis')).not.toBeInTheDocument(); // server masih PENDING_PAYMENT
+    await act(async () => { vi.advanceTimersByTime(8000); });
+    expect(await screen.findByText('Waktu pembayaran habis')).toBeInTheDocument();
+    expect(calls).toBeGreaterThanOrEqual(4);
+  });
+
   it('CREATING dipantau sampai PENDING_PAYMENT', async () => {
     let calls = 0;
     api({ 'GET /bookings/:id/status': () => env(++calls < 3 ? makeBooking({ status: 'CREATING', expires_at: null, total_amount: null, unit_price: null }) : makeBooking()) });

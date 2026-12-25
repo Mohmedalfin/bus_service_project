@@ -6,6 +6,7 @@ import { useSession } from '../session/SessionProvider.jsx';
 const TRANSIENT = new Set(['CREATING', 'CLOSING']);
 const POLL_MS = 2000;
 const defaultShouldPoll = (booking) => TRANSIENT.has(booking.status);
+// `shouldPoll(booking, serverOffsetMs)`: argumen kedua = selisih jam server - klien untuk respons ini.
 
 /**
  * Memuat PUB-30 dan polling selama `shouldPoll(booking)` benar (default: CREATING/CLOSING).
@@ -39,7 +40,7 @@ export function useBookingStatus(bookingId, { pollMs = POLL_MS, shouldPoll = def
           return;
         }
         lastRef.current = data;
-        const wants = policyRef.current(data);
+        const wants = policyRef.current(data, serverOffsetMs(meta));
         const exhausted = wants && Date.now() - startedAt >= maxPollMs;
         apply(data, meta, exhausted);
         if (wants && !exhausted) {

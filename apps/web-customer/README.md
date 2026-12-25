@@ -1,7 +1,7 @@
 # web-customer — Frontend customer (mobile web)
 
 Spesifikasi: [`docs/prd/09-frontend-customer.md`](../../docs/prd/09-frontend-customer.md). Acuan visual: `docs/mockup/customer/`.
-Status: **F03** — Welcome, Masuk/Daftar, Beranda/Cari, Hasil, Pilih kursi, Data penumpang, dan Hold/hitung mundur/batalkan berfungsi; pembayaran, tiket, dan riwayat masih kerangka (lihat `src/config/screens.js`).
+Status: **F06 (READY_FOR_REVIEW)** — seluruh 10 layar mockup berfungsi terhadap API Gateway: Welcome, Masuk/Daftar, Cari, Hasil, Kursi, Penumpang, Bayar (Midtrans Sandbox), Status pesanan, E-ticket + QR, Riwayat; plus kondisi khusus, aksesibilitas, dan uji E2E (lihat bagian F06 di bawah).
 
 ## Menjalankan
 Prasyarat: Node.js >= 20 (React Router 7). Backend berjalan bila layar sudah memanggil API (`npm run start:all`, Gateway `:3000`).
@@ -39,6 +39,21 @@ Tombol **Bayar Sekarang** memanggil PUB-32 lalu mengalihkan ke `checkout.redirec
 
 ## E-ticket dan riwayat (F05)
 `/tiket/:ticketId` menampilkan tiket dan QR (PUB-39/40); QR hanya di memori dan digambar sebagai SVG, tidak disimpan atau dicatat. Tiket yang sudah dipakai tidak menampilkan QR. `/pesanan` menampilkan riwayat (PUB-43) dengan filter status dan "Muat lebih banyak". Seluruh akses dibatasi server per pemilik (tiket/pesanan orang lain → "tidak ditemukan").
+
+## Aksesibilitas dan kondisi khusus (F06)
+- Judul dokumen per rute, fokus dipindah ke konten utama saat berpindah layar (pembaca layar), `ErrorBoundary` untuk kesalahan render tak terduga (tanpa detail teknis), pesan galat selalu bertulisan dan `role="alert"`.
+- `prefers-reduced-motion`: Lenis tidak dibuat, durasi GSAP 0, transisi CSS 0 s; konten tidak pernah bergantung pada animasi.
+- Kontras teks ≥ 4,5:1 (3:1 untuk teks besar) dan target sentuh ≥ 44 px pada semua layar (diperiksa dengan axe-core WCAG 2.1 A/AA + pengukuran piksel latar gradien).
+- Kondisi khusus (FE-12) ditangani di tempat, bukan halaman terpisah: kursi baru diambil (409) → pesan di form penumpang; jadwal tidak dapat dipesan; sesi berakhir (401) → `/masuk` dengan pemberitahuan lalu kembali ke halaman asal; batas laju (429) menampilkan waktu tunggu dari `Retry-After`; layanan tidak tersedia/timeout/jaringan putus → pesan aman + "Coba lagi"; hold kedaluwarsa → "Waktu pembayaran habis" tanpa memuat ulang.
+
+## Demo end-to-end (lokal)
+1. Siapkan backend (MySQL, kunci dev, migrasi, seed) mengikuti `README.md` root, lalu `npm run start:all` (Gateway `:3000`).
+2. Admin membuat armada, rute, dan jadwal, lalu mempublikasikannya (Postman folder admin Transport — `postman/transport-admin.postman_collection.json`). Jadwal harus `PUBLISHED`, lebih dari 15 menit sebelum berangkat, dan berstatus bookable.
+3. `npm install` (dari root) lalu `npm run web:dev` → `http://127.0.0.1:5173`.
+4. Daftar akun pelanggan di aplikasi → Cari (kota asal/tujuan persis seperti rute, tanggal berangkat) → pilih kursi → isi penumpang → Bayar Sekarang.
+5. Pembayaran: Midtrans Sandbox sungguhan memerlukan `MIDTRANS_SERVER_KEY` sandbox di `apps/payment-service/.env` (tidak pernah di frontend) dan tunnel HTTPS untuk webhook; atur **Finish/Unfinish/Error URL** di dashboard Midtrans ke `<origin-frontend>/pembayaran/selesai`. Kembali dari Snap **bukan** bukti bayar; halaman menunggu status server.
+6. Tanpa akun Midtrans: pengujian otomatis memakai penyedia palsu lokal (lihat `tests/helpers/stack.js` dan skrip E2E di catatan fase) — hanya untuk verifikasi, bukan pengganti Sandbox.
+7. Petugas memvalidasi tiket lewat API operator (`POST /operator/tickets/check-in`), tidak ada UI petugas pada scope ini.
 
 ## Catatan
 - Aset bus 3D mockup masih berwatermark (tampak samar di hero Beranda); ganti sebelum publikasi.
