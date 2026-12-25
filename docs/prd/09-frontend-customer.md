@@ -64,6 +64,7 @@ Membangun antarmuka **pelanggan** yang menjalankan alur: masuk/daftar → cari p
 - Mobile-first 360–430 px; tablet/desktop hanya dibatasi lebar konten (kerangka telepon pada mockup bukan bagian produk).
 - Aksesibilitas dasar: label form, fokus terlihat, kontras AA pada tema biru, target sentuh ≥ 44 px, status tidak hanya dengan warna.
 - Bahasa Indonesia; pesan error dipetakan dari `error.code` PRD-05, tidak menampilkan stack atau detail internal.
+- Gerak: mengikuti §6.1 (GSAP, Lenis, transisi CSS; tanpa Framer Motion).
 - Kinerja: tidak menggandakan permintaan; pencarian memakai debounce; peta kursi ≤ 60 kursi dirender tanpa virtualisasi.
 - Tokens visual dari `docs/mockup/customer/tokens.css`; aset bus dari mockup masih berwatermark "pngtree" (ganti sebelum publikasi).
 
@@ -75,23 +76,38 @@ Membangun antarmuka **pelanggan** yang menjalankan alur: masuk/daftar → cari p
 | Routing | React Router | Rute pada §2 |
 | Data | `fetch` + pembungkus kecil; TanStack Query hanya bila polling/cache terbukti perlu | Hindari dependensi tanpa kebutuhan |
 | Gaya | CSS biasa memakai `tokens.css`/`app.css` mockup | Reuse, tanpa framework CSS baru |
+| Animasi | **GSAP** untuk animasi terarah (transisi layar, masuknya kartu/daftar, peta kursi, konfirmasi) | Permintaan pengguna 2026-12-25 |
+| Smooth scroll | **Lenis** | Permintaan pengguna 2026-12-25 |
+| Efek sederhana | **Transisi CSS** (hover/tekan tombol, chip status, fokus, expand) | Cukup tanpa JS; GSAP hanya bila CSS tidak memadai |
+| Tidak dipakai | **Framer Motion** | Keputusan pengguna |
 | QR | Library QR kecil bila perlu menggambar `qr_code` | Diputuskan saat F05 |
 | Uji | Vitest + Testing Library; Playwright untuk alur E2E ke backend nyata | Playwright sudah tersedia di lingkungan |
 | Lokasi | `apps/web-customer/` (workspace `apps/*`) | Satu monorepo; tidak mengubah service |
 
+Catatan: GSAP dan Lenis sudah diminta pengguna; tetap dicatat sebagai dependensi baru pada F00.
+
 Alternatif: HTML/JS statis tanpa framework (lebih sederhana, kurang cocok untuk 10 layar berstatus). Tidak ada ORM/state manager/UI kit tambahan tanpa kebutuhan nyata.
+
+### 6.1 Aturan gerak (motion)
+
+- Pembagian peran: transisi CSS untuk interaksi kecil; GSAP untuk koreografi (pergantian layar, stagger daftar hasil, transisi kursi dipilih, kartu tiket); Lenis hanya untuk scroll halaman. Tidak ada library animasi ketiga.
+- **`prefers-reduced-motion`**: bila aktif, Lenis tidak diinisialisasi, durasi GSAP dibuat 0 atau diganti perubahan instan, dan transisi CSS dinonaktifkan. Informasi tidak boleh hanya disampaikan lewat gerakan.
+- Animasi tidak boleh menunda interaksi atau menyembunyikan status penting (hitung mundur hold, error, status pembayaran). Konten dirender dulu; animasi hanya mempercantik.
+- Lenis diinisialisasi sekali di root, di-`destroy` saat unmount, dan tidak dipakai pada kontainer scroll bertingkat (mis. daftar kursi) tanpa pengujian; scroll saat modal/bottom sheet terbuka harus tetap benar (`lenis.stop()`/`start()`).
+- Animasi hanya pada `transform` dan `opacity`; kinerja diperiksa pada perangkat menengah (target 60 fps pada transisi layar dan pergantian peta kursi). GSAP dan Lenis dimuat sebagai bagian bundle (tanpa CDN), versi dikunci dengan lockfile.
+- Lisensi GSAP dan Lenis diperiksa dan dicatat pada F00 sebelum dependensi ditambahkan.
 
 ## 7. Rencana fase frontend
 
 | Fase | Isi | Acceptance criteria | Gate |
 |---|---|---|---|
-| F00 | Scaffold `apps/web-customer`, lint, proxy dev, tema dari tokens, kerangka layout dan rute | `npm run dev` menampilkan kerangka; lint hijau; tidak ada secret | Setuju stack |
+| F00 | Scaffold `apps/web-customer`, lint, proxy dev, tema dari tokens, kerangka layout dan rute, pemasangan GSAP + Lenis + helper reduced-motion | `npm run dev` menampilkan kerangka; lint hijau; tidak ada secret | Setuju stack |
 | F01 | Klien API (envelope error, correlation id, auth header), halaman Login/Daftar, penyimpanan sesi | Daftar/login/profil nyata; 401 dan validasi tertangani | RF-01 |
 | F02 | Beranda, Hasil, Detail & peta kursi (tamu) | Data nyata PUB-26–28; kursi UNAVAILABLE terkunci | RF-02 |
 | F03 | Penumpang, buat booking, hold + hitung mundur, batalkan | Idempoten, 409 kursi bentrok, `expires_at`, cancel 202→CANCELLED | RF-03 |
 | F04 | Pembayaran Sandbox, polling status, halaman dikonfirmasi | Redirect Snap, status final dari server, kondisi ambigu aman | RF-04 |
 | F05 | E-ticket + QR, riwayat dan detail | Ticket ISSUED/USED; ownership 404 | RF-05 |
-| F06 | Kondisi khusus, aksesibilitas, uji E2E, README/demo, audit akhir | Matriks uji PASS/FAIL/NOT RUN, tanpa secret di bundle | RF-06 |
+| F06 | Kondisi khusus, aksesibilitas (termasuk reduced-motion), uji E2E, README/demo, audit akhir | Matriks uji PASS/FAIL/NOT RUN, tanpa secret di bundle | RF-06 |
 
 Setiap fase berhenti di `READY_FOR_REVIEW`; status APPROVED hanya dari pengguna (AGENTS.md §8).
 
@@ -119,4 +135,5 @@ Keputusan terbuka (jawaban pengguna dibutuhkan):
 | D-F03 | Penyimpanan token | `sessionStorage`, bukan `localStorage` |
 | D-F04 | Batas kursi per pesanan di UI | Mengikuti `BOOKING_MAX_SEATS` backend (default 4, PROPOSED) dan error server |
 | D-F05 | Nama/brand dan aset bus | Nama netral; ganti aset berwatermark sebelum publikasi |
+| D-F07 | Animasi dan scroll | GSAP + Lenis + transisi CSS; Framer Motion tidak dipakai (diminta pengguna); lisensi dicek di F00 |
 | D-F06 | Layar tambahan di luar mockup (profil, halaman kondisi khusus) | Tambahkan hanya yang diperlukan FE-12 |
