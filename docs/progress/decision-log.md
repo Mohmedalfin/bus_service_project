@@ -50,3 +50,12 @@ Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui UI dan DEC-029"). Dasar
 7. Kebutuhan backend yang belum tersedia dicatat sebagai B-01 sampai B-07, tidak ditiru di frontend.
 
 Revisi DEC-029 (2026-12-26, instruksi pengguna "Benar, kerjakan"): lengkungan dan navbar dikembalikan ke gaya mockup awal (tombol kapsul, isian 18 px, kartu 28 px, navbar 26 px dengan menu aktif 18 px selebar isinya). Radius kecil 6/10/16 px pada rancangan pertama dibatalkan. Tata letak, warna, tipografi, alur, dan logika tidak berubah.
+
+### DEC-030 - rancangan frontend admin
+
+Status: scope perancangan APPROVED (instruksi pengguna 2026-12-26 "kamu bisa rancang dulu untuk dari sisi admin"); isi desain dan D-A01 sampai D-A04 PROPOSED. Implementasi belum diizinkan.
+
+1. Mockup `docs/mockup/admin/` dan spesifikasi `docs/prd/10-frontend-admin.md`. Backend, database, dan kontrak API tidak berubah.
+2. Gaya mengikuti DEC-029; navigasi memakai sidebar sesuai permintaan pengguna.
+3. Jadwal disajikan sebagai papan armada dengan pratinjau bentrok. Peringatan lokasi armada hanya saran, bukan aturan bisnis baru.
+4. Sepuluh celah backend dicatat sebagai G-01 sampai G-10 dan tidak ditiru. Temuan baru: tidak ada kode yang mengubah kasus pembayaran menjadi `RESOLVED`.

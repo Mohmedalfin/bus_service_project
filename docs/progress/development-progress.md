@@ -217,3 +217,13 @@ Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui UI dan DEC-029"), DEC-0
 - Aset bus masih berwatermark (D-F05) dan harus diganti sebelum publikasi.
 
 Penyesuaian lengkungan dan navbar ke gaya mockup awal (2026-12-26, atas instruksi pengguna; APPROVED): hanya CSS dan markup `BottomNav`. Lint PASS; web test 232/232 PASS; build PASS; interaksi 48/48 PASS; axe 98 tampilan 0 pelanggaran; kerangka navbar tetap di satu posisi dan CLS 0 pada 320, 390, dan 1280 px. E2E ke backend nyata NOT RUN ulang (logika tidak berubah; hasil sebelumnya 22/22 dan 5/5).
+
+## Frontend admin (PRD-10)
+
+### Rancangan - 2026-12-26
+
+Status: READY_FOR_REVIEW (DEC-030). Hanya desain; fase A00 sampai A04 NOT_STARTED.
+
+- Hasil: mockup interaktif 8 layar di `docs/mockup/admin/` dan PRD-10.
+- Validasi mockup: axe WCAG 2.1 A/AA dan luapan horizontal pada 114 tampilan (320, 390, 768, 1024, 1280, 1440 px) 0 temuan; 13 pemeriksaan interaksi PASS (bentrok, terbit, penugasan, denah, filter, panel).
+- NOT RUN: integrasi API (belum ada implementasi), browser selain Chromium, perangkat nyata.
