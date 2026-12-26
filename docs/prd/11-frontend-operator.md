@@ -3,7 +3,7 @@
 | Metadata | Nilai |
 |---|---|
 | Dokumen | `docs/prd/11-frontend-operator.md` |
-| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai O00"). O00 APPROVED ("Setujui, mulai O01"). O01 APPROVED ("Setujui, mulai O02"). O02 READY_FOR_REVIEW |
+| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai O00"). O00 APPROVED ("Setujui, mulai O01"). O01 APPROVED ("Setujui, mulai O02"). O02 APPROVED ("Setujui O02") |
 | Tanggal | 2026-12-26 |
 | Acuan visual | `docs/mockup/petugas/` |
 | Acuan gaya | `docs/frontend/ui-audit-and-design-system.md` (DEC-029) |

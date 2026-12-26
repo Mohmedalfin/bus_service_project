@@ -1,7 +1,7 @@
 # web-operator — Aplikasi petugas
 
 Spesifikasi: [`docs/prd/11-frontend-operator.md`](../../docs/prd/11-frontend-operator.md). Acuan visual: `docs/mockup/petugas/`.
-Status: O00 APPROVED, O01 APPROVED, O02 READY_FOR_REVIEW.
+Status: O00, O01, dan O02 APPROVED.
 
 ```bash
 npm install             # sekali setelah mengambil perubahan ini, dari root repo

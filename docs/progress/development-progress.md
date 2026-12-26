@@ -408,7 +408,7 @@ Status: APPROVED 2026-12-26 (DEC-044).
 
 ### Phase O02 - Keadaan khusus, aksesibilitas, dan alur penuh petugas - 2026-12-26
 
-Status: READY_FOR_REVIEW. Backend dan database tidak berubah, tidak ada keputusan baru.
+Status: APPROVED 2026-12-26 (instruksi pengguna "Setujui O02"). Backend dan database tidak berubah, tidak ada keputusan baru.
 
 - Diperbaiki: pembaca QR yang gagal diunduh kini ditulis dan dapat dicoba lagi (sebelumnya kamera tampak normal tetapi tidak membaca); penanda saat foto dibaca; fokus kembali ke panel setelah hasil ditutup dan tombol di balik hasil tidak dapat difokus; jam diperbarui saat ponsel dibuka lagi (`useNow`, berlaku juga di admin); tata letak ponsel mendatar.
 - Alur nyata 10/10 PASS lewat tiga antarmuka: pelanggan memesan dan membayar (Midtrans tiruan), petugas memindai dan mencatat naik, pelanggan dan admin melihat hasilnya. Termasuk papan ketik saja, dua petugas mengonfirmasi bersamaan (satu 200, satu 409, satu tercatat), jam ponsel salah, dan internet putus lalu pulih.
