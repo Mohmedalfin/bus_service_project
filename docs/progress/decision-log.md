@@ -158,7 +158,7 @@ Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui A05", jawaban atas "Set
 
 ### DEC-039 - kartu sejajar, garis rute, dan tukar arah
 
-Status: PROPOSED; dasarnya permintaan pengguna 2026-12-26 (kartu berdampingan sama tinggi, garis penghubung asal dan tujuan, tukar kota setelah hasil tampil). Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
+Status: APPROVED (pengguna 2026-12-26: "Setuju"); dasarnya permintaan pengguna 2026-12-26 (kartu berdampingan sama tinggi, garis penghubung asal dan tujuan, tukar kota setelah hasil tampil). Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
 
 1. Kartu berdampingan di Ringkasan, detail jadwal, Armada, form jadwal, dan Laporan sama tinggi. Pesan kosong atau gagal ditata di dalam kartunya.
 2. Susunan yang berubah supaya tingginya wajar: "Status pesanan dibuat" menjadi pita selebar halaman di Ringkasan, dan pesanan pada detail jadwal selebar halaman. Pada draf, Petugas berada di samping ringkasan dan syarat terbit di samping denah. Jadwal yang sudah berangkat, selesai, atau batal memakai keterangan singkat, bukan kartu Status.
@@ -168,10 +168,18 @@ Status: PROPOSED; dasarnya permintaan pengguna 2026-12-26 (kartu berdampingan sa
 
 ### DEC-040 - sesi 8 jam, langsung ke Masuk saat habis, isian tidak terisi otomatis
 
-Status: PROPOSED. Dasarnya permintaan pengguna 2026-12-26: masa aktif sesi lebih panjang, saat habis langsung ke halaman login, dan isian tidak otomatis terisi. Angka 8 jam dipilih saat pengerjaan (satu giliran kerja). Mengubah SEC-D01, AU-D04, dan GW-D02 yang semula 15 menit (900 detik). Tidak ada perubahan database, endpoint, atau pustaka.
+Status: APPROVED (pengguna 2026-12-26: "Setuju"). Dasarnya permintaan pengguna 2026-12-26: masa aktif sesi lebih panjang, saat habis langsung ke halaman login, dan isian tidak otomatis terisi. Angka 8 jam dipilih saat pengerjaan (satu giliran kerja). Mengubah SEC-D01, AU-D04, dan GW-D02 yang semula 15 menit (900 detik). Tidak ada perubahan database, endpoint, atau pustaka.
 
 1. Access JWT berlaku 8 jam (28800 detik), untuk semua peran. Pemeriksa token menolak masa berlaku di atas 8 jam; `ACCESS_JWT_TTL_SECONDS` boleh dipendekkan sampai 900. Tetap tanpa refresh token, dan token tetap hilang saat tab ditutup.
 2. Risiko yang diterima: token yang dicuri dapat dipakai sampai 8 jam, bukan 15 menit. Akun yang dinonaktifkan tetap ditolak pada permintaan berikutnya karena status akun diperiksa setiap kali (SEC-D05).
 3. Saat sesi habis, kedua aplikasi langsung membuka halaman Masuk, termasuk dari layar pelanggan yang boleh dibuka tamu dan setelah perangkat bangun dari tidur. Draf pesanan dihapus seperti saat keluar, karena memuat nama penumpang.
 4. Email dan kata sandi di Masuk dan Daftar terkunci sampai disentuh. `autocomplete="off"` diuji dan tidak mencegah Chromium mengisinya. Pengelola kata sandi tidak dimatikan.
 5. Peringatan dua menit sebelum sesi admin habis (AD-22) dipertahankan.
+
+### DEC-041 - Pesanan dan Transaksi langsung terlihat dan selalu terbaru
+
+Status: PROPOSED. Dasarnya laporan pengguna 2026-12-26: sudah ada dua pesanan, tetapi menu Pesanan di admin tidak menampilkannya. Backend, database, dan kontrak API tidak berubah.
+
+1. Penyebab yang dapat ditiru: layar yang sudah terbuka tidak pernah memuat pesanan baru, dan saringan bawaan "7 hari terakhir" menyembunyikan pesanan lama. API sendiri lengkap.
+2. Pesanan dan Transaksi dibuka dengan "Semua tanggal", terbaru lebih dulu. Mengubah nilai bawaan dari A03.
+3. Daftar diperbarui tiap 30 detik selama layar terlihat, saat admin kembali ke jendela, dan saat menu yang sama diklik lagi. Pembaruan yang gagal tidak menghapus daftar yang sedang tampil. Pesanan juga punya tombol "Muat ulang".

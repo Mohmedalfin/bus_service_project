@@ -67,6 +67,7 @@ Konsol untuk satu peran, **ADMIN**: menyusun jadwal, menjaga armada, rute, dan p
 | AD-24 | Setiap layar dapat dipakai dengan papan ketik saja, mulai dari tautan "Langsung ke isi", dan tetap terbaca pada mode kontras tinggi serta saat jarak teks diperlebar. |
 | AD-25 | Kartu yang berdampingan sama tinggi, juga saat kosong atau gagal dimuat (DEC-039). |
 | AD-26 | Isian rute ditampilkan sebagai dua perhentian yang tersambung garis. Tombol tukar memindahkan kota beserta titik naik dan turunnya. |
+| AD-27 | Pesanan dan Transaksi dibuka tanpa batas tanggal dan diperbarui sendiri: tiap 30 detik, saat kembali ke jendela, dan saat menunya diklik lagi (DEC-041). |
 
 ## 5. Laporan PDF
 

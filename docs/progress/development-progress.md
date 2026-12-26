@@ -349,7 +349,7 @@ Status: APPROVED (DEC-038; instruksi pengguna 2026-12-26 "Setujui A05"). Fase te
 
 ### Penyempurnaan tampilan: kartu sejajar, garis rute, tukar arah - 2026-12-26
 
-Status: READY_FOR_REVIEW (DEC-039).
+Status: APPROVED 2026-12-26 (DEC-039).
 
 - Tinggi kartu berdampingan diukur di browser pada 1440 dan 1100 px, dengan data, kosong, dan gagal: sama semua.
 - Cacat lama ikut diperbaiki: kata terpotong per suku kata di "Keberangkatan hari ini" pada lebar 1100 sampai 1239 px, dan nama kota di daftar jadwal sekitar 800 px. Audit sebelumnya hanya memakai enam lebar layar. Pemeriksaan baru pada 12 lebar (360 sampai 1920 px), 180 tampilan: 0 kata terpotong, 0 luapan.
@@ -359,7 +359,7 @@ Status: READY_FOR_REVIEW (DEC-039).
 
 ### Sesi 8 jam dan halaman Masuk - 2026-12-26
 
-Status: READY_FOR_REVIEW (DEC-040).
+Status: APPROVED 2026-12-26 (DEC-040).
 
 - Uji: backend 76/76, database 18/18, admin 145/145, pelanggan 188/188, `packages/ui` 58/58; ESLint dan kedua build PASS.
 - Backend nyata, jam browser dimajukan: 7 jam 57 menit masih masuk; lewat 8 jam langsung ke Masuk dengan isian kosong (admin dan pelanggan). Alur lengkap 14/14 PASS, alur pelanggan 22/22 PASS (Midtrans tiruan).
@@ -367,3 +367,12 @@ Status: READY_FOR_REVIEW (DEC-040).
 - axe pada Masuk dan Daftar: 12 tampilan 0 pelanggaran.
 - Satu contoh token kedaluwarsa di uji Aggregation disesuaikan karena umurnya (2000 detik) masih berlaku dengan masa 8 jam.
 - NOT RUN: browser selain Chromium, perangkat nyata, menunggu 8 jam sebenarnya.
+
+### Menu Pesanan admin tidak menampilkan pesanan baru - 2026-12-26
+
+Status: READY_FOR_REVIEW (DEC-041).
+
+- Ditiru pada backend nyata: dua pesanan dibuat saat layar Pesanan terbuka. Sebelum perbaikan tidak muncul walau menu diklik lagi. Sesudahnya muncul sendiri dalam 30 detik, saat menu diklik, dan saat kembali ke jendela.
+- Seluruh isi database uji terbaca lewat API: 381 dari 381 pesanan. Pesanan berumur 9 hari ikut tampil.
+- Uji: admin 146/146, pelanggan 188/188, `packages/ui` 58/58; ESLint dan kedua build PASS.
+- NOT RUN: browser selain Chromium, database di komputer pengguna.

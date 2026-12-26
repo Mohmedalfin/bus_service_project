@@ -68,12 +68,12 @@ beforeEach(() => {
 afterEach(() => { sessionStorage.clear(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('pesanan', () => {
-  it('daftar 7 hari terakhir; status dan tanggal dikirim ke server dan tersimpan di alamat', async () => {
+  it('daftar tanpa batas tanggal; status dan tanggal dikirim ke server dan tersimpan di alamat', async () => {
     const { user, asked } = open('/pesanan');
     const row = (await screen.findByText('BKG-9F3A77C1')).closest('tr');
     expect(row).toHaveTextContent('Bandung ke Yogyakarta');
     expect(row).toHaveTextContent('Rp300.000');
-    expect(asked('/admin/bookings')).toEqual([{ page: '1', limit: '20', from: '2026-12-20', to: '2026-12-27' }]);
+    expect(asked('/admin/bookings')).toEqual([{ page: '1', limit: '20' }]);
     await user.click(screen.getByRole('button', { name: 'Bermasalah' }));
     await pick(user, /Tanggal dibuat/, 'Hari ini');
     await waitFor(() => expect(asked('/admin/bookings').at(-1)).toEqual({ page: '1', limit: '20', from: '2026-12-26', to: '2026-12-27', status: 'PAYMENT_EXCEPTION' }));
@@ -91,6 +91,24 @@ describe('pesanan', () => {
     expect(await screen.findByText('Kursi belum ditahan')).toBeInTheDocument();
     expect(screen.getByText('Belum ada')).toBeInTheDocument();
     expect(asked('/admin/bookings').at(-1)).toEqual({ page: '1', limit: '20' });
+  });
+
+  it('pesanan baru muncul saat menu diklik lagi atau admin kembali ke jendela; pembaruan yang gagal tidak menghapus daftar', async () => {
+    let answer = () => bookings([]);
+    const { user, asked } = open('/pesanan', { 'GET /admin/bookings': () => answer() });
+    expect(await screen.findByText('Belum ada pesanan')).toBeInTheDocument();
+    answer = () => bookings([booking()]);
+    await user.click(screen.getByRole('link', { name: 'Pesanan' }));
+    expect(await screen.findByText('BKG-9F3A77C1')).toBeInTheDocument();
+    answer = () => bookings([booking(), booking({ id: B2 })]);
+    window.dispatchEvent(new Event('focus'));
+    await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(3));
+    answer = () => fail(503, 'UPSTREAM_UNAVAILABLE');
+    window.dispatchEvent(new Event('focus'));
+    await waitFor(() => expect(asked('/admin/bookings')).toHaveLength(4));
+    expect(screen.getAllByRole('row')).toHaveLength(3);
+    await user.click(screen.getByRole('button', { name: 'Muat ulang' }));
+    expect(await screen.findByText('Daftar pesanan tidak dapat dimuat')).toBeInTheDocument();
   });
 
   it('gagal memuat tidak ditampilkan sebagai kosong', async () => {
@@ -161,7 +179,7 @@ describe('pesanan', () => {
 
 describe('pembayaran', () => {
   it('transaksi: tanggal dikirim sebagai instan UTC, halaman berikutnya tersedia', async () => {
-    const { user, asked } = open('/pembayaran', { 'GET /admin/payments': () => page([payment(), payment({ id: 'p2', booking_id: B2, paid_at: null, status: 'UNKNOWN', provider_status: null })], true) });
+    const { user, asked } = open('/pembayaran?periode=7', { 'GET /admin/payments': () => page([payment(), payment({ id: 'p2', booking_id: B2, paid_at: null, status: 'UNKNOWN', provider_status: null })], true) });
     expect((await screen.findByText('BKG-9F3A77C1')).closest('tr')).toHaveTextContent('settlement');
     expect(screen.getByText('BKG-41D8C0F9').closest('tr')).toHaveTextContent('Belum dibayar');
     expect(asked('/admin/payments')[0]).toEqual({ page: '1', limit: '20', from: '2026-12-19T17:00:00.000Z', to: '2026-12-26T17:00:00.000Z' });

@@ -9,7 +9,7 @@ export function usePagedList(load, deps = []) {
   const [params, setParams] = useSearchParams();
   const asked = Number.parseInt(params.get('hal'), 10);
   const page = asked > 1 ? Math.min(asked, 10000) : 1;
-  const { status, data, error, reload } = useAsync((signal) => load({ token, page, signal }), [page, ...deps]);
+  const { status, data, error, reload, refresh } = useAsync((signal) => load({ token, page, signal }), [page, ...deps]);
 
   function setPage(next) {
     setParams((prev) => {
@@ -20,5 +20,5 @@ export function usePagedList(load, deps = []) {
     window.scrollTo(0, 0);
   }
 
-  return { status, error, reload, page, setPage, items: data && data.data, hasMore: Boolean(data?.hasMore) };
+  return { status, error, reload, refresh, page, setPage, items: data && data.data, hasMore: Boolean(data?.hasMore) };
 }

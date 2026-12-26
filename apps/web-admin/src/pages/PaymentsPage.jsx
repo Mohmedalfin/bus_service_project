@@ -6,6 +6,7 @@ import { PagedList } from '../components/PagedList.jsx';
 import { CaseDetail, paidText, PaymentDetail } from '../components/PaymentDetail.jsx';
 import { PeriodFilter } from '../components/PeriodFilter.jsx';
 import { CASE_STATUS, PAYMENT_STATUS, reasonOf } from '../config/status.js';
+import { useLiveRefresh } from '../hooks/useLiveRefresh.js';
 import { useListFilter } from '../hooks/useListFilter.js';
 import { usePagedList } from '../hooks/usePagedList.js';
 import { toInstants } from '../lib/period.js';
@@ -50,10 +51,10 @@ function CaseTable({ items, search }) {
   );
 }
 
-// Kasus terbuka tidak boleh luput karena sudah lama, jadi tab Kasus dibuka tanpa batas tanggal.
+// Dibuka tanpa batas tanggal supaya data lama tidak dikira tidak ada; urutannya terbaru lebih dulu.
 const TABS = {
   transaksi: {
-    label: 'Transaksi', dateLabel: 'Tanggal transaksi dibuat', statuses: PAYMENT_STATUS, defaultPeriod: '7', load: listPayments, Table: PaymentTable, icon: 'wallet',
+    label: 'Transaksi', dateLabel: 'Tanggal transaksi dibuat', statuses: PAYMENT_STATUS, defaultPeriod: 'semua', load: listPayments, Table: PaymentTable, icon: 'wallet',
     listLabel: 'Daftar transaksi', none: 'Belum ada transaksi', noMatch: 'Tidak ada transaksi yang cocok',
     detail: { load: getPayment, label: 'Transaksi', title: () => 'Transaksi', children: (item) => <PaymentDetail payment={item} /> }
   },
@@ -71,6 +72,7 @@ function PaymentPanel({ tabKey, id }) {
   const filter = useListFilter({ statuses: Object.keys(tab.statuses), defaultPeriod: tab.defaultPeriod });
   const { status, dates } = filter;
   const list = usePagedList((options) => tab.load({ ...options, ...toInstants(dates), status }), [dates.from, dates.to, status]);
+  useLiveRefresh(list.refresh);
   const { cases: { label: openCases } } = useOutletContext();
   return (
     <>
