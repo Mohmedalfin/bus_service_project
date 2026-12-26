@@ -1,9 +1,4 @@
 /* Rangka: navbar, halaman, dan bilah aksi. */
-.brand { font-size: 20px; font-weight: 800; letter-spacing: -.6px; color: var(--text); }
-.brand span { color: var(--primary); }
-.avatar { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--blue-100); color: var(--link); font-size: var(--fs-sm); font-weight: 700; text-decoration: none; }
-.avatar-lg { width: 64px; height: 64px; font-size: var(--fs-xl); }
-
 .app { min-height: 100dvh; }
 .app-main.has-nav { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
 .page { display: flex; flex-direction: column; min-height: 100dvh; width: 100%; max-width: var(--content); margin-inline: auto; padding: 0 var(--gutter) var(--sp-6); }

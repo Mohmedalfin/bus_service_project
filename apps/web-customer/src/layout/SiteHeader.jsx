@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { activeTab, NAV_ITEMS } from '../config/nav.js';
-import { Brand } from '../components/Brand.jsx';
-import { Icon } from '../components/Icon.jsx';
-import { Button } from '../components/ui/Button.jsx';
-import { Popover } from '../components/ui/Popover.jsx';
+import { Brand, Button, Icon, initials, Popover } from '@travel-booking/ui';
 import { NotificationList } from '../notifications/NotificationList.jsx';
 import { useNotifications } from '../notifications/NotificationProvider.jsx';
-import { initials } from '../lib/format.js';
 import { LogoutDialog } from '../session/LogoutDialog.jsx';
 import { useSession } from '../session/SessionProvider.jsx';
 

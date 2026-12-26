@@ -1,4 +1,4 @@
-import { apiRequest } from './client.js';
+import { apiRequest } from '@travel-booking/ui';
 
 // PUB-26. date = "YYYY-MM-DD" (WIB). Respons: data = Trip[], meta = { page, limit, has_more }.
 export function searchTrips({ originCity, destinationCity, date, vehicleType, page = 1, limit = 20 }, signal) {

@@ -5,7 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { SeatsPage } from './SeatsPage.jsx';
 import { MotionProvider } from '../motion/MotionProvider.jsx';
 import { SessionProvider } from '../session/SessionProvider.jsx';
-import { mockMatchMedia } from '../test/matchMedia.js';
+import { mockMatchMedia } from '@travel-booking/ui/testing';
 import { fail, mockFetch, ok } from '../test/fetchMock.js';
 import { makeSeats, makeTrip } from '../test/trips.js';
 import { loadDraft } from '../booking/draft.js';

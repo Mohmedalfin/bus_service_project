@@ -1,8 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Brand } from '../components/Brand.jsx';
-import { BusHero } from '../components/BusHero.jsx';
-import { Button } from '../components/ui/Button.jsx';
-import { useIsWide } from '../hooks/useMediaQuery.js';
+import { Brand, BusHero, Button, useIsWide } from '@travel-booking/ui';
 
 // Layar 01 · Welcome. Tanpa data bisnis dan tanpa panggilan API.
 export function WelcomePage() {

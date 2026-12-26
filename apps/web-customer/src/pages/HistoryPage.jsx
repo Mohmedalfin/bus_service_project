@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { HISTORY_FILTERS } from '../booking/statusLabels.js';
 import { BookingCard, BookingList } from '../components/BookingList.jsx';
-import { Button } from '../components/ui/Button.jsx';
-import { StateMessage } from '../components/ui/Feedback.jsx';
-import { OptionBar } from '../components/ui/OptionBar.jsx';
+import { Button, OptionBar, StateMessage } from '@travel-booking/ui';
 import { useBookingList } from '../hooks/useBookingList.js';
 
 // Layar 09 · Riwayat pesanan (PUB-43). Hanya milik pelanggan yang login; server yang menegakkan kepemilikan.

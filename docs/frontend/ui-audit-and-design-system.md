@@ -1,6 +1,6 @@
 # Audit UI/UX dan Design System — Web Customer
 
-> Status: APPROVED (DEC-029). Cakupan: `apps/web-customer` saja. Backend, database, dan kontrak API tidak diubah.
+> Status: APPROVED (DEC-029). Cakupan: `apps/web-customer`. Token dan komponennya kini berada di `packages/ui` dan juga dipakai `apps/web-admin` (DEC-032). Backend, database, dan kontrak API tidak diubah.
 > Acuan: `docs/mockup/customer`, PRD-09, dan standar mutu aplikasi pemesanan perjalanan (Traveloka sebagai tolok ukur mutu, bukan desain yang disalin).
 
 ## 1. Metode
@@ -47,7 +47,7 @@ Identitas yang dipertahankan: biru NusaTrans, Plus Jakarta Sans, judul dua bobot
 
 ### Komponen
 
-`components/ui/`: `Button`, `IconButton`, `TextField`, `Select`, `CityField`, `DateField`, `OptionBar` (segmented dan chip), `Dialog`, `ConfirmDialog`, `Popover`, `Toast`, `Alert`, `Badge`, `StateMessage`, `Skeleton`.
+`packages/ui/src/components/`: `Button`, `IconButton`, `TextField`, `Select`, `CityField`, `DateField`, `OptionBar` (segmented dan chip), `Dialog`, `ConfirmDialog`, `Popover`, `Toast`, `Alert`, `Badge`, `StateMessage`, `Skeleton`.
 `layout/`: `SiteHeader`, `BottomNav`, `PageHeader`, `AppShell`. Domain: `TripRoute`, `BookingCard`, `NotificationList`.
 
 ## 4. Kebutuhan backend yang belum tersedia

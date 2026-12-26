@@ -1,6 +1,3 @@
-@import "./fonts.css";
-@import "./tokens.css";
-@import "./base.css";
-@import "./ui.css";
+@import "@travel-booking/ui/styles.css";
 @import "./layout.css";
 @import "./pages.css";

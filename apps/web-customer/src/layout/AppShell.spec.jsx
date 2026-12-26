@@ -9,7 +9,7 @@ import { SessionProvider } from '../session/SessionProvider.jsx';
 import { saveSession } from '../session/storage.js';
 import { makeBooking } from '../test/booking.js';
 import { CUSTOMER, jsonResponse, mockFetch, ok } from '../test/fetchMock.js';
-import { mockMatchMedia } from '../test/matchMedia.js';
+import { mockMatchMedia } from '@travel-booking/ui/testing';
 
 describe('titleFor', () => {
   it.each([

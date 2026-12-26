@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import gsap from 'gsap';
 import Lenis from 'lenis';
+import { PageScrollContext } from '@travel-booking/ui';
 import { useReducedMotion } from './reducedMotion.js';
 
 const MotionContext = createContext({ lenis: null, reduced: true });
@@ -30,7 +31,7 @@ export function MotionProvider({ children }) {
   }, [reduced]);
 
   const value = useMemo(() => ({ lenis, reduced }), [lenis, reduced]);
-  return <MotionContext.Provider value={value}>{children}</MotionContext.Provider>;
+  return <MotionContext.Provider value={value}><PageScrollContext.Provider value={lenis}>{children}</PageScrollContext.Provider></MotionContext.Provider>;
 }
 
 export function useMotion() {

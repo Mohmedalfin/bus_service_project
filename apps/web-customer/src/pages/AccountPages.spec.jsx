@@ -8,7 +8,7 @@ import { SessionProvider } from '../session/SessionProvider.jsx';
 import { saveSession } from '../session/storage.js';
 import { makeBooking } from '../test/booking.js';
 import { CUSTOMER, fail, jsonResponse, mockFetch, ok } from '../test/fetchMock.js';
-import { mockMatchMedia } from '../test/matchMedia.js';
+import { mockMatchMedia } from '@travel-booking/ui/testing';
 
 const HOUR = 3600e3;
 const at = (ms) => new Date(Date.now() + ms).toISOString();

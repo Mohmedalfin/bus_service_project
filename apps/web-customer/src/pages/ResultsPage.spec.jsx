@@ -5,10 +5,10 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ResultsPage } from './ResultsPage.jsx';
 import { MotionProvider } from '../motion/MotionProvider.jsx';
 import { SessionProvider } from '../session/SessionProvider.jsx';
-import { mockMatchMedia } from '../test/matchMedia.js';
+import { mockMatchMedia } from '@travel-booking/ui/testing';
 import { fail, jsonResponse, mockFetch } from '../test/fetchMock.js';
 import { makeTrip } from '../test/trips.js';
-import { addDays, wibDateKey } from '../lib/format.js';
+import { addDays, wibDateKey } from '@travel-booking/ui';
 
 const DATE = addDays(wibDateKey(), 3);
 const URL_BASE = `/hasil?origin_city=Surabaya&destination_city=Jakarta&date=${DATE}&pax=2`;

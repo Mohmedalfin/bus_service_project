@@ -3,7 +3,6 @@
 /* Pembuka (layar 01) */
 .welcome { display: flex; flex-direction: column; min-height: 100dvh; padding: 0 var(--gutter) var(--sp-6); background: var(--sky); }
 .welcome-head { display: flex; align-items: center; min-height: 64px; }
-.bus { width: 100%; height: auto; }
 .welcome-bus { width: min(100%, 420px); margin: auto; }
 .welcome-copy .title { font-size: var(--fs-3xl); line-height: 1.12; letter-spacing: -1px; }
 .welcome-copy > .muted { margin: var(--sp-3) 0 var(--sp-6); font-size: var(--fs-md); }

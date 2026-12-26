@@ -41,7 +41,7 @@ Tindak lanjut: `start:all` pada Windows memilih executable `.nvmrc` dari `NVM_HO
 
 Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui UI dan DEC-029"). Dasar: permintaan pengguna untuk audit dan penyempurnaan UI/UX frontend. Backend, database, dan kontrak API tidak berubah; tidak ada dependensi baru.
 
-1. Design system dan komponen bersama di `apps/web-customer/src/components/ui`; aturan di `docs/frontend/ui-audit-and-design-system.md`.
+1. Design system dan komponen bersama di `apps/web-customer/src/components/ui` (sejak A00: `packages/ui/src/components`, DEC-032); aturan di `docs/frontend/ui-audit-and-design-system.md`.
 2. Rute baru `/tiket`, `/profil`, `/notifikasi`, `/pesanan/:bookingId/tiket`. Ini membuka tab mockup yang ditunda pada DEC-024 (6) dan memperluas D-F06.
 3. Ubah nama dan telepon memakai PUB-04 yang sudah ada. Email dan kata sandi tidak dapat diubah (PRD-05).
 4. Notifikasi diringkas dari status pesanan nyata (PUB-43) karena backend tidak memiliki API notifikasi; tanda dibaca hanya di perangkat. Permintaan paling sering sekali per 30 detik saat navigasi atau kembali ke tab.
@@ -53,7 +53,7 @@ Revisi DEC-029 (2026-12-26, instruksi pengguna "Benar, kerjakan"): lengkungan da
 
 ### DEC-030 - rancangan frontend admin
 
-Status: scope perancangan APPROVED (instruksi pengguna 2026-12-26 "kamu bisa rancang dulu untuk dari sisi admin"); isi desain dan D-A01 sampai D-A04 PROPOSED. Implementasi belum diizinkan.
+Status: scope perancangan APPROVED (instruksi pengguna 2026-12-26 "kamu bisa rancang dulu untuk dari sisi admin"); isi desain, D-A01 sampai D-A04, dan pelaksanaan fase A00 APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00").
 
 1. Mockup `docs/mockup/admin/` dan spesifikasi `docs/prd/10-frontend-admin.md`. Backend, database, dan kontrak API tidak berubah.
 2. Gaya mengikuti DEC-029; navigasi memakai sidebar sesuai permintaan pengguna.
@@ -62,9 +62,18 @@ Status: scope perancangan APPROVED (instruksi pengguna 2026-12-26 "kamu bisa ran
 
 ### DEC-031 - menu Laporan PDF pada rancangan admin
 
-Status: penambahan menu dan mockup APPROVED (instruksi pengguna 2026-12-26 "Tambahkan satu lagi yaitu menu laporan ... bulanan, atau tahunan dalam pdf"); rincian desain dan D-A05 PROPOSED. Implementasi belum diizinkan.
+Status: penambahan menu dan mockup APPROVED (instruksi pengguna 2026-12-26 "Tambahkan satu lagi yaitu menu laporan ... bulanan, atau tahunan dalam pdf"); rincian desain dan D-A05 APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00"). Dibangun pada fase A04.
 
 1. Laporan bulanan dan tahunan disusun dari PUB-46 dan PUB-18 yang sudah ada. Backend tidak berubah.
-2. Usulan D-A05: PDF dibuat lewat cetak browser agar tanpa dependensi baru dan pratinjau sama dengan hasilnya.
+2. D-A05: PDF dibuat lewat cetak browser agar tanpa dependensi baru dan pratinjau sama dengan hasilnya.
 3. Periode berjalan dibandingkan dengan jumlah hari yang sama; laporan yang datanya tidak lengkap tidak dapat dijadikan PDF; tanpa data pribadi pelanggan.
 4. Celah baru G-11 (pembayaran per rute) dan pembaruan G-06 (deret waktu). Tahapan menjadi A00 sampai A05.
+
+### DEC-032 - isi `packages/ui` dan perilaku A00
+
+Status: PROPOSED, menunggu persetujuan fase A00. Pelaksanaan D-A01 sampai D-A03. Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
+
+1. Selain token dan komponen dasar, `packages/ui` memuat klien API, siklus sesi (pulihkan, masuk, kedaluwarsa, keluar), dan format tanggal/uang. Alasannya, penanganan token tidak boleh ditulis dua kali dan berbeda. Rute, pesan galat khusus, kunci sesi, dan peran tetap ditentukan tiap aplikasi.
+2. `packages/ui` tidak memakai GSAP atau Lenis. Aplikasi pelanggan memberikan pengendali gulirnya kepada dialog lewat `PageScrollContext`.
+3. Layar yang tahapnya belum dikerjakan menampilkan "Layar ini belum tersedia", bukan contoh data.
+4. Angka kasus terbuka pada menu Pembayaran ditunda ke A03, bersama layar yang dibukanya.

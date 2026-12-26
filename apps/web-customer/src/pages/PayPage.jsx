@@ -6,16 +6,11 @@ import { markPaying } from '../booking/paymentMarker.js';
 import { isTrustedCheckoutUrl, navigation } from '../lib/checkoutUrl.js';
 import { useSession } from '../session/SessionProvider.jsx';
 import { bookingCode } from '../booking/bookingCode.js';
-import { Icon } from '../components/Icon.jsx';
+import { Alert, Badge, Button, ConfirmDialog, formatRupiah, formatTime, Icon, Skeleton, StateMessage } from '@travel-booking/ui';
 import { Stepper } from '../components/Stepper.jsx';
-import { Alert } from '../components/ui/Alert.jsx';
-import { Button } from '../components/ui/Button.jsx';
-import { ConfirmDialog } from '../components/ui/Dialog.jsx';
-import { Badge, Skeleton, StateMessage } from '../components/ui/Feedback.jsx';
 import { useBookingStatus } from '../hooks/useBookingStatus.js';
 import { useCountdown } from '../hooks/useCountdown.js';
 import { PageHeader } from '../layout/PageHeader.jsx';
-import { formatRupiah, formatTime } from '../lib/format.js';
 
 // Penantian checkout saat PUB-32 membalas 202 (INITIATING/UNKNOWN): baca PUB-33 sampai checkout siap.
 export const CHECKOUT_WAIT = { pollMs: 2000, maxPolls: 30 };

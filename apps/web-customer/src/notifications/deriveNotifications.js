@@ -1,5 +1,5 @@
 import { bookingCode } from '../booking/bookingCode.js';
-import { formatDateTime, formatTime } from '../lib/format.js';
+import { formatDateTime, formatTime } from '@travel-booking/ui';
 
 // Backend belum memiliki API notifikasi (docs/frontend/ui-audit-and-design-system.md, B-01). Pemberitahuan di sini
 // adalah ringkasan status pesanan nyata dari PUB-43; tidak ada isi yang dikarang. Status transien dilewati.

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Icon } from '../components/Icon.jsx';
+import { Icon } from '@travel-booking/ui';
 
 // Kepala layar turunan: tombol kembali, judul, keterangan, dan satu aksi opsional. Menempel di atas pada ponsel.
 export function PageHeader({ title, subtitle, backTo, action }) {

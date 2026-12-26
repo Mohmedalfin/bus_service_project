@@ -3,15 +3,11 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getSeats, getTrip } from '../api/trips.js';
 import { describeError } from '../api/errors.js';
 import { saveDraft } from '../booking/draft.js';
-import { Icon } from '../components/Icon.jsx';
+import { Alert, Button, formatDateLong, formatRupiah, formatTime, Icon, IconButton, Skeleton, StateMessage, wibDateKey } from '@travel-booking/ui';
 import { Stepper } from '../components/Stepper.jsx';
-import { Alert } from '../components/ui/Alert.jsx';
-import { Button, IconButton } from '../components/ui/Button.jsx';
-import { Skeleton, StateMessage } from '../components/ui/Feedback.jsx';
 import { MAX_SEATS } from '../config/search.js';
 import { useAsync } from '../hooks/useAsync.js';
 import { PageHeader } from '../layout/PageHeader.jsx';
-import { formatDateLong, formatRupiah, formatTime, wibDateKey } from '../lib/format.js';
 
 // Presentasi: API hanya memberi label + urutan kursi (tanpa baris/kolom), jadi tata letak mengikuti jenis kendaraan.
 const SEATS_PER_SIDE = { BUS: [2, 2], TRAVEL: [2, 1] };

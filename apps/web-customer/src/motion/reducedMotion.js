@@ -1,6 +1,4 @@
-import { matchesMedia, useMediaQuery } from '../hooks/useMediaQuery.js';
+import { matchesMedia, REDUCED_MOTION } from '@travel-booking/ui';
 
-const QUERY = '(prefers-reduced-motion: reduce)';
-
-export const prefersReducedMotion = () => matchesMedia(QUERY);
-export const useReducedMotion = () => useMediaQuery(QUERY);
+export const prefersReducedMotion = () => matchesMedia(REDUCED_MOTION);
+export { useReducedMotion } from '@travel-booking/ui';

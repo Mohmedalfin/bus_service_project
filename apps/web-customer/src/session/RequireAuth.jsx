@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom';
-import { Skeleton } from '../components/ui/Feedback.jsx';
+import { Skeleton } from '@travel-booking/ui';
 import { useSession } from './SessionProvider.jsx';
 
 // Pelindung rute untuk layar yang memerlukan login (dipakai mulai F03). Server tetap

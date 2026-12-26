@@ -1,15 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { describeError, fieldErrors } from '../api/errors.js';
-import { Icon } from '../components/Icon.jsx';
-import { Alert } from '../components/ui/Alert.jsx';
-import { Button } from '../components/ui/Button.jsx';
-import { Dialog } from '../components/ui/Dialog.jsx';
-import { TextField } from '../components/ui/TextField.jsx';
-import { useToast } from '../components/ui/Toast.jsx';
-import { focusFirstError } from '../lib/focusFirstError.js';
-import { initials } from '../lib/format.js';
-import { nameError, onlyErrors, phoneError } from '../lib/validators.js';
+import { Alert, Button, Dialog, focusFirstError, Icon, initials, nameError, onlyErrors, phoneError, TextField, useToast } from '@travel-booking/ui';
 import { useNotifications } from '../notifications/NotificationProvider.jsx';
 import { LogoutDialog } from '../session/LogoutDialog.jsx';
 import { useSession } from '../session/SessionProvider.jsx';

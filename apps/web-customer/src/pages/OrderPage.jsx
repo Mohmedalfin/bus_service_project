@@ -3,16 +3,12 @@ import { getBookingDetail } from '../api/bookings.js';
 import { describeError } from '../api/errors.js';
 import { listBookingTickets } from '../api/tickets.js';
 import { bookingCode } from '../booking/bookingCode.js';
-import { Icon } from '../components/Icon.jsx';
+import { Alert, Badge, Button, formatDateLong, formatDateTime, formatRupiah, formatTime, Icon, Skeleton, StateMessage, wibDateKey } from '@travel-booking/ui';
 import { TripRoute } from '../components/TripRoute.jsx';
-import { Alert } from '../components/ui/Alert.jsx';
-import { Button } from '../components/ui/Button.jsx';
-import { Badge, Skeleton, StateMessage } from '../components/ui/Feedback.jsx';
 import { useAsync } from '../hooks/useAsync.js';
 import { useBookingStatus } from '../hooks/useBookingStatus.js';
 import { usePaymentFact } from '../hooks/usePaymentFact.js';
 import { PageHeader } from '../layout/PageHeader.jsx';
-import { formatDateLong, formatDateTime, formatRupiah, formatTime, wibDateKey } from '../lib/format.js';
 import { useSession } from '../session/SessionProvider.jsx';
 
 // Pantau sampai keadaan menetap. Berhenti otomatis setelah 5 menit; selanjutnya pengguna memuat ulang manual.

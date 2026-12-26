@@ -1,4 +1,4 @@
-import { apiRequest } from './client.js';
+import { apiRequest } from '@travel-booking/ui';
 
 // PUB-39: tiket milik pelanggan untuk satu booking. `issuance_status` NONE/PENDING/... dari Booking Service.
 export function listBookingTickets(bookingId, { token, signal }) {

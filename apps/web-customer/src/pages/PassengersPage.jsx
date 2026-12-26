@@ -5,14 +5,8 @@ import { describeError, fieldErrors } from '../api/errors.js';
 import { clearDraft, loadDraft, updateDraft } from '../booking/draft.js';
 import { Stepper } from '../components/Stepper.jsx';
 import { TripRoute } from '../components/TripRoute.jsx';
-import { Alert } from '../components/ui/Alert.jsx';
-import { Button } from '../components/ui/Button.jsx';
-import { TextField } from '../components/ui/TextField.jsx';
+import { Alert, Button, emailError, focusFirstError, formatDateLong, formatRupiah, formatTime, nameError, newUuid, onlyErrors, phoneError, TextField, wibDateKey } from '@travel-booking/ui';
 import { PageHeader } from '../layout/PageHeader.jsx';
-import { focusFirstError } from '../lib/focusFirstError.js';
-import { formatDateLong, formatRupiah, formatTime, wibDateKey } from '../lib/format.js';
-import { newUuid } from '../lib/uuid.js';
-import { emailError, nameError, onlyErrors, phoneError } from '../lib/validators.js';
 import { useSession } from '../session/SessionProvider.jsx';
 
 // Galat definitif: server menolak tanpa membuat hold; percobaan berikutnya wajib memakai kunci baru (PRD-05 §7).

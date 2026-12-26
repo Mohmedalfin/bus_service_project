@@ -25,11 +25,11 @@ Untuk akses langsung tanpa proxy, tambahkan origin persis ke `ALLOWED_ORIGINS` G
 
 ## Struktur
 - `src/config/screens.js` — 10 layar mockup, rute, endpoint PRD-05, fase implementasi.
-- `src/components/ui/` — komponen design system (tombol, isian, dropdown, tanggal, dialog, toast, alert, badge). Pakai ini sebelum membuat komponen baru; aturannya di [`docs/frontend/ui-audit-and-design-system.md`](../../docs/frontend/ui-audit-and-design-system.md).
+- `packages/ui` — token, komponen design system (tombol, isian, dropdown, tanggal, dialog, toast, alert, badge). Pakai ini sebelum membuat komponen baru; aturannya di [`docs/frontend/ui-audit-and-design-system.md`](../../docs/frontend/ui-audit-and-design-system.md).
 - `src/layout/` — navbar (bawah di ponsel, atas mulai 768 px), kepala halaman, kerangka. Navbar dipasang sekali di `AppShell`, di luar transisi halaman.
 - `src/notifications/` — notifikasi yang diringkas dari status pesanan (PUB-43); backend tidak memiliki API notifikasi.
 - `src/motion/` — `MotionProvider` (Lenis digerakkan ticker GSAP; mati bila `prefers-reduced-motion`), `PageTransition` (GSAP, hanya opacity: `transform` pada pembungkus halaman merusak `position: fixed/sticky`).
-- `src/styles/` — `tokens.css` (warna, huruf, jarak, radius, gerak), `base.css`, `ui.css` (komponen), `layout.css`, `pages.css`; font Plus Jakarta Sans (SIL OFL 1.1).
+- `src/styles/` — `layout.css` dan `pages.css`. Token, gaya dasar, gaya komponen, dan font berasal dari `@travel-booking/ui/styles.css`.
 - Test frontend memakai akhiran `.spec.js(x)` agar tidak terambil `npm test` backend (`*.test.js`).
 
 ## Alur masuk (F01)

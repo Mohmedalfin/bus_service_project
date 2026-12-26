@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { activeTab, NAV_ITEMS } from '../config/nav.js';
-import { Icon } from '../components/Icon.jsx';
+import { Icon } from '@travel-booking/ui';
 
 // Navbar ponsel (mockup): kolom selebar sama, sehingga posisi menu tidak berubah saat menu aktif berganti.
 export function BottomNav({ pathname, unread }) {

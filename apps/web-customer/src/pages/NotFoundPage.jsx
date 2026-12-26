@@ -1,5 +1,4 @@
-import { Button } from '../components/ui/Button.jsx';
-import { StateMessage } from '../components/ui/Feedback.jsx';
+import { Button, StateMessage } from '@travel-booking/ui';
 
 export function NotFoundPage() {
   return (

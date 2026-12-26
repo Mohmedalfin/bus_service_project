@@ -1,4 +1,4 @@
-import { dayDifference, durationLabel, formatTime } from '../lib/format.js';
+import { dayDifference, durationLabel, formatTime } from '@travel-booking/ui';
 
 // Garis rute: jam dan kota berangkat, durasi, jam dan kota tiba. Satu bentuk untuk hasil pencarian dan ringkasan pesanan.
 export function TripRoute({ departureAt, arrivalAt, origin, destination, boarding, dropping }) {

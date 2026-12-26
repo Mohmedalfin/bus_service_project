@@ -5,7 +5,7 @@ import { App } from './App.jsx';
 import { MotionProvider } from './motion/MotionProvider.jsx';
 import { SessionProvider } from './session/SessionProvider.jsx';
 import { SCREENS } from './config/screens.js';
-import { mockMatchMedia } from './test/matchMedia.js';
+import { mockMatchMedia } from '@travel-booking/ui/testing';
 
 function renderAt(path) {
   mockMatchMedia(true);

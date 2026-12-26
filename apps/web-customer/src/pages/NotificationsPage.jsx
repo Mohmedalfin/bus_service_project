@@ -1,4 +1,4 @@
-import { Button } from '../components/ui/Button.jsx';
+import { Button } from '@travel-booking/ui';
 import { NotificationList } from '../notifications/NotificationList.jsx';
 import { useNotifications } from '../notifications/NotificationProvider.jsx';
 

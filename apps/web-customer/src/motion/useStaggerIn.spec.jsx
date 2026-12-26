@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render, waitFor } from '@testing-library/react';
 import { useRef } from 'react';
 import { useStaggerIn } from './useStaggerIn.js';
-import { mockMatchMedia } from '../test/matchMedia.js';
+import { mockMatchMedia } from '@travel-booking/ui/testing';
 
 function List() {
   const ref = useRef(null);

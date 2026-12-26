@@ -1,17 +1,7 @@
 import { useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { describeError, fieldErrors } from '../api/errors.js';
-import { Brand } from '../components/Brand.jsx';
-import { BusHero } from '../components/BusHero.jsx';
-import { Alert } from '../components/ui/Alert.jsx';
-import { Button } from '../components/ui/Button.jsx';
-import { OptionBar } from '../components/ui/OptionBar.jsx';
-import { TextField } from '../components/ui/TextField.jsx';
-import { useIsWide } from '../hooks/useMediaQuery.js';
-import { focusFirstError } from '../lib/focusFirstError.js';
-import { newUuid } from '../lib/uuid.js';
-import { safeReturnPath } from '../lib/returnPath.js';
-import { emailError, nameError, onlyErrors, phoneError } from '../lib/validators.js';
+import { Alert, Brand, BusHero, Button, emailError, focusFirstError, nameError, newUuid, onlyErrors, OptionBar, phoneError, safeReturnPath, TextField, useIsWide } from '@travel-booking/ui';
 import { useSession } from '../session/SessionProvider.jsx';
 
 const PASSWORD_MIN = 12;
@@ -48,7 +38,7 @@ export function AuthPage({ mode }) {
   // Satu Idempotency-Key per "niat daftar": dipakai ulang saat retry isian yang sama, diganti bila isian berubah.
   const keyRef = useRef({ key: newUuid(), signature: '' });
 
-  const target = safeReturnPath(location.state && location.state.from);
+  const target = safeReturnPath(location.state && location.state.from, '/cari');
 
   if (status === 'authenticated') {
     return <Navigate to={target} replace />;

@@ -222,9 +222,23 @@ Penyesuaian lengkungan dan navbar ke gaya mockup awal (2026-12-26, atas instruks
 
 ### Rancangan - 2026-12-26
 
-Status: READY_FOR_REVIEW (DEC-030). Hanya desain; fase A00 sampai A05 NOT_STARTED.
+Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00"; DEC-030, DEC-031).
 
 - Hasil: mockup interaktif 9 layar (termasuk Laporan, DEC-031) di `docs/mockup/admin/` dan PRD-10.
 - Validasi mockup: axe WCAG 2.1 A/AA dan luapan horizontal pada 126 tampilan (320, 390, 768, 1024, 1280, 1440 px) 0 temuan; 19 pemeriksaan interaksi PASS (bentrok, terbit, penugasan, denah, filter, panel, laporan).
 - Laporan contoh: 12 bulan dan 1 tahun, jumlah rincian, rute, dan armada cocok dengan total serta muat di kertas; PDF November dan tahun 2026 masing-masing tepat 2 halaman A4 (Chromium).
 - NOT RUN: integrasi API (belum ada implementasi), browser selain Chromium, perangkat nyata.
+
+### A00 Kerangka, `packages/ui`, masuk, sidebar - 2026-12-26
+
+Status: READY_FOR_REVIEW (DEC-032). A01 sampai A05 NOT_STARTED.
+
+- Hasil: `packages/ui` (dipindah dari aplikasi pelanggan), `apps/web-admin` di port 5174 dengan layar Masuk, sidebar tiga bentuk (penuh, rel ikon, laci), konfirmasi keluar, 404, dan delapan menu yang masih berisi pemberitahuan "belum tersedia".
+- Uji pelanggan: 232 uji sebelum pemindahan tetap lulus, sekarang 180 di `apps/web-customer` dan 52 di `packages/ui`. Yang disesuaikan hanya alamat impor, pembungkus `MotionProvider` pada uji komponen, dan argumen cadangan `safeReturnPath`.
+- Tampilan pelanggan: 32 tangkapan (16 layar, 390 dan 1280 px) dibandingkan per piksel; 28 identik, 4 lainnya hanya berbeda pada hitung mundur atau waktu relatif.
+- Uji baru: 32 di `apps/web-admin`, 3 di `packages/ui`. ESLint PASS, uji backend 67/67 PASS, kedua build PASS dan tanpa secret.
+- Backend nyata + MySQL: 12/12 PASS. ADMIN masuk; OPERATOR dan CUSTOMER ditolak tanpa token tersimpan; kata sandi salah ditolak; sesi pulih setelah muat ulang; token rusak dibuang; keluar menutup konsol.
+- axe WCAG 2.1 A/AA + praktik baik, luapan horizontal, dan target sentuh 44 px: 84 tampilan (320 sampai 1440 px) 0 temuan.
+- Alur pelanggan penuh ke backend nyata + MySQL dengan penyedia pembayaran tiruan lokal setelah pemindahan: 22/22 PASS.
+- Mockup admin diperiksa ulang setelah alamat CSS-nya berubah: 145/145 PASS.
+- NOT RUN: Midtrans Sandbox sungguhan, browser selain Chromium, perangkat nyata, pembaca layar.

@@ -1,4 +1,4 @@
-import { apiRequest } from './client.js';
+import { apiRequest } from '@travel-booking/ui';
 
 // PUB-32. Tanpa body bermakna: nominal, metode, dan order ditentukan server. Aman diulang (satu transaksi per booking).
 // 201 = checkout siap, 202 = INITIATING/UNKNOWN, 200 = replay.

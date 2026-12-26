@@ -5,9 +5,9 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { HomePage } from './HomePage.jsx';
 import { MotionProvider } from '../motion/MotionProvider.jsx';
 import { SessionProvider } from '../session/SessionProvider.jsx';
-import { mockMatchMedia } from '../test/matchMedia.js';
+import { mockMatchMedia } from '@travel-booking/ui/testing';
 import { mockFetch } from '../test/fetchMock.js';
-import { wibDateKey } from '../lib/format.js';
+import { wibDateKey } from '@travel-booking/ui';
 
 function Where() {
   const loc = useLocation();

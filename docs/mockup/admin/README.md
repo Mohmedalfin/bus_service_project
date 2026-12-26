@@ -2,7 +2,7 @@
 
 Rancangan konsol admin NusaTrans. **Bukan implementasi**: tidak memanggil API, semua data simulasi, dan perubahan hilang saat halaman dimuat ulang. Spesifikasinya ada di `docs/prd/10-frontend-admin.md`.
 
-Buka `index.html` di browser dari dalam repository. Token dan komponen dasar ditautkan langsung dari `apps/web-customer/src/styles`, jadi folder ini tidak dapat dipindah sendirian.
+Buka `index.html` di browser dari dalam repository. Token dan komponen dasar ditautkan langsung dari `packages/ui/src/styles`, jadi folder ini tidak dapat dipindah sendirian.
 
 | File | Isi |
 |---|---|

@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useIsWide } from '../hooks/useMediaQuery.js';
-import { addDays, dayParts, formatDateLong } from '../lib/format.js';
+import { addDays, dayParts, formatDateLong, useIsWide } from '@travel-booking/ui';
 
 // Tanggal di sekitar tanggal terpilih; tidak pernah menawarkan tanggal yang sudah lewat.
 export function DateStrip({ value, today, hrefFor }) {

@@ -2,10 +2,7 @@ import { Link } from 'react-router-dom';
 import { describeError } from '../api/errors.js';
 import { bookingCode } from '../booking/bookingCode.js';
 import { BOOKING_STATUS_LABEL } from '../booking/statusLabels.js';
-import { formatDateTime, formatRupiah } from '../lib/format.js';
-import { Icon } from './Icon.jsx';
-import { Button } from './ui/Button.jsx';
-import { Badge, Skeleton, StateMessage } from './ui/Feedback.jsx';
+import { Badge, Button, formatDateTime, formatRupiah, Icon, Skeleton, StateMessage } from '@travel-booking/ui';
 
 function actionFor(item) {
   if (item.status === 'PENDING_PAYMENT') {

@@ -1,11 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { TAB_PATHS } from '../config/nav.js';
-import { useIsWide } from '../hooks/useMediaQuery.js';
+import { ToastProvider, useIsWide } from '@travel-booking/ui';
 import { PageTransition } from '../motion/PageTransition.jsx';
 import { useMotion } from '../motion/MotionProvider.jsx';
 import { NotificationProvider, useNotifications } from '../notifications/NotificationProvider.jsx';
-import { ToastProvider } from '../components/ui/Toast.jsx';
 import { BottomNav } from './BottomNav.jsx';
 import { SiteHeader } from './SiteHeader.jsx';
 import { titleFor } from './routeMeta.js';

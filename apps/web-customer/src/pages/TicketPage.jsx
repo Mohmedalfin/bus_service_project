@@ -1,14 +1,10 @@
 import { useParams } from 'react-router-dom';
 import { describeError } from '../api/errors.js';
 import { getTicket, listBookingTickets } from '../api/tickets.js';
-import { Icon } from '../components/Icon.jsx';
+import { Badge, Button, cityCode, formatShortDateTime, Icon, OptionBar, Skeleton, StateMessage } from '@travel-booking/ui';
 import { QrCode } from '../components/QrCode.jsx';
-import { Button } from '../components/ui/Button.jsx';
-import { Badge, Skeleton, StateMessage } from '../components/ui/Feedback.jsx';
-import { OptionBar } from '../components/ui/OptionBar.jsx';
 import { useAsync } from '../hooks/useAsync.js';
 import { PageHeader } from '../layout/PageHeader.jsx';
-import { cityCode, formatShortDateTime } from '../lib/format.js';
 import { useSession } from '../session/SessionProvider.jsx';
 
 // Layar 08 · E-ticket (PUB-40; saudara satu booking lewat PUB-39). QR hanya di memori: tidak dicatat, tidak ke URL/storage.

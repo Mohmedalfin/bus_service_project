@@ -1,16 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BusHero } from '../components/BusHero.jsx';
-import { Icon } from '../components/Icon.jsx';
-import { Button, IconButton } from '../components/ui/Button.jsx';
-import { CityField } from '../components/ui/CityField.jsx';
-import { DateField } from '../components/ui/DateField.jsx';
-import { OptionBar } from '../components/ui/OptionBar.jsx';
-import { Select } from '../components/ui/Select.jsx';
+import { BusHero, Button, CityField, DateField, greeting, Icon, IconButton, initials, OptionBar, Select, useIsWide, wibDateKey } from '@travel-booking/ui';
 import { addRecent, clearRecent, loadRecent } from '../booking/recentSearches.js';
 import { MAX_SEATS, SUGGESTED_CITIES, VEHICLE_FILTERS } from '../config/search.js';
-import { useIsWide } from '../hooks/useMediaQuery.js';
-import { greeting, initials, wibDateKey } from '../lib/format.js';
 import { useNotifications } from '../notifications/NotificationProvider.jsx';
 import { useSession } from '../session/SessionProvider.jsx';
 

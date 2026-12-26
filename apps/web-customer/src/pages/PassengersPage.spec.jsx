@@ -6,7 +6,7 @@ import { PassengersPage } from './PassengersPage.jsx';
 import { MotionProvider } from '../motion/MotionProvider.jsx';
 import { RequireAuth } from '../session/RequireAuth.jsx';
 import { SessionProvider } from '../session/SessionProvider.jsx';
-import { mockMatchMedia } from '../test/matchMedia.js';
+import { mockMatchMedia } from '@travel-booking/ui/testing';
 import { CUSTOMER, fail, jsonResponse, mockFetch, ok } from '../test/fetchMock.js';
 import { makeBooking } from '../test/booking.js';
 import { loadDraft, saveDraft } from '../booking/draft.js';

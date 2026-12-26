@@ -3,7 +3,7 @@
 | Metadata | Nilai |
 |---|---|
 | Dokumen | `docs/prd/10-frontend-admin.md` |
-| Status | READY_FOR_REVIEW — usulan desain; belum ada implementasi |
+| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00"). A00 READY_FOR_REVIEW; A01–A05 NOT_STARTED |
 | Tanggal | 2026-12-26 |
 | Acuan visual | `docs/mockup/admin/` (9 layar) |
 | Acuan gaya | `docs/frontend/ui-audit-and-design-system.md` (DEC-029) |
@@ -92,7 +92,7 @@ Konsol untuk satu peran, **ADMIN**: menyusun jadwal, menjaga armada, rute, dan p
 
 | Pilihan | Kelebihan | Kekurangan |
 |---|---|---|
-| **A. Cetak dari browser** (usulan) | Tanpa dependensi, pratinjau dan PDF satu sumber, teks tajam | Admin melewati dialog cetak dan memilih "Simpan sebagai PDF" |
+| **A. Cetak dari browser** (dipilih) | Tanpa dependensi, pratinjau dan PDF satu sumber, teks tajam | Admin melewati dialog cetak dan memilih "Simpan sebagai PDF" |
 | B. Pustaka PDF di browser | Satu klik langsung terunduh | Dependensi baru, dan tata letak ditulis dua kali |
 | C. PDF dari server | Bisa dijadwalkan atau dikirim otomatis | Endpoint dan komponen backend baru, di luar scope |
 
@@ -120,17 +120,19 @@ Tidak satu pun ditiru di mockup. Setiap butir memerlukan persetujuan terpisah bi
 | G-09 | Daftar penugasan hanya berisi ID petugas | Nama digabung di klien dari PUB-06 |
 | G-10 | Manifest hanya untuk OPERATOR | Tidak ada layar manifest admin |
 
-## 8. Keputusan yang diminta
+## 8. Keputusan
 
-| ID | Pertanyaan | Usulan |
+Semua usulan di bawah disetujui (instruksi pengguna 2026-12-26 "Setujui, mulai A00").
+
+| ID | Pertanyaan | Keputusan |
 |---|---|---|
 | D-A01 | Aplikasi terpisah atau rute di aplikasi pelanggan? | **Terpisah**, `apps/web-admin` di port 5174. Bundel pelanggan tidak memuat kode admin dan sesinya tidak bercampur |
-| D-A02 | Cara berbagi komponen | Pindahkan token dan komponen dasar ke `packages/ui` pada fase A00, dengan uji pelanggan sebagai penjaga |
+| D-A02 | Cara berbagi komponen | Token dan komponen dasar dipindah ke `packages/ui` pada fase A00, dengan uji pelanggan sebagai penjaga. Klien API, siklus sesi, dan format ikut dipindah (DEC-032) |
 | D-A03 | Dependensi | Tidak ada tambahan; papan dibuat dengan CSS |
 | D-A04 | Rentang papan bawaan | 3 hari |
 | D-A05 | Cara membuat PDF | Pilihan A, cetak dari browser (bagian 5.3) |
 
-## 9. Tahapan usulan
+## 9. Tahapan
 
 | Fase | Isi | Selesai bila |
 |---|---|---|

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, render } from '@testing-library/react';
 import { MotionProvider, useMotion } from './MotionProvider.jsx';
 import { prefersReducedMotion } from './reducedMotion.js';
-import { mockMatchMedia } from '../test/matchMedia.js';
+import { mockMatchMedia } from '@travel-booking/ui/testing';
 
 const seen = {};
 function Probe() {

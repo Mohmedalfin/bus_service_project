@@ -1,6 +1,5 @@
 import { BookingCard, BookingList } from '../components/BookingList.jsx';
-import { Button } from '../components/ui/Button.jsx';
-import { StateMessage } from '../components/ui/Feedback.jsx';
+import { Button, StateMessage } from '@travel-booking/ui';
 import { useBookingList } from '../hooks/useBookingList.js';
 
 function Group({ title, items }) {

@@ -3,15 +3,11 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { searchTrips } from '../api/trips.js';
 import { describeError } from '../api/errors.js';
 import { TripRoute } from '../components/TripRoute.jsx';
-import { Button } from '../components/ui/Button.jsx';
-import { Badge, Skeleton, StateMessage } from '../components/ui/Feedback.jsx';
-import { OptionBar } from '../components/ui/OptionBar.jsx';
-import { Select } from '../components/ui/Select.jsx';
+import { Badge, Button, formatDateLong, formatRupiah, formatTime, isDateKey, OptionBar, Select, Skeleton, StateMessage, wibDateKey } from '@travel-booking/ui';
 import { DateStrip } from '../components/DateStrip.jsx';
 import { MAX_SEATS, VEHICLE_FILTERS } from '../config/search.js';
 import { PageHeader } from '../layout/PageHeader.jsx';
 import { useStaggerIn } from '../motion/useStaggerIn.js';
-import { formatDateLong, formatRupiah, formatTime, isDateKey, wibDateKey } from '../lib/format.js';
 
 const SORTS = [{ value: '', label: 'Berangkat paling awal' }, { value: 'harga', label: 'Harga terendah' }];
 

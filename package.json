@@ -29,7 +29,11 @@
     "probe:sandbox-closure": "node scripts/testing/sandbox-closure-probe.js",
     "web:dev": "npm run dev --workspace apps/web-customer",
     "web:build": "npm run build --workspace apps/web-customer",
-    "web:test": "npm run test --workspace apps/web-customer"
+    "web:test": "npm run test --workspace apps/web-customer",
+    "admin:dev": "npm run dev --workspace apps/web-admin",
+    "admin:build": "npm run build --workspace apps/web-admin",
+    "admin:test": "npm run test --workspace apps/web-admin",
+    "ui:test": "npm run test --workspace packages/ui"
   },
   "devDependencies": {
     "eslint": "8.57.1"

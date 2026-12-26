@@ -1,8 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Icon } from '../components/Icon.jsx';
-import { Button } from '../components/ui/Button.jsx';
-import { Skeleton, StateMessage } from '../components/ui/Feedback.jsx';
-import { relativeTime } from '../lib/format.js';
+import { Button, Icon, relativeTime, Skeleton, StateMessage } from '@travel-booking/ui';
 import { useNotifications } from './NotificationProvider.jsx';
 
 // Isi daftar yang dipakai bersama oleh popover (layar lebar) dan halaman /notifikasi.

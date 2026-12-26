@@ -1,4 +1,4 @@
-import { apiRequest } from './client.js';
+import { apiRequest } from '@travel-booking/ui';
 
 // PUB-29. `body` dibentuk oleh pemanggil dari draf; total tidak pernah dikirim (server menghitung).
 // 201 = hold committed, 202 = CREATING, 200 = replay Idempotency-Key yang sama.

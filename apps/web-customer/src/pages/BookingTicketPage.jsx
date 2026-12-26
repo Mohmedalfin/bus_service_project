@@ -1,6 +1,6 @@
 import { Navigate, useParams } from 'react-router-dom';
 import { listBookingTickets } from '../api/tickets.js';
-import { Skeleton } from '../components/ui/Feedback.jsx';
+import { Skeleton } from '@travel-booking/ui';
 import { useAsync } from '../hooks/useAsync.js';
 import { PageHeader } from '../layout/PageHeader.jsx';
 import { useSession } from '../session/SessionProvider.jsx';

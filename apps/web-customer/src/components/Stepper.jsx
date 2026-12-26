@@ -1,4 +1,4 @@
-import { Icon } from './Icon.jsx';
+import { Icon } from '@travel-booking/ui';
 
 const STEPS = ['Kursi', 'Data', 'Bayar'];
 
