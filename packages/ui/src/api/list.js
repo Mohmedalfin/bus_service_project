@@ -11,10 +11,10 @@ export const list = (path) => async ({ token, page, signal, limit = PAGE_SIZE, .
 };
 
 // Seluruh halaman sebuah daftar, untuk layar yang baru benar bila datanya lengkap (papan, pilihan armada dan rute).
-export async function listAll(load, options) {
+export async function listAll(load, { limit = MAX_PAGE_SIZE, ...options }) {
   const all = [];
   for (let page = 1; ; page += 1) {
-    const { data, hasMore } = await load({ ...options, page, limit: MAX_PAGE_SIZE });
+    const { data, hasMore } = await load({ ...options, page, limit });
     all.push(...data);
     if (!hasMore || data.length === 0) {
       return all;

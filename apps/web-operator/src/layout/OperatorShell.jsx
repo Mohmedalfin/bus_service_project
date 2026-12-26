@@ -1,37 +1,52 @@
-import { startTransition, useState } from 'react';
-import { Navigate, Outlet, useNavigate } from 'react-router-dom';
-import { Brand, ConfirmDialog, IconButton, initials, Skeleton } from '@travel-booking/ui';
+import { useEffect, useRef } from 'react';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Button, listAll, Skeleton, StateMessage, ToastProvider, useAsync, useLiveRefresh, useNow, wibDateKey } from '@travel-booking/ui';
+import { describeError } from '../api/errors.js';
+import { listOwnSchedules } from '../api/schedules.js';
 import { useSession } from '../session/SessionProvider.jsx';
+import { AccountBar } from './AccountBar.jsx';
+
+// Tugas dimuat sekali di sini (PUB-48, mulai awal hari ini WIB) dan dipakai semua layar, jadi penugasan yang dicabut
+// juga menutup layar jadwal yang sedang terbuka.
+function Shell() {
+  const { token } = useSession();
+  const { pathname } = useLocation();
+  const now = useNow();
+  const today = wibDateKey(new Date(now));
+  const duties = useAsync((signal) => listAll(listOwnSchedules, { token, signal, from: `${today}T00:00:00+07:00` }), [token, today]);
+  useLiveRefresh(duties.refresh);
+
+  // Pindah layar: kembali ke atas dan fokus ke isi. Muat awal dan berpindah bagian jadwal tidak merebut fokus.
+  const screen = pathname.split('/').slice(0, 3).join('/');
+  const previous = useRef(screen);
+  useEffect(() => {
+    if (previous.current !== screen) {
+      previous.current = screen;
+      window.scrollTo(0, 0);
+      document.getElementById('isi')?.focus({ preventScroll: true });
+    }
+  }, [screen]);
+
+  // Kepala halaman tetap terpasang saat tugas selesai dimuat, supaya dialog Keluar yang terbuka tidak hilang.
+  return (
+    <>
+      {(!duties.data || pathname === '/') && <AccountBar />}
+      {duties.data ? <Outlet context={{ duties, now }} /> : (
+        <main className="duties" id="isi" tabIndex={-1}>
+          {duties.status === 'error'
+            ? <StateMessage icon="alert" role="alert" title="Tugas belum dapat dimuat" headingLevel="h1" action={<Button variant="secondary" icon="refresh" onClick={duties.reload}>Muat ulang</Button>}>{describeError(duties.error)}</StateMessage>
+            : <Skeleton rows={2} label="Memuat tugas" />}
+        </main>
+      )}
+    </>
+  );
+}
 
 // Semua layar petugas berada di dalam rangka ini, jadi tidak ada rute yang dapat dibuka tanpa sesi petugas.
 export function OperatorShell() {
-  const { status, user, logout } = useSession();
-  const navigate = useNavigate();
-  const [leaving, setLeaving] = useState(false);
-
+  const { status } = useSession();
   if (status === 'loading') {
-    return <main className="duties"><Skeleton label="Memuat sesi" /></main>;
+    return <main className="duties lone"><Skeleton label="Memuat sesi" /></main>;
   }
-  if (status !== 'authenticated') {
-    return <Navigate to="/masuk" replace />;
-  }
-  // Keluar = menghapus token di perangkat (tidak ada API logout, PRD-06). Satu transition dengan perpindahan layarnya,
-  // supaya layar terlindungi tidak sempat dirender tanpa sesi.
-  const leave = () => startTransition(() => {
-    navigate('/masuk', { replace: true });
-    logout();
-  });
-  return (
-    <>
-      <header className="top">
-        <Brand />
-        <span className="avatar" role="img" aria-label={`Akun ${user.full_name}`}>{initials(user.full_name)}</span>
-        <IconButton icon="logout" label="Keluar" onClick={() => setLeaving(true)} />
-      </header>
-      <Outlet />
-      <ConfirmDialog open={leaving} onClose={() => setLeaving(false)} onConfirm={leave} title="Keluar dari akun?" confirmLabel="Keluar">
-        Anda perlu masuk lagi untuk melihat tugas.
-      </ConfirmDialog>
-    </>
-  );
+  return status === 'authenticated' ? <ToastProvider><Shell /></ToastProvider> : <Navigate to="/masuk" replace />;
 }

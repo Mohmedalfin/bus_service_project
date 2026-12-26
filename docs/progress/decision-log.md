@@ -196,9 +196,19 @@ Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai O00").
 
 ### DEC-043 - perilaku O00
 
-Status: PROPOSED.
+Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai O01").
 
 1. PUB-48 memakai waktu lengkap pada `from`/`to` seperti PUB-18, bukan tanggal WIB seperti draf PRD-11. Aplikasi mengirim awal hari ini WIB.
 2. Baris tugas belum dapat diklik dan tombol "Mulai pindai" serta jumlah penumpang naik belum tampil, karena layar tujuannya baru dibuat pada O01. Tidak ada tombol yang menuju layar kosong.
 3. Penjaga peran Transport Service dijadikan satu fungsi untuk ADMIN dan OPERATOR; status akun tetap diperiksa ke User Service pada setiap permintaan.
 4. `useForm`, `useNow`, `useLiveRefresh`, dan pengambilan daftar berhalaman dipindah dari `web-admin` ke `packages/ui` karena kini dipakai dua aplikasi. Tidak ada pustaka baru pada O00.
+
+### DEC-044 - perilaku O01
+
+Status: PROPOSED.
+
+1. `jsqr` 1.4.0 dipasang dengan versi tetap di `web-operator` dan baru diunduh browser saat memindai (47 kB gzip).
+2. QR yang bukan 43 karakter e-ticket dijawab "Bukan e-ticket" tanpa permintaan ke server, supaya batas 60 pindai per menit tidak habis.
+3. Bila konfirmasi ditolak server, tiket diperiksa ulang sekali supaya layar menampilkan keadaan terbaru, misalnya sudah dicatat petugas lain.
+4. Hasil yang belum pasti tercatat tetap dapat dicoba lagi setelah jam check-in habis; server mengenali kuncinya.
+5. Tugas dimuat di rangka aplikasi, sehingga penugasan yang dicabut menutup layar jadwal dan mematikan kamera paling lambat 30 detik kemudian.

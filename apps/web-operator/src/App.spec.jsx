@@ -22,7 +22,7 @@ const TRIPS = [
 
 const save = (expiresIn = 28800000) => sessionStorage.setItem(KEY, JSON.stringify({ accessToken: 'saved.tok.en', expiresAt: Date.now() + expiresIn }));
 const open = (path = '/') => render(<MemoryRouter initialEntries={[path]}><SessionProvider><App /></SessionProvider></MemoryRouter>);
-const server = (duties) => mockFetch((url) => (url.includes('/operator/schedules') ? duties(new URL(url, 'http://x')) : ok(USER)));
+const server = (duties) => mockFetch((url) => (url.includes('/manifest') ? ok([]) : url.includes('/operator/schedules') ? duties(new URL(url, 'http://x')) : ok(USER)));
 const loginHeading = () => screen.findByRole('heading', { level: 1, name: /Masuk sebagai Petugas/ });
 
 beforeEach(() => {
@@ -93,6 +93,27 @@ describe('masuk (O1)', () => {
 
 describe('tugas saya (O2)', () => {
   beforeEach(() => save());
+
+  it('dialog keluar yang terbuka tidak hilang saat tugas selesai dimuat', async () => {
+    let answer;
+    server(() => new Promise((resolve) => { answer = () => resolve(ok([])); }));
+    open();
+    await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(await screen.findByRole('button', { name: 'Keluar' }));
+    await act(async () => answer());
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+  });
+
+  it('jumlah penumpang hanya tampil bila berhasil dimuat', async () => {
+    let manifest = () => fail(503, 'UPSTREAM_UNAVAILABLE');
+    mockFetch((url) => (url.includes('/manifest') ? manifest() : url.includes('/operator/') ? ok(TRIPS) : ok(USER)));
+    open();
+    const now = await screen.findByRole('article');
+    expect(now).not.toHaveTextContent(/dari \d+ naik/);
+    expect(within(now).getByRole('link', { name: 'Mulai pindai' })).toHaveAttribute('href', '/jadwal/s1/pindai');
+    manifest = () => ok([{ ticket_number: 'T1', seat_label: '1A', passenger_name: 'A', status: 'USED', checked_in_at: '2026-12-26T05:10:00Z' }]);
+    await act(async () => { await vi.advanceTimersByTimeAsync(30000); });
+    expect(now).toHaveTextContent('1 dari 1 naik');
+  });
 
   it('yang check-in-nya dibuka di atas, sisanya per hari WIB, yang sudah berangkat paling bawah', async () => {
     const fetchFn = server(() => ok(TRIPS));

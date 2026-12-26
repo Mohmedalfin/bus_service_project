@@ -387,10 +387,21 @@ Status: APPROVED 2026-12-26 (DEC-042).
 
 ### Phase O00 - Masuk dan Tugas saya petugas - 2026-12-26
 
-Status: READY_FOR_REVIEW (DEC-043).
+Status: APPROVED 2026-12-26 (DEC-043).
 
 - PUB-48 `GET /operator/schedules` di Transport Service dan Gateway, `apps/web-operator` (port 5175) dengan layar Masuk dan Tugas saya. Database tidak berubah.
 - Uji: backend unit dan kontrak 76/76, database 18/18 (termasuk PUB-48: hanya milik sendiri, tanpa harga, rentang waktu, 400, 401, 403, dan setelah dicabut), rute lewat Gateway 7/7, petugas 11/11, admin 145/145, pelanggan 188/188, `packages/ui` 58/58; ESLint dan ketiga build PASS.
 - Backend nyata lewat browser 8/8 PASS: admin ditolak, draf dan jadwal petugas lain tidak tampil, penugasan baru muncul dalam 30 detik, penugasan dicabut hilang, akun dinonaktifkan ditolak, keluar.
 - axe, luapan, teks terpotong, dan target 44 px pada 6 lebar (320 sampai 1440 px), 36 tampilan: 0 masalah.
 - NOT RUN: browser selain Chromium, perangkat nyata, pembaca layar.
+
+### Phase O01 - Pindai, konfirmasi naik, dan penumpang - 2026-12-26
+
+Status: READY_FOR_REVIEW (DEC-044).
+
+- Layar Pindai (kamera atau foto), konfirmasi naik, seluruh hasil pindai, dan daftar penumpang. Backend dan database tidak berubah.
+- Uji: petugas 39/39, admin 145/145, pelanggan 188/188, `packages/ui` 58/58, backend unit dan kontrak 76/76; ESLint dan ketiga build PASS.
+- Browser ke backend nyata 12/12 PASS, dengan kamera tiruan Chromium yang memutar gambar halaman e-ticket pelanggan dan Midtrans tiruan: kamera, batal, konfirmasi, pemakaian ulang, jadwal lain, jawaban hilang lalu dicoba lagi dengan kunci sama, didahului petugas lain, penugasan dicabut, isi QR tidak ada di URL.
+- axe, luapan, dan target 44 px: 13 keadaan pada 5 ukuran (320x568 sampai 1280x800), 0 masalah.
+- Cacat yang ditemukan dan diperbaiki: dialog Keluar hilang saat tugas selesai dimuat (O00); jumlah naik terlambat 30 detik setelah didahului petugas lain; kontras petak kursi hijau.
+- NOT RUN: kamera ponsel sungguhan, browser selain Chromium, pembaca layar, Midtrans asli.

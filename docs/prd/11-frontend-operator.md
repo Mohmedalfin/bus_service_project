@@ -3,7 +3,7 @@
 | Metadata | Nilai |
 |---|---|
 | Dokumen | `docs/prd/11-frontend-operator.md` |
-| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai O00"). O00 READY_FOR_REVIEW |
+| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai O00"). O00 APPROVED ("Setujui, mulai O01"). O01 READY_FOR_REVIEW |
 | Tanggal | 2026-12-26 |
 | Acuan visual | `docs/mockup/petugas/` |
 | Acuan gaya | `docs/frontend/ui-audit-and-design-system.md` (DEC-029) |
@@ -50,7 +50,7 @@ Aplikasi untuk satu peran, **OPERATOR**: melihat jadwal yang ditugaskan, memerik
 | OP-05 | Check-in dibuka dari 60 menit sebelum berangkat sampai jam berangkat (BR-CHK-03). Di luar itu layar menampilkan jam bukanya atau tutupnya, dan kamera tidak menyala. Server tetap penentu. |
 | OP-06 | Bila kamera tidak ada, ditolak, atau halaman tidak dibuka lewat HTTPS, petugas memakai **Pakai foto**: foto QR dibaca di perangkat dan tidak diunggah. |
 | OP-07 | Seluruh halaman manifest dimuat sebelum jumlah "9 dari 22 naik" ditampilkan, 50 baris per permintaan. Daftar hanya berisi tiket yang sudah terbit. |
-| OP-08 | Daftar diperbarui tiap 30 detik, setelah konfirmasi, dan saat kembali ke aplikasi, karena satu jadwal dapat dijaga beberapa petugas. |
+| OP-08 | Daftar diperbarui tiap 30 detik, setelah konfirmasi, dan saat kembali ke aplikasi, dan saat tiket ternyata sudah dipakai, karena satu jadwal dapat dijaga beberapa petugas. |
 | OP-09 | Isi QR hanya di memori: tidak di URL, log, atau penyimpanan browser. Kamera dimatikan saat keluar dari layar Pindai atau aplikasi disembunyikan. |
 | OP-10 | Sesi 8 jam seperti aplikasi lain; saat habis langsung ke Masuk (DEC-040). Kunci sesi terpisah dari pelanggan dan admin. |
 | OP-11 | Hasil pindai diumumkan ke pembaca layar, semua layar dapat dipakai dengan papan ketik, target minimal 44 px, WIB. |
