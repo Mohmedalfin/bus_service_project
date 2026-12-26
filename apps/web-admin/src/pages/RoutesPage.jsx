@@ -3,6 +3,7 @@ import { createRoute, listRoutes, updateRoute } from '../api/masters.js';
 import { FormDialog } from '../components/FormDialog.jsx';
 import { PagedList } from '../components/PagedList.jsx';
 import { PageHead } from '../components/PageHead.jsx';
+import { RouteLine } from '../components/RouteLine.jsx';
 import { useDialog } from '../hooks/useDialog.js';
 import { useForm } from '../hooks/useForm.js';
 import { usePagedList } from '../hooks/usePagedList.js';
@@ -68,7 +69,7 @@ export function RoutesPage() {
             <tbody>
               {items.map((r) => (
                 <tr key={r.id} className={r.status === 'ACTIVE' ? undefined : 'off'}>
-                  <td><span className="routeline">{r.origin_city}<span className="sr-only"> ke </span><i aria-hidden="true" />{r.destination_city}</span></td>
+                  <td><RouteLine from={r.origin_city} to={r.destination_city} /></td>
                   <td>{r.boarding_point}</td>
                   <td className="hide-s">{r.dropping_point}</td>
                   <td className="hide-s hide-m muted code">{r.route_code}</td>

@@ -6,7 +6,7 @@ import { Popover } from './Popover.jsx';
  * Dropdown pilihan tunggal (pola "select-only combobox" WAI-ARIA) pengganti <select> bawaan browser.
  * Keyboard: panah, Home/End, Enter/Spasi, Escape, dan ketik untuk melompat ke pilihan.
  */
-export function Select({ label, value, options, onChange, icon, className = '', name, align = 'start' }) {
+export function Select({ label, value, options, onChange, icon, className = '', name, align = 'start', invalid = false, describedBy }) {
   const id = useId();
   const rootRef = useRef(null);
   const buttonRef = useRef(null);
@@ -49,10 +49,11 @@ export function Select({ label, value, options, onChange, icon, className = '', 
   }
 
   return (
-    <div className={`select ${className}`.trim()} ref={rootRef}>
+    <div className={`select${invalid ? ' is-error' : ''} ${className}`.trim()} ref={rootRef}>
       <button
         ref={buttonRef} type="button" role="combobox" className="picker" data-name={name}
         aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-list`} aria-labelledby={`${id}-label ${id}-value`}
+        aria-invalid={invalid || undefined} aria-describedby={describedBy}
         aria-activedescendant={open ? `${id}-${active}` : undefined}
         onClick={() => (open ? setOpen(false) : show())} onKeyDown={onKeyDown}
       >

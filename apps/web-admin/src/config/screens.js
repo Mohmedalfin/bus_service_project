@@ -7,7 +7,7 @@ export const MENU = Object.freeze([
     group: 'Operasional',
     items: [
       { path: '/', label: 'Ringkasan', icon: 'home', phase: 'A04', about: 'Keberangkatan hari ini, penjualan per periode, dan hal yang perlu ditangani.' },
-      { path: '/jadwal', label: 'Jadwal', icon: 'cal', phase: 'A02', about: 'Papan armada, pembuatan jadwal, penerbitan, dan penugasan petugas.' },
+      { path: '/jadwal', label: 'Jadwal', icon: 'cal' },
       { path: '/laporan', label: 'Laporan', icon: 'report', phase: 'A04', about: 'Laporan bulanan dan tahunan yang dapat disimpan sebagai PDF.' }
     ]
   },

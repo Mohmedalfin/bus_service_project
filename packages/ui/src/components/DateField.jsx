@@ -83,7 +83,7 @@ export function DateField({ label, value, min, today, onChange, icon = 'cal', in
       </button>
       {wide
         ? <Popover open={open} onClose={(o) => { setOpen(false); if (o?.restoreFocus) { buttonRef.current?.focus(); } }} anchorRef={rootRef} className="popover-calendar" role="dialog" aria-label={label}>{calendar}</Popover>
-        : <Dialog open={open} onClose={() => setOpen(false)} title="Pilih tanggal berangkat">{open && calendar}</Dialog>}
+        : <Dialog open={open} onClose={() => setOpen(false)} title={`Pilih tanggal ${label.toLowerCase()}`}>{open && calendar}</Dialog>}
     </div>
   );
 }

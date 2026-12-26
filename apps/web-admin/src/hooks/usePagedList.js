@@ -3,12 +3,13 @@ import { useAsync } from '@travel-booking/ui';
 import { useSession } from '../session/SessionProvider.jsx';
 
 // Daftar berhalaman. Nomor halaman ada di alamat (?hal=2) agar muat ulang dan tombol kembali tetap benar.
-export function usePagedList(load) {
+// deps: saringan di luar nomor halaman; `load` dipanggil lagi saat berubah.
+export function usePagedList(load, deps = []) {
   const { token } = useSession();
   const [params, setParams] = useSearchParams();
   const asked = Number.parseInt(params.get('hal'), 10);
   const page = asked > 1 ? Math.min(asked, 10000) : 1;
-  const { status, data, error, reload } = useAsync((signal) => load({ token, page, signal }), [page]);
+  const { status, data, error, reload } = useAsync((signal) => load({ token, page, signal }), [page, ...deps]);
 
   function setPage(next) {
     setParams((prev) => {
@@ -19,5 +20,5 @@ export function usePagedList(load) {
     window.scrollTo(0, 0);
   }
 
-  return { status, error, reload, page, setPage, items: data && data.data, hasMore: Boolean(data && data.meta && data.meta.has_more) };
+  return { status, error, reload, page, setPage, items: data && data.data, hasMore: Boolean(data?.hasMore) };
 }

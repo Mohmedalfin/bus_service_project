@@ -279,7 +279,7 @@ Status: APPROVED (DEC-032; instruksi pengguna 2026-12-26 "Setujui A00, mulai A01
 
 ### A01 Armada, rute, petugas - 2026-12-26
 
-Status: READY_FOR_REVIEW (DEC-033). A02 sampai A05 NOT_STARTED.
+Status: APPROVED (DEC-033; instruksi pengguna 2026-12-26 "lanjut mulai A02").
 
 - Hasil: `/armada` (daftar, rincian, penyunting denah, tambah, aktif/nonaktif), `/rute` (tambah, ubah, aktif/nonaktif), `/petugas` (tambah, aktif/nonaktif), dengan halaman Sebelumnya/Berikutnya.
 - Dibagi ke `packages/ui`: `useAsync` (dari aplikasi pelanggan) dan `placeSeats`. Halaman Masuk admin memakai `useForm` yang sama dengan dialog baru.
@@ -288,4 +288,16 @@ Status: READY_FOR_REVIEW (DEC-033). A02 sampai A05 NOT_STARTED.
 - Catatan uji: 2 uji polling `OrderPage` gagal sekali saat lint, tiga suite, dan dua build dijalankan bersamaan; dijalankan sendiri lulus 3 dari 3. Diduga karena beban mesin.
 - axe WCAG 2.1 A/AA + praktik baik, luapan horizontal, dan target sentuh 44 px: 96 tampilan (320 sampai 1440 px) 0 temuan.
 - Batasan: perubahan denah yang belum disimpan hilang tanpa peringatan bila admin pindah layar.
+- NOT RUN: browser selain Chromium, perangkat nyata, pembaca layar.
+- Koreksi 2026-12-26: tombol Sebelumnya/Berikutnya tidak pernah muncul dengan backend nyata karena letak `has_more` berbeda dari kontrak, dan uji tiruan memakai bentuk kontrak sehingga tidak menangkapnya. Diperbaiki pada A02 (DEC-034 butir 1); halaman 2 ketiga daftar kini diuji ke backend nyata. Bilah gulir horizontal pada dialog juga diperbaiki.
+
+### A02 Jadwal - 2026-12-26
+
+Status: READY_FOR_REVIEW (DEC-034). A03 sampai A05 NOT_STARTED.
+
+- Hasil: `/jadwal` (papan 3/7 hari, daftar, buat dan ubah draf dengan pratinjau bentrok) dan `/jadwal/:id` (ringkasan, denah, pesanan, syarat terbit, terbitkan, batalkan draf, petugas bertugas).
+- Backend nyata + MySQL lewat browser: PASS. Bentrok terlihat di form dan ditolak server, berangkat tepat saat tiba diterima, draf tidak terlihat pelanggan, setelah terbit pelanggan menemukan jadwal dan denahnya, perubahan setelah terbit ditolak (`SCHEDULE_IMMUTABLE`), kursi yang ditahan pelanggan tampil terisi, tugaskan/lepas petugas, batalkan draf.
+- Uji: admin 83/83, `packages/ui` 58/58, pelanggan 185/185, backend 72/72 PASS. ESLint dan kedua build PASS.
+- axe WCAG 2.1 A/AA + praktik baik, luapan halaman, dan bilah gulir horizontal di setiap kotak: 114 tampilan (320 sampai 1440 px) 0 temuan. Target sentuh 44 px: 2 temuan, sel kalender 39 x 44 px pada lebar 320 px dengan bilah gulir klasik (komponen bersama, tidak diubah). Batang perjalanan di papan dikecualikan karena lebarnya mengikuti lama perjalanan; jadwal yang sama dapat dibuka dari daftar.
+- Batasan: papan memuat 100 baris per permintaan. Dengan ratusan armada dan jadwal dalam satu rentang, muat ulang berkali-kali dalam satu menit dapat terkena batas 120 permintaan/menit di Gateway; layar menampilkan pesan tunggu.
 - NOT RUN: browser selain Chromium, perangkat nyata, pembaca layar.

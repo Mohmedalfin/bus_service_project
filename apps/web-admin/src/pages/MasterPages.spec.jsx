@@ -13,7 +13,8 @@ const seats = ['1A', '1B', '1C', '1D', '2A', '2B', '2C', '2D'].map((seat_label, 
 const BUS = { id: 'f1', fleet_code: 'BUS-001', name: 'Bus Satu', vehicle_type: 'BUS', capacity: 8, status: 'ACTIVE', seats };
 const VAN = { id: 'f2', fleet_code: 'TRV-001', name: 'Travel Dua', vehicle_type: 'TRAVEL', capacity: 3, status: 'INACTIVE', seats: seats.slice(0, 3) };
 
-const page = (data, has_more = false) => jsonResponse(200, { data, meta: { page: 1, limit: 20, has_more } });
+// Bentuk asli Transport dan User Service: keterangan halaman di meta.pagination.
+const page = (data, has_more = false) => jsonResponse(200, { data, meta: { pagination: { page: 1, limit: 20, has_more } } });
 
 // routes: { 'METODE /jalur': (body, init, url) => Response }. Panggilan mutasi dicatat di `sent`.
 function open(path, routes, { wide = true } = {}) {

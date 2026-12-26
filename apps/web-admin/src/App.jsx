@@ -7,6 +7,8 @@ import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { OperatorsPage } from './pages/OperatorsPage.jsx';
 import { PendingPage } from './pages/PendingPage.jsx';
 import { RoutesPage } from './pages/RoutesPage.jsx';
+import { ScheduleDetailPage } from './pages/ScheduleDetailPage.jsx';
+import { SchedulesPage } from './pages/SchedulesPage.jsx';
 
 export function App() {
   return (
@@ -14,6 +16,8 @@ export function App() {
       <Route path="/masuk" element={<LoginPage />} />
       <Route element={<AdminShell />}>
         {SCREENS.filter((screen) => screen.phase).map((screen) => <Route key={screen.path} path={screen.path} element={<PendingPage screen={screen} />} />)}
+        <Route path="/jadwal" element={<SchedulesPage />} />
+        <Route path="/jadwal/:id" element={<ScheduleDetailPage />} />
         <Route path="/armada/:id?" element={<FleetsPage />} />
         <Route path="/rute" element={<RoutesPage />} />
         <Route path="/petugas" element={<OperatorsPage />} />

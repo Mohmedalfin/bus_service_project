@@ -92,9 +92,22 @@ Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui A00, mulai A01"). Pelak
 
 ### DEC-033 - perilaku A01
 
-Status: PROPOSED, menunggu persetujuan fase A01. Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
+Status: APPROVED (instruksi pengguna 2026-12-26 "lanjut mulai A02"). Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
 
 1. Penyunting denah menyimpan nomor petak sebagai `sort_order`, sehingga kursi yang dihapus menyisakan celah. Halaman pilih kursi pelanggan membaca aturan yang sama (`packages/ui`, `placeSeats`). Sebelumnya kursi ditata berurutan, jadi satu kursi terhapus menggeser semua kursi setelahnya. Denah dengan urutan rapat tampil sama seperti sebelumnya. Denah berurutan renggang di bawah 100 (mis. 10, 20, 30) kini tampil bercelah.
 2. Label kursi baru meneruskan pola armada (`A31` setelah `A30`); selain itu nomor baris dan huruf (`9A`).
 3. Nama dan denah armada disimpan dengan satu tombol tetapi dua permintaan (PUB-11, PUB-12). Bila yang kedua gagal, nama tetap tersimpan dan hanya denah yang perlu disimpan lagi.
 4. Tambah armada dan rute tidak punya Idempotency-Key. Bila jawaban server hilang, admin diminta memeriksa daftar; permintaan tidak diulang otomatis (PRD-05 §3.5).
+
+### DEC-034 - perilaku A02
+
+Status: PROPOSED, menunggu persetujuan fase A02. Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
+
+1. `meta.pagination.has_more` (Transport, User) dan `meta.has_more` (Aggregation, PRD-05 §3) sama-sama diterima klien admin. Tanpa ini daftar A01 berhenti di 20 baris pertama dan papan di 100 jadwal pertama. Menyeragamkan backend ke PRD-05 memerlukan persetujuan tersendiri karena uji Phase 03 memeriksa bentuk yang sekarang.
+2. Bentrok dan kota terakhir armada dihitung dari jadwal armada itu 30 hari ke belakang. Armada yang menganggur lebih lama tidak diberi saran lokasi. Papan mengambil data 7 hari sebelum rentang yang tampil; perjalanan yang lebih lama dari 7 hari tidak akan terlihat di papan, tetapi tetap ada di daftar.
+3. Daftar dimulai dari tanggal pilihan (bawaan hari ini), karena PUB-18 hanya mengurutkan dari yang terlama. Status "Dibatalkan" hanya dapat dipilih di daftar; papan tidak menampilkan jadwal batal.
+4. Armada nonaktif tetap mendapat lajur selama masih punya perjalanan pada rentang yang tampil.
+5. Waktu dipilih per 15 menit. Mengubah waktu berangkat ikut menggeser waktu tiba dengan lama perjalanan yang sama.
+6. Simpan dan Terbitkan ditahan bila pemeriksaan di layar menemukan masalah yang pasti. Bila pemeriksaannya sendiri gagal dimuat, tombol tetap aktif dan server yang memutuskan.
+7. Kode dan label status pesanan dipindah ke `packages/ui` supaya pelanggan dan admin melihat kode yang sama.
+8. Tooltip baru dibuat saat disorot. Sebelumnya kotak tak terlihatnya dihitung sebagai isi dan memunculkan bilah gulir horizontal pada dialog di Windows.

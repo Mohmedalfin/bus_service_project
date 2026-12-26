@@ -21,6 +21,7 @@ export { ToastProvider, useToast } from './components/Toast.jsx';
 export { useAsync } from './hooks/useAsync.js';
 export { matchesMedia, REDUCED_MOTION, useIsWide, useMediaQuery, useReducedMotion } from './hooks/useMediaQuery.js';
 export { PageScrollContext } from './hooks/pageScroll.js';
+export { BOOKING_STATUS_LABEL, bookingCode } from './lib/booking.js';
 export { focusFirstError } from './lib/focusFirstError.js';
 export * from './lib/format.js';
 export { safeReturnPath } from './lib/returnPath.js';

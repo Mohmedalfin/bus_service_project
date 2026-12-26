@@ -3,7 +3,7 @@
 | Metadata | Nilai |
 |---|---|
 | Dokumen | `docs/prd/10-frontend-admin.md` |
-| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00"). A00 APPROVED (2026-12-26 "Setujui A00, mulai A01"); A01 READY_FOR_REVIEW; A02–A05 NOT_STARTED |
+| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00"). A00 APPROVED (2026-12-26 "Setujui A00, mulai A01"); A01 APPROVED (2026-12-26 "lanjut mulai A02"); A02 READY_FOR_REVIEW; A03–A05 NOT_STARTED |
 | Tanggal | 2026-12-26 |
 | Acuan visual | `docs/mockup/admin/` (9 layar) |
 | Acuan gaya | `docs/frontend/ui-audit-and-design-system.md` (DEC-029) |
@@ -118,6 +118,7 @@ Tidak satu pun ditiru di mockup. Setiap butir memerlukan persetujuan terpisah bi
 | G-07 | Denah tidak membedakan kursi ditahan dan terjual, dan denah jadwal DRAFT tidak dapat diminta | Satu warna terisi; draf memakai denah armada saat ini |
 | G-08 | Nama, email, dan kata sandi petugas tidak dapat diubah admin | Hanya aktif dan nonaktif |
 | G-09 | Daftar penugasan hanya berisi ID petugas | Nama digabung di klien dari PUB-06 |
+| G-12 | Daftar dari Transport dan User Service menaruh `has_more` di `meta.pagination`, sedangkan PRD-05 §3 menetapkannya langsung di `meta` (Aggregation sudah sesuai) | Klien admin menerima kedua bentuk; backend belum diubah (DEC-034) |
 | G-10 | Manifest hanya untuk OPERATOR | Tidak ada layar manifest admin |
 
 ## 8. Keputusan
