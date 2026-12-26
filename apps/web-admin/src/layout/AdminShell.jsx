@@ -5,7 +5,6 @@ import { titleFor, viewOf } from '../config/screens.js';
 import { useOpenCases } from '../hooks/useOpenCases.js';
 import { useSession } from '../session/SessionProvider.jsx';
 import { LogoutDialog } from './LogoutDialog.jsx';
-import { SessionNote } from './SessionNote.jsx';
 import { SidebarContent } from './Sidebar.jsx';
 
 const CASE_VIEWS = ['/', '/pembayaran'];
@@ -73,7 +72,6 @@ function Shell() {
           <SidebarContent pathname={pathname} openCases={cases.label} onNavigate={() => setMenuOpen(false)} onLogout={askLogout} />
         </Dialog>
       )}
-      <SessionNote />
       <LogoutDialog open={leaving} onClose={() => setLeaving(false)} />
     </div>
   );

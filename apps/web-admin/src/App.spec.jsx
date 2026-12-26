@@ -173,18 +173,6 @@ describe('rangka', () => {
     expect(sessionStorage.getItem(KEY)).not.toBeNull();
   });
 
-  it('dua menit sebelum sesi berakhir admin diingatkan', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    save(5 * 60000);
-    mockFetch(signedIn);
-    open('/rute');
-    await screen.findByRole('heading', { level: 1, name: 'Rute' });
-    await act(async () => { await vi.advanceTimersByTimeAsync(2 * 60000); });
-    expect(screen.queryByText(/Sesi berakhir pukul/)).not.toBeInTheDocument();
-    await act(async () => { await vi.advanceTimersByTimeAsync(70000); });
-    expect(screen.getByText(/Sesi berakhir pukul \d\d:\d\d WIB/)).toBeInTheDocument();
-  });
-
   it('tautan lewati menu memindah fokus ke isi', async () => {
     save();
     mockFetch(signedIn);

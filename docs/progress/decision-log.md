@@ -174,7 +174,7 @@ Status: APPROVED (pengguna 2026-12-26: "Setuju"). Dasarnya permintaan pengguna 2
 2. Risiko yang diterima: token yang dicuri dapat dipakai sampai 8 jam, bukan 15 menit. Akun yang dinonaktifkan tetap ditolak pada permintaan berikutnya karena status akun diperiksa setiap kali (SEC-D05).
 3. Saat sesi habis, kedua aplikasi langsung membuka halaman Masuk, termasuk dari layar pelanggan yang boleh dibuka tamu dan setelah perangkat bangun dari tidur. Draf pesanan dihapus seperti saat keluar, karena memuat nama penumpang.
 4. Email dan kata sandi di Masuk dan Daftar terkunci sampai disentuh. `autocomplete="off"` diuji dan tidak mencegah Chromium mengisinya. Pengelola kata sandi tidak dimatikan.
-5. Peringatan dua menit sebelum sesi admin habis (AD-22) dipertahankan.
+5. Peringatan dua menit sebelum sesi admin habis (AD-22) semula dipertahankan, lalu dihapus atas permintaan pengguna 2026-12-26 ("hapus saja"). Isian formulir yang belum disimpan hilang saat sesi habis.
 
 ### DEC-041 - Pesanan dan Transaksi langsung terlihat dan selalu terbaru
 
