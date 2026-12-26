@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from './AppShell.jsx';
@@ -86,6 +86,21 @@ describe('AppShell', () => {
     expect(await screen.findByText('HALAMAN BAYAR')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Notifikasi' })).toBeInTheDocument();
     expect(localStorage.getItem(`tb.notif-read.v1:${CUSTOMER.id}`)).toContain(':PENDING_PAYMENT');
+  });
+
+  it('sesi habis di layar yang boleh dibuka tamu: langsung ke Masuk sekali, draf dihapus, lalu tetap boleh menjelajah', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    signIn();
+    saveSession({ accessToken: 'tok.en.value', expiresAt: Date.now() + 5000 });
+    sessionStorage.setItem('tb.draft.v1', '{"intent":"nama penumpang"}');
+    renderShell({ wide: true });
+    await screen.findByRole('button', { name: /Notifikasi/ });
+    await act(async () => { await vi.advanceTimersByTimeAsync(5100); });
+    expect(await screen.findByText('HALAMAN MASUK')).toBeInTheDocument();
+    expect(sessionStorage.length).toBe(0);
+    await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole('link', { name: 'Beranda' }));
+    expect(await screen.findByText('ke riwayat')).toBeInTheDocument();
+    vi.useRealTimers();
   });
 
   it('keluar meminta konfirmasi; batal tidak mengakhiri sesi, konfirmasi menghapus token dan menuju beranda', async () => {

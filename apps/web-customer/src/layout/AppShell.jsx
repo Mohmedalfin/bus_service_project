@@ -1,16 +1,20 @@
 import { useEffect, useRef } from 'react';
-import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import { clearDraft } from '../booking/draft.js';
 import { TAB_PATHS } from '../config/nav.js';
 import { ToastProvider, useIsWide } from '@travel-booking/ui';
 import { PageTransition } from '../motion/PageTransition.jsx';
 import { useMotion } from '../motion/MotionProvider.jsx';
 import { NotificationProvider, useNotifications } from '../notifications/NotificationProvider.jsx';
 import { BottomNav } from './BottomNav.jsx';
+import { useSession } from '../session/SessionProvider.jsx';
 import { SiteHeader } from './SiteHeader.jsx';
 import { titleFor } from './routeMeta.js';
 
 function Shell() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const { expired } = useSession();
   const navigationType = useNavigationType();
   const { lenis } = useMotion();
   const { unread } = useNotifications();
@@ -36,6 +40,16 @@ function Shell() {
     mainRef.current?.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- hanya path yang memicu
   }, [pathname]);
+
+  // Sesi habis: langsung ke halaman masuk, juga dari layar yang boleh dibuka tamu. Draf dihapus seperti saat keluar
+  // karena memuat nama penumpang. Hanya sekali per kejadian, jadi setelah itu pengguna tetap boleh menjelajah sebagai tamu.
+  useEffect(() => {
+    if (expired) {
+      clearDraft();
+      navigate('/masuk', { replace: true, state: { from: `${pathname}${search}` } });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hanya kejadian habisnya sesi yang memicu
+  }, [expired]);
 
   const tab = TAB_PATHS.includes(pathname);
   // Navigasi berada di luar PageTransition: tidak dibongkar-pasang dan tidak ikut bergerak saat halaman berganti.

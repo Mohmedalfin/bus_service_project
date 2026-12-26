@@ -119,10 +119,10 @@ export function AuthPage({ mode }) {
         {notice && !formError && <Alert tone="wait" role="status">{notice}</Alert>}
         <form className="form" onSubmit={onSubmit} ref={formRef} noValidate>
           {isRegister && <TextField id="auth-name" label="Nama lengkap" icon="user" name="full_name" autoComplete="name" maxLength={120} {...bind('fullName')} />}
-          <TextField id="auth-email" label="Email" icon="mail" type="email" name="email" autoComplete="email" inputMode="email" maxLength={254} {...bind('email')} />
+          <TextField id="auth-email" label="Email" icon="mail" type="email" name="email" autoComplete="email" inputMode="email" maxLength={254} manualFill {...bind('email')} />
           {isRegister && <TextField id="auth-phone" label="Telepon (opsional)" icon="phone" type="tel" name="phone" autoComplete="tel" inputMode="tel" maxLength={32} {...bind('phone')} />}
           <TextField
-            id="auth-password" label="Kata sandi" icon="lock" type="password" name="password" autoComplete={isRegister ? 'new-password' : 'current-password'} maxLength={512}
+            id="auth-password" label="Kata sandi" icon="lock" type="password" name="password" autoComplete={isRegister ? 'new-password' : 'current-password'} maxLength={512} manualFill
             hint={isRegister ? `${PASSWORD_MIN}–${PASSWORD_MAX} karakter.` : undefined} hintTone={passwordOk(fields.password) ? 'ok' : undefined} {...bind('password')}
           />
           {formError && <Alert tone="bad" role="alert">{formError}</Alert>}

@@ -165,3 +165,13 @@ Status: PROPOSED; dasarnya permintaan pengguna 2026-12-26 (kartu berdampingan sa
 3. Garis putus-putus menghubungkan titik asal dan tujuan pada pencarian pelanggan (isian bertumpuk) dan pada formulir rute admin.
 4. Tombol tukar di layar hasil mengganti alamat, jadi tombol kembali tetap menuju layar cari. Arah yang baru ikut disimpan di pencarian terakhir.
 5. Laporan yang sudah jadi tidak disamakan tingginya karena kertas A4 memiliki ukuran tetap.
+
+### DEC-040 - sesi 8 jam, langsung ke Masuk saat habis, isian tidak terisi otomatis
+
+Status: PROPOSED. Dasarnya permintaan pengguna 2026-12-26: masa aktif sesi lebih panjang, saat habis langsung ke halaman login, dan isian tidak otomatis terisi. Angka 8 jam dipilih saat pengerjaan (satu giliran kerja). Mengubah SEC-D01, AU-D04, dan GW-D02 yang semula 15 menit (900 detik). Tidak ada perubahan database, endpoint, atau pustaka.
+
+1. Access JWT berlaku 8 jam (28800 detik), untuk semua peran. Pemeriksa token menolak masa berlaku di atas 8 jam; `ACCESS_JWT_TTL_SECONDS` boleh dipendekkan sampai 900. Tetap tanpa refresh token, dan token tetap hilang saat tab ditutup.
+2. Risiko yang diterima: token yang dicuri dapat dipakai sampai 8 jam, bukan 15 menit. Akun yang dinonaktifkan tetap ditolak pada permintaan berikutnya karena status akun diperiksa setiap kali (SEC-D05).
+3. Saat sesi habis, kedua aplikasi langsung membuka halaman Masuk, termasuk dari layar pelanggan yang boleh dibuka tamu dan setelah perangkat bangun dari tidur. Draf pesanan dihapus seperti saat keluar, karena memuat nama penumpang.
+4. Email dan kata sandi di Masuk dan Daftar terkunci sampai disentuh. `autocomplete="off"` diuji dan tidak mencegah Chromium mengisinya. Pengelola kata sandi tidak dimatikan.
+5. Peringatan dua menit sebelum sesi admin habis (AD-22) dipertahankan.

@@ -3,7 +3,7 @@ import { apiRequest, setUnauthorizedHandler } from '../api/client.js';
 
 const EXPIRED = 'Sesi Anda berakhir. Silakan masuk kembali.';
 const UNREACHABLE = 'Server belum dapat dihubungi. Muat ulang halaman untuk memulihkan sesi Anda.';
-const ANONYMOUS = { status: 'anonymous', user: null, token: null, expiresAt: null, notice: null };
+const ANONYMOUS = { status: 'anonymous', user: null, token: null, expiresAt: null, notice: null, expired: false };
 
 /**
  * Siklus hidup sesi satu aplikasi: pulihkan, masuk, kedaluwarsa, keluar. Setiap aplikasi hanya melayani satu `role`;
@@ -13,22 +13,41 @@ export function useTokenSession({ store, role, roleError }) {
   const [state, setState] = useState({ ...ANONYMOUS, status: 'loading' });
   const timer = useRef(null);
 
-  const drop = useCallback((notice = null) => {
+  const drop = useCallback(() => {
     clearTimeout(timer.current);
     store.clearSession();
-    setState({ ...ANONYMOUS, notice });
+    setState(ANONYMOUS);
   }, [store]);
+
+  // `expired` membedakan sesi yang habis dari keluar biasa: aplikasi langsung membuka halaman masuk.
+  const expire = useCallback(() => {
+    drop();
+    setState({ ...ANONYMOUS, notice: EXPIRED, expired: true });
+  }, [drop]);
 
   const arm = useCallback((expiresAt) => {
     clearTimeout(timer.current);
-    // setTimeout membatasi ~24.8 hari; token hanya 15 menit.
-    timer.current = setTimeout(() => drop(EXPIRED), Math.max(0, expiresAt - Date.now()));
-  }, [drop]);
+    timer.current = setTimeout(expire, Math.max(0, expiresAt - Date.now()));
+  }, [expire]);
 
   useEffect(() => {
-    setUnauthorizedHandler(() => drop(EXPIRED));
+    setUnauthorizedHandler(expire);
     return () => setUnauthorizedHandler(null);
-  }, [drop]);
+  }, [expire]);
+
+  // Timer berhenti selama perangkat tidur, jadi waktunya diperiksa lagi begitu halaman dilihat kembali.
+  useEffect(() => {
+    if (!state.expiresAt) {
+      return undefined;
+    }
+    const check = () => { if (document.visibilityState === 'visible' && Date.now() >= state.expiresAt) { expire(); } };
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('focus', check);
+    return () => {
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('focus', check);
+    };
+  }, [state.expiresAt, expire]);
 
   useEffect(() => {
     const saved = store.loadSession();
@@ -45,7 +64,7 @@ export function useTokenSession({ store, role, roleError }) {
           return;
         }
         arm(saved.expiresAt);
-        setState({ status: 'authenticated', user: data, token: saved.accessToken, expiresAt: saved.expiresAt, notice: null });
+        setState({ ...ANONYMOUS, status: 'authenticated', user: data, token: saved.accessToken, expiresAt: saved.expiresAt });
       })
       .catch((error) => {
         // 401 sudah ditangani handler; server tidak menjawab: tetap anonim tetapi token dipertahankan untuk muat ulang.
@@ -68,7 +87,7 @@ export function useTokenSession({ store, role, roleError }) {
     const expiresAt = Date.now() + Number(data.expires_in) * 1000;
     store.saveSession({ accessToken: data.access_token, expiresAt });
     arm(expiresAt);
-    setState({ status: 'authenticated', user: data.user, token: data.access_token, expiresAt, notice: null });
+    setState({ ...ANONYMOUS, status: 'authenticated', user: data.user, token: data.access_token, expiresAt });
     return data.user;
   }, [store, role, roleError, arm]);
 

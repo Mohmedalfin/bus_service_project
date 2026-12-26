@@ -9,7 +9,7 @@ const SessionContext = createContext(null);
 const NOT_CUSTOMER = new ApiError({ status: 403, code: 'NOT_CUSTOMER_ACCOUNT', message: 'Akun ini bukan akun pelanggan.' });
 
 export function SessionProvider({ children }) {
-  const { status, user, token, notice, login, logout, patchUser } = useTokenSession({ store, role: 'CUSTOMER', roleError: NOT_CUSTOMER });
+  const { status, user, token, notice, expired, login, logout, patchUser } = useTokenSession({ store, role: 'CUSTOMER', roleError: NOT_CUSTOMER });
 
   // Register tidak mengembalikan token (PRD-05 §5); setelah akun dibuat, masuk otomatis.
   const register = useCallback(async (fields, idempotencyKey) => {
@@ -24,7 +24,7 @@ export function SessionProvider({ children }) {
     return data;
   }, [token, patchUser]);
 
-  const value = useMemo(() => ({ status, user, token, notice, login, register, logout, updateProfile }), [status, user, token, notice, login, register, logout, updateProfile]);
+  const value = useMemo(() => ({ status, user, token, notice, expired, login, register, logout, updateProfile }), [status, user, token, notice, expired, login, register, logout, updateProfile]);
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 

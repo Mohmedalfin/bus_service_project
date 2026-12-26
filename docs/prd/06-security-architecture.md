@@ -32,7 +32,7 @@ Sistem menjual perjalanan bus/travel terjadwal yang ditetapkan admin. Pelanggan 
 
 | ID | Keputusan usulan | Alasan / batasan |
 |---|---|---|
-| SEC-D01 | Access JWT RS256, 15 menit, tanpa refresh token/session | Auth stateless; tidak perlu revisi tabel User; login ulang setelah expiry |
+| SEC-D01 | Access JWT RS256, 8 jam (DEC-040; semula 15 menit), tanpa refresh token/session | Auth stateless; tidak perlu revisi tabel User; login ulang setelah expiry |
 | SEC-D02 | Argon2id m=19456 KiB, t=2, p=1; salt random 16 byte, hash 32 byte | Minimum baseline OWASP; benchmark pada mesin target |
 | SEC-D03 | Internal service assertions RS256 per service, TTL maks. 60 detik | Pemisahan kredensial per caller; bukan satu master secret |
 | SEC-D04 | Delegated actor assertion + verifikasi JWT asli untuk request interaktif | Bind actor ke request dan service caller; tidak percaya header role arbitrer |
@@ -403,7 +403,7 @@ sequenceDiagram
 | `MIDTRANS_MERCHANT_ID`, `MIDTRANS_CLIENT_KEY` | Payment as needed | Integration config, no private key exposed |
 | `CHECKOUT_ENCRYPTION_KEYS_FILE`, `CHECKOUT_ACTIVE_KEY_ID` | Payment | AES key ring outside DB/repo |
 | `ALLOWED_ORIGINS`, `TRUSTED_PROXY` | Gateway | Explicit ingress/CORS configuration |
-| `ACCESS_JWT_TTL_SECONDS`, `SERVICE_ASSERTION_TTL_SECONDS` | Respective signers/verifiers | Defaults 900/60; validate upper bounds |
+| `ACCESS_JWT_TTL_SECONDS`, `SERVICE_ASSERTION_TTL_SECONDS` | Respective signers/verifiers | Defaults 28800/60 (JWT boleh diperpendek sampai 900); validate upper bounds |
 
 Names proposed for Phase 00; align with existing `.env.example`, no duplicate settings. Key registry public keys not secret but integrity critical, read-only verified config; private key files outside repo restricted to process owner (POSIX 0600 or Windows ACL equivalent). `.env.example` placeholders only; `.env`, `.env.*` secret variants, key directories and real Postman environments ignored with explicit exception for examples. Do not use one root `.env` loaded by all apps containing all credentials. Startup validates required config for enabled components, allowed sandbox hosts, key types/lengths and matching kid, DB/schema; fail fast without printing values. Health readiness must not leak env. Test-only generated keys distinct from runtime. Rotation checklist: inventory key owners, deploy new trust, verify readiness, switch, remove expired/compromised key, verify old key rejected, document safe metadata. Never commit or transmit real keys in chat. If exposed, rotate/revoke, assess logs/Git history and dependent data; deleting file alone insufficient.
 

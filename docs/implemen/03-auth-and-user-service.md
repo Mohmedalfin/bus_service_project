@@ -33,7 +33,7 @@ Hasil fase ini adalah registrasi pelanggan, login ketiga role, profil sendiri, p
 | AU-D01 | Single role per account: CUSTOMER, ADMIN, OPERATOR | PRD-02/04 |
 | AU-D02 | Public register creates ACTIVE CUSTOMER; initial ADMIN via controlled seed/CLI | PRD-02/05 |
 | AU-D03 | Argon2id m=19456 KiB, t=2, p=1, hashLength=32 | PRD-06; benchmark |
-| AU-D04 | RS256 access JWT, 900 s, <=5 s tolerance; no refresh/session store | PRD-06 |
+| AU-D04 | RS256 access JWT, 28800 s (DEC-040; semula 900 s), <=5 s tolerance; no refresh/session store | PRD-06 |
 | AU-D05 | Signed service/actor JWS <=60 s, per-caller keys, exact scope and request binding | PRD-06 |
 | AU-D06 | Login 5/min/account at User, 10/min/IP at Gateway; max 4 concurrent hashes at User | PRD-06; bounded memory |
 | AU-D07 | Durable account operation receipt in existing account_operations, no password digest | PRD-04/05 |
@@ -323,7 +323,7 @@ Names below reuse PRD-06 and Phase 00–02; audit actual names, do not silently 
 | ACCESS_JWT_PUBLIC_KEYS_FILE | Gateway, User, other verifiers | Local known kid→public PEM mapping |
 | SERVICE_SIGNING_KEY_FILE, SERVICE_SIGNING_KID | Auth and authorized future callers | Separate service key per caller |
 | SERVICE_TRUST_REGISTRY_FILE | User | Caller/kid and scope allowlist |
-| ACCESS_JWT_TTL_SECONDS | Auth/verifiers as needed | 900 per contract |
+| ACCESS_JWT_TTL_SECONDS | Auth/verifiers as needed | 28800 (DEC-040), minimal 900 |
 | SERVICE_ASSERTION_TTL_SECONDS | Callers/verifiers | <=60 |
 | USER_SERVICE_URL | Auth | Fixed loopback User origin, no URL from client |
 | INTERNAL_HTTP_TIMEOUT_MS | Auth | Approved default 3000, benchmark |

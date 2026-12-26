@@ -5,7 +5,7 @@ const { AppError } = require('../errors');
 const ACCESS_JWT_ISSUER = 'travel-booking-auth';
 const ACCESS_JWT_AUDIENCE = 'travel-booking-api';
 const ACCESS_JWT_TYP = 'at+jwt';
-const ACCESS_JWT_TTL_SECONDS = 900;
+const ACCESS_JWT_TTL_SECONDS = 8 * 60 * 60; // masa berlaku bawaan sekaligus batas atas (DEC-040)
 const MAX_BEARER_BYTES = 4096;
 const DEFAULT_CLOCK_TOLERANCE_SECONDS = 5;
 const ALLOWED_ROLES = Object.freeze(['CUSTOMER', 'ADMIN', 'OPERATOR']);
@@ -53,7 +53,7 @@ function verifyAccessJwt(token, {
   keyRing,
   nowSeconds = Math.floor(Date.now() / 1000),
   clockToleranceSeconds = DEFAULT_CLOCK_TOLERANCE_SECONDS,
-  expectedTtlSeconds = ACCESS_JWT_TTL_SECONDS
+  maxTtlSeconds = ACCESS_JWT_TTL_SECONDS
 } = {}) {
   if (!keyRing || typeof keyRing.getKey !== 'function') {
     throw new AppError({
@@ -112,7 +112,7 @@ function verifyAccessJwt(token, {
   if (payload.nbf < payload.iat || payload.exp <= payload.nbf) {
     throw invalidTokenError();
   }
-  if (payload.exp - payload.iat !== expectedTtlSeconds) {
+  if (payload.exp - payload.iat > maxTtlSeconds) {
     throw invalidTokenError();
   }
 

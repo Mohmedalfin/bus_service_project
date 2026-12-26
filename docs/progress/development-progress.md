@@ -356,3 +356,14 @@ Status: READY_FOR_REVIEW (DEC-039).
 - Uji: admin 143/143, pelanggan 187/187, backend 75/75; ESLint dan kedua build PASS. axe pada layar yang berubah: 84 tampilan 0 pelanggaran. Audit A01, A02, A03, dan A04 diulang: hanya sel kalender 320 px yang sudah dicatat (DEC-038 butir 6).
 - Alur A01, A02, dan A05 ke backend nyata diulang sebelum perbaikan lebar layar terakhir (hanya CSS): 48/48 PASS.
 - NOT RUN: browser selain Chromium, perangkat nyata.
+
+### Sesi 8 jam dan halaman Masuk - 2026-12-26
+
+Status: READY_FOR_REVIEW (DEC-040).
+
+- Uji: backend 76/76, database 18/18, admin 145/145, pelanggan 188/188, `packages/ui` 58/58; ESLint dan kedua build PASS.
+- Backend nyata, jam browser dimajukan: 7 jam 57 menit masih masuk; lewat 8 jam langsung ke Masuk dengan isian kosong (admin dan pelanggan). Alur lengkap 14/14 PASS, alur pelanggan 22/22 PASS (Midtrans tiruan).
+- Isian otomatis diuji di Chromium dengan kata sandi tersimpan: formulir pembanding terisi, Masuk admin, Masuk pelanggan, dan Daftar tetap kosong.
+- axe pada Masuk dan Daftar: 12 tampilan 0 pelanggaran.
+- Satu contoh token kedaluwarsa di uji Aggregation disesuaikan karena umurnya (2000 detik) masih berlaku dengan masa 8 jam.
+- NOT RUN: browser selain Chromium, perangkat nyata, menunggu 8 jam sebenarnya.

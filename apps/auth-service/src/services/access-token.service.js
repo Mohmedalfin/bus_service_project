@@ -1,6 +1,6 @@
-const { AppError, ALLOWED_ROLES, UUID_V4_REGEX, signAccessJwt } = require('@travel-booking/shared-utils');
+const { ACCESS_JWT_TTL_SECONDS, AppError, ALLOWED_ROLES, UUID_V4_REGEX, signAccessJwt } = require('@travel-booking/shared-utils');
 
-function createAccessTokenService({ accessSigningKey, ttlSeconds = 900 }) {
+function createAccessTokenService({ accessSigningKey, ttlSeconds = ACCESS_JWT_TTL_SECONDS }) {
   function issueAccessToken(user) {
     if (!accessSigningKey) {
       throw new AppError({

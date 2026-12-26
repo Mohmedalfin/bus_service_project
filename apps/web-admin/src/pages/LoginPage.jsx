@@ -39,8 +39,8 @@ export function LoginPage() {
         <h1 className="title">Masuk sebagai <b>Admin</b></h1>
         {notice && !formError && <Alert tone="wait" role="status">{notice}</Alert>}
         <form className="form" {...formProps}>
-          <TextField id="login-email" label="Email" icon="mail" type="email" autoComplete="username" inputMode="email" maxLength={254} {...bind('email')} />
-          <TextField id="login-password" label="Kata sandi" icon="lock" type="password" autoComplete="current-password" maxLength={512} {...bind('password')} />
+          <TextField id="login-email" label="Email" icon="mail" type="email" autoComplete="username" inputMode="email" maxLength={254} manualFill {...bind('email')} />
+          <TextField id="login-password" label="Kata sandi" icon="lock" type="password" autoComplete="current-password" maxLength={512} manualFill {...bind('password')} />
           {formError && <Alert tone="bad" role="alert">{formError}</Alert>}
           <Button type="submit" block loading={pending}>{pending ? 'Memproses…' : 'Masuk'}</Button>
         </form>

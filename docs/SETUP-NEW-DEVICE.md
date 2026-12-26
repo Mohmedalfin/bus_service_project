@@ -253,6 +253,7 @@ npm run admin:dev
 | `Access denied for user 'root'@'127.0.0.1'` saat `db:provision` | Password root MySQL tidak kosong | Set `$env:DB_PROVISION_PASSWORD="..."` sebelum menjalankan `npm run db:provision` |
 | `EADDRINUSE` pada port `3000–3008` | Ada proses Node/service lain memakai port tersebut | Hentikan proses lama (`Get-NetTCPConnection -LocalPort 3000`) atau tutup terminal `start:all` sebelumnya |
 | `Invalid configuration for DB_NAME` | Salah nama schema di `.env` | Pastikan `DB_NAME` cocok dengan pemiliknya (`user_db`, `transport_db`, `booking_db`, `payment_db`, `ticket_db`) |
+| Sesi masih habis setelah 15 menit | `apps/auth-service/.env` dibuat sebelum DEC-040 | Ubah `ACCESS_JWT_TTL_SECONDS` menjadi `28800`, lalu jalankan ulang seluruh service |
 | `/health/ready` mengembalikan `503` | File key di `keys/` atau `.env` belum lengkap | Jalankan `npm run keys:dev` dan pastikan seluruh path file key & kredensial DB di `.env` sudah terisi benar |
 | Error `argon2` native binary saat `npm ci` | Versi Node.js berbeda drastis dari target prebuilt | Gunakan Node.js LTS `18.x` / `20.x` (sesuai `.nvmrc`) lalu jalankan ulang `npm ci` |
 

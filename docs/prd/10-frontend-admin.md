@@ -62,7 +62,7 @@ Konsol untuk satu peran, **ADMIN**: menyusun jadwal, menjaga armada, rute, dan p
 | AD-11 | Setiap pembuatan petugas mengirim `Idempotency-Key`; kunci yang sama dipakai saat mencoba ulang. Kata sandi awal tidak disimpan atau dicatat. |
 | AD-12 | Waktu WIB dan uang rupiah bulat. Pesan 401, 403, 409, 429, dan 503 mengikuti pola aplikasi pelanggan. |
 | AD-13 | Panel detail dan dialog dapat ditutup dengan Escape, fokus kembali ke pemicunya, dan target sentuh minimal 44 px. Pengecualian: sel kalender pada layar 320 px (DEC-038). |
-| AD-22 | Dua menit sebelum sesi berakhir, admin diingatkan untuk menyimpan. Sesi tetap 15 menit dan tidak dapat diperpanjang (PRD-06). |
+| AD-22 | Dua menit sebelum sesi berakhir, admin diingatkan untuk menyimpan. Sesi berlaku 8 jam dan tidak dapat diperpanjang (PRD-06, DEC-040). Saat habis, konsol langsung ke halaman Masuk. |
 | AD-23 | Bila server mati saat halaman dimuat ulang, layar Masuk menyebutkan alasannya dan sesi tidak dibuang. |
 | AD-24 | Setiap layar dapat dipakai dengan papan ketik saja, mulai dari tautan "Langsung ke isi", dan tetap terbaca pada mode kontras tinggi serta saat jarak teks diperlebar. |
 | AD-25 | Kartu yang berdampingan sama tinggi, juga saat kosong atau gagal dimuat (DEC-039). |
@@ -104,7 +104,7 @@ Konsol untuk satu peran, **ADMIN**: menyusun jadwal, menjaga armada, rute, dan p
 ## 6. Keamanan
 
 - Pemeriksaan peran di UI hanya untuk kenyamanan. Otorisasi tetap di service pemilik data.
-- Token di `sessionStorage` dengan kunci terpisah dari aplikasi pelanggan; tidak di URL atau log. Sesi 15 menit tanpa refresh token.
+- Token di `sessionStorage` dengan kunci terpisah dari aplikasi pelanggan; tidak di URL atau log. Sesi 8 jam tanpa refresh token. Isian Masuk tidak diisi otomatis oleh browser saat halaman dibuka (DEC-040).
 - QR dan kontak pelanggan tidak ditampilkan, karena API admin memang tidak mengirimkannya.
 
 ## 7. Yang belum tersedia di backend

@@ -125,6 +125,30 @@ describe('perlindungan rute', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Sesi Anda berakhir');
     expect(sessionStorage.length).toBe(0);
   });
+
+  it('perangkat tidur melewati batas sesi: begitu halaman dilihat lagi langsung ke Masuk', async () => {
+    save(60000);
+    mockFetch(signedIn);
+    open('/armada');
+    await screen.findByRole('heading', { level: 1, name: 'Armada' });
+    const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61000);
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    later.mockRestore();
+    expect(await loginHeading()).toBeInTheDocument();
+  });
+
+  it('isian masuk terkunci sampai disentuh supaya browser tidak mengisinya sendiri', async () => {
+    mockFetch(signedIn);
+    open('/masuk');
+    await loginHeading();
+    for (const label of ['Email', 'Kata sandi']) {
+      const input = screen.getByLabelText(label);
+      expect(input).toHaveValue('');
+      expect(input).toHaveAttribute('readonly');
+      await userEvent.click(input);
+      expect(input).not.toHaveAttribute('readonly');
+    }
+  });
 });
 
 describe('rangka', () => {

@@ -4,8 +4,12 @@ import { Icon } from './Icon.jsx';
 /**
  * Field teks dengan label mengambang. Label berpindah lewat CSS (:focus / :not(:placeholder-shown) / :autofill),
  * jadi tetap benar untuk nilai awal dan pengisian otomatis browser. `error` menggantikan `hint` di baris yang sama.
+ * `manualFill`: terkunci sampai disentuh, karena browser mengisi kata sandi tersimpan saat halaman dibuka dan
+ * mengabaikan autocomplete="off". Pengelola kata sandi tetap dapat dipilih setelah isian disentuh.
  */
-export function TextField({ id, label, icon, error, hint, hintTone, type = 'text', className = '', ...input }) {
+export function TextField({ id, label, icon, error, hint, hintTone, type = 'text', className = '', manualFill = false, onFocus, ...input }) {
+  const [locked, setLocked] = useState(manualFill);
+  const unlock = () => setLocked(false);
   const [revealed, setRevealed] = useState(false);
   const secret = type === 'password';
   const message = error || hint;
@@ -15,7 +19,7 @@ export function TextField({ id, label, icon, error, hint, hintTone, type = 'text
       <div className="tf-box">
         {icon && <Icon name={icon} />}
         <div className="tf-control">
-          <input id={id} type={secret && revealed ? 'text' : type} placeholder=" " aria-invalid={error ? 'true' : undefined} aria-describedby={message ? messageId : undefined} {...input} />
+          <input id={id} type={secret && revealed ? 'text' : type} placeholder=" " aria-invalid={error ? 'true' : undefined} aria-describedby={message ? messageId : undefined} readOnly={locked} onPointerDown={unlock} onFocus={(event) => { unlock(); onFocus?.(event); }} {...input} />
           <label htmlFor={id}>{label}</label>
         </div>
         {secret && (

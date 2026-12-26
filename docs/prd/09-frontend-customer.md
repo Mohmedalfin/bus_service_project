@@ -52,7 +52,7 @@ Membangun antarmuka **pelanggan** yang menjalankan alur: masuk/daftar → cari p
 
 ## 4. Aturan keamanan frontend
 
-- Token akses JWT RS256 berlaku 15 menit, tanpa refresh token. Karena pembayaran mengarahkan keluar SPA dan kembali, token disimpan di `sessionStorage` (usulan, lihat D-F03); tidak di `localStorage`, tidak di URL, tidak di log.
+- Token akses JWT RS256 berlaku 8 jam (DEC-040), tanpa refresh token. Karena pembayaran mengarahkan keluar SPA dan kembali, token disimpan di `sessionStorage` (usulan, lihat D-F03); tidak di `localStorage`, tidak di URL, tidak di log.
 - Saat 401, hapus token dan arahkan ke login dengan pengembalian ke halaman sebelumnya.
 - Tidak ada secret di bundle. `VITE_API_BASE_URL`, `VITE_CHECKOUT_HOSTS` dan `VITE_MIDTRANS_CLIENT_KEY` adalah konfigurasi publik. Server key/signature secret tidak boleh disalin ke frontend. Snap token hanya dalam memori selama checkout, tidak di URL aplikasi/storage/log.
 - Render hanya teks (tanpa `dangerouslySetInnerHTML`); validasi input di klien bersifat bantu, kebenaran tetap di server.

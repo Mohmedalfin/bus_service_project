@@ -23,7 +23,7 @@ Masuk memakai akun ADMIN dari `npm run db:seed`. Akun pelanggan dan petugas dito
 - `src/lib/schedule.js` — hitungan papan, bentrok, kota terakhir armada, dan waktu WIB.
 - `src/lib/report.js` dan `src/api/reports.js` — periode, jumlah, pembagian halaman, dan pengambilan data laporan. PDF dicetak dari elemen pratinjau yang sama (`components/ReportPaper.jsx`, `styles/report.css`).
 - `src/layout/` — `AdminShell` (penjaga sesi dan rangka), `Sidebar`, pengingat sesi, konfirmasi keluar. Sidebar penuh mulai 1100 px, rel ikon 768–1099 px, laci di bawah 768 px.
-- `src/session/` — sesi khusus ADMIN di `sessionStorage` dengan kunci `tb.admin-session.v1`, berlaku 15 menit tanpa refresh token.
+- `src/session/` — sesi khusus ADMIN di `sessionStorage` dengan kunci `tb.admin-session.v1`, berlaku 8 jam tanpa refresh token.
 - Komponen, klien API, dan token berasal dari [`packages/ui`](../../packages/ui/README.md).
 
 Pemeriksaan peran di sini hanya untuk kenyamanan; otorisasi sebenarnya dilakukan setiap service.

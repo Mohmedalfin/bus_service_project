@@ -20,4 +20,4 @@ export function mockFetch(handler) {
 }
 
 // Jawaban PUB-02 untuk seorang pengguna.
-export const loginData = (user) => ({ access_token: 'tok.en.value', token_type: 'Bearer', expires_in: 900, user });
+export const loginData = (user) => ({ access_token: 'tok.en.value', token_type: 'Bearer', expires_in: 28800, user });
