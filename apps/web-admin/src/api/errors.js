@@ -15,6 +15,7 @@ export const { describeError, fieldErrors } = createErrorMessages({
     SAVE_BLOCKED: 'Jadwal belum dapat disimpan. Pastikan armada dan rutenya masih aktif.',
     PUBLISH_BLOCKED: 'Jadwal belum memenuhi syarat terbit. Pastikan armada dan rute aktif, dan waktu berangkat lebih dari 15 menit lagi.',
     CANCEL_BLOCKED: 'Jadwal ini tidak dapat dibatalkan karena bukan draf lagi.',
+    REPORT_INCOMPLETE: 'Sebagian data sedang tidak tersedia. Laporan tidak ditampilkan supaya tidak ada angka yang kurang.',
     ASSIGN_BLOCKED: 'Petugas tidak dapat ditugaskan. Akunnya harus aktif dan jadwal belum berangkat.'
   },
   fields: {

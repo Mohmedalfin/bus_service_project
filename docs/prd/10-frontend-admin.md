@@ -3,7 +3,7 @@
 | Metadata | Nilai |
 |---|---|
 | Dokumen | `docs/prd/10-frontend-admin.md` |
-| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00"). A00 APPROVED (2026-12-26 "Setujui A00, mulai A01"); A01 APPROVED (2026-12-26 "lanjut mulai A02"); A02 APPROVED (2026-12-26 "Lanjut mulai A03"); A03 APPROVED (2026-12-26 "Setujui, perbaiki kasus"); A04–A05 NOT_STARTED |
+| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00"). A00 APPROVED (2026-12-26 "Setujui A00, mulai A01"); A01 APPROVED (2026-12-26 "lanjut mulai A02"); A02 APPROVED (2026-12-26 "Lanjut mulai A03"); A03 APPROVED (2026-12-26 "Setujui, perbaiki kasus"); A04 READY_FOR_REVIEW; A05 NOT_STARTED |
 | Tanggal | 2026-12-26 |
 | Acuan visual | `docs/mockup/admin/` (9 layar) |
 | Acuan gaya | `docs/frontend/ui-audit-and-design-system.md` (DEC-029) |
@@ -43,7 +43,7 @@ Konsol untuk satu peran, **ADMIN**: menyusun jadwal, menjaga armada, rute, dan p
 | A6 | Pembayaran | `/pembayaran` | PUB-34 sampai PUB-37 | Tab Transaksi dan Kasus, hanya baca |
 | A7 | Armada | `/armada/:id` | PUB-08 sampai PUB-12 | Daftar dan penyunting denah kursi |
 | A8 | Rute, Petugas | `/rute`, `/petugas` | PUB-13 sampai 16; PUB-05 sampai 07 | Tabel dengan dialog tambah, ubah, dan aktif/nonaktif |
-| A9 | Laporan | `/laporan` | PUB-46, PUB-18, PUB-09, PUB-03 | Pilih bulan atau tahun, pratinjau kertas A4, simpan PDF. Rincian di bagian 5 |
+| A9 | Laporan | `/laporan` | PUB-46, PUB-18, PUB-14, PUB-03 | Pilih bulan atau tahun, pratinjau kertas A4, simpan PDF. Rincian di bagian 5 |
 
 ## 4. Kebutuhan fungsional
 
@@ -79,7 +79,7 @@ Konsol untuk satu peran, **ADMIN**: menyusun jadwal, menjaga armada, rute, dan p
 
 | ID | Kebutuhan |
 |---|---|
-| AD-14 | Pratinjau di layar sama persis dengan PDF: A4 tegak, dua halaman, teks dapat dipilih. Nama file `laporan-bulanan-2026-11.pdf` atau `laporan-tahunan-2026.pdf`. |
+| AD-14 | Pratinjau di layar sama persis dengan PDF: A4 tegak, dua halaman (tabel rute atau armada yang panjang berlanjut ke halaman berikutnya, DEC-037), teks dapat dipilih. Nama file `laporan-bulanan-2026-11.pdf` atau `laporan-tahunan-2026.pdf`. |
 | AD-15 | Bila satu saja permintaan gagal atau `partial=true`, laporan tidak ditampilkan dan PDF tidak dapat dibuat. Dokumen yang keluar dari sistem tidak boleh berisi angka yang kurang. |
 | AD-16 | Periode berjalan diberi keterangan di dalam dokumen dan dibandingkan dengan **jumlah hari yang sama** pada periode sebelumnya, misalnya 1–26 Des dengan 1–26 Nov. Bulan yang belum tiba tidak dapat dipilih. |
 | AD-17 | Bila periode pembanding kosong, kolom selisih tidak ditampilkan. Bila periode terpilih kosong, layar menampilkan "Belum ada data" dan PDF nonaktif. |

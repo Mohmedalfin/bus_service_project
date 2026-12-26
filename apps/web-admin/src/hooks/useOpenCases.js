@@ -4,17 +4,15 @@ import { useSession } from '../session/SessionProvider.jsx';
 
 const LIMIT = 100;
 
-// Jumlah kasus yang belum selesai sebagai teks ("2", "99+"), atau null bila tidak ada atau belum diketahui. API tidak
-// memberi jumlah (G-05), jadi barisnya dihitung. Diperiksa lagi saat masuk dan keluar dari layar Pembayaran.
-export function useOpenCases(onPayments) {
+// Kasus yang belum selesai, terbaru dahulu. `label`: jumlahnya sebagai teks ("2", "99+"), atau null bila tidak ada atau
+// belum diketahui; API tidak memberi jumlah (G-05), jadi barisnya dihitung. Dimuat ulang setiap kali `visit` berubah.
+export function useOpenCases(visit) {
   const { token } = useSession();
-  const { data } = useAsync((signal) => Promise.all(['OPEN', 'NEEDS_REVIEW'].map((status) => listCases({ token, signal, page: 1, limit: LIMIT, status }))), [onPayments]);
+  const { data, ...state } = useAsync((signal) => Promise.all(['OPEN', 'NEEDS_REVIEW'].map((status) => listCases({ token, signal, page: 1, limit: LIMIT, status }))), [visit]);
   if (!data) {
-    return null;
+    return { ...state, items: null, label: null };
   }
-  const count = data.reduce((sum, page) => sum + page.data.length, 0);
-  if (count >= LIMIT || data.some((page) => page.hasMore)) {
-    return '99+';
-  }
-  return count ? String(count) : null;
+  const items = data.flatMap((page) => page.data).sort((a, b) => Date.parse(b.detected_at) - Date.parse(a.detected_at));
+  const many = items.length >= LIMIT || data.some((page) => page.hasMore);
+  return { ...state, items, label: many ? '99+' : items.length ? String(items.length) : null };
 }

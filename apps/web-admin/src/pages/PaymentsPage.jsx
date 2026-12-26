@@ -71,7 +71,7 @@ function PaymentPanel({ tabKey, id }) {
   const filter = useListFilter({ statuses: Object.keys(tab.statuses), defaultPeriod: tab.defaultPeriod });
   const { status, dates } = filter;
   const list = usePagedList((options) => tab.load({ ...options, ...toInstants(dates), status }), [dates.from, dates.to, status]);
-  const { openCases } = useOutletContext();
+  const { cases: { label: openCases } } = useOutletContext();
   return (
     <>
       <div className="toolbar">

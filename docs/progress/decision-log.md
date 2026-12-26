@@ -126,9 +126,21 @@ Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui, perbaiki kasus"; butir
 
 ### DEC-036 - pesanan bermasalah dilaporkan sebagai kasus (INT-33)
 
-Status: perbaikan APPROVED (instruksi pengguna 2026-12-26 "Setujui, perbaiki kasus"). Rincian di bawah PROPOSED. Kontrak API dan skema database tidak berubah; jenis pekerjaan `RECONCILE_BOOKING` sudah ada di skema tetapi belum dipakai.
+Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui, perbaiki kasus", lalu "Setujui, mulai A04" untuk rinciannya). Kontrak API dan skema database tidak berubah; jenis pekerjaan `RECONCILE_BOOKING` sudah ada di skema tetapi belum dipakai.
 
 1. Pemindaian berkala Booking Service (`RECOVERY_DEADLINE_SCAN_MS`, bawaan 30 detik) mencari pesanan `PAYMENT_EXCEPTION` tanpa `payment_case_id` dan membuat satu pekerjaan per pesanan. Satu jalur ini mencakup semua penyebab dan juga pesanan lama, jadi kasus muncul paling lambat sekitar 32 detik kemudian selama antrean tidak penuh.
 2. Selama Payment Service tidak dapat dihubungi, pekerjaan terus diulang (jeda paling lama 60 detik) dan tidak berhenti pada batas percobaan otomatis, sesuai PRD-05 §14.4. Penolakan pasti berstatus `NEEDS_REVIEW` di `recovery_jobs`.
 3. Kode penolakan Transport `RESERVATION_NOT_HELD` dan `RESERVATION_NOT_FOUND` dilaporkan sebagai `SEAT_OWNERSHIP_LOST` (PRD-02). Kode tanpa padanan, misalnya `PAYMENT_FACT_INVALID`, tidak ditebak dan masuk `NEEDS_REVIEW`.
 4. Menautkan kasus tidak mengubah `updated_at` dan `state_version`, karena keduanya menandai perubahan status pesanan.
+
+### DEC-037 - perilaku A04
+
+Status: PROPOSED. Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
+
+1. Laporan dua halaman untuk operasional biasa, misalnya 5 rute dan 5 armada. Bila rute atau armadanya banyak, tabel berlanjut ke halaman berikutnya tanpa memotong baris, dan baris Jumlah hanya di bagian terakhir. Tidak ada baris yang disembunyikan (AD-14 diperjelas).
+2. Kode rute diambil dari PUB-14 karena PUB-18 tidak memuatnya. Kode membedakan dua rute dengan kota yang sama. Bila permintaan ini gagal, laporan dianggap belum lengkap (AD-15).
+3. Laporan dibuka pada bulan terakhir yang sudah selesai. Periode tersimpan di alamat (`?bulan=2026-11`, `?tahun=2026`); tahun paling awal 2020.
+4. Kasus terbuka dan pembayaran tanpa waktu pasti adalah keadaan saat laporan dibuat, jadi tidak dijumlahkan antarhari.
+5. Laporan periode yang sudah berakhir disimpan bersama jam pembuatannya. Tombol muat ulang membuatnya lagi, karena check-in atau pembayaran dapat tercatat belakangan.
+6. "Perlu ditangani" memuat draf yang berangkat dalam 36 jam dan tiga kasus terbaru, lalu tautan ke semua kasus. Kasus belum dapat ditutup (G-01), jadi tanpa batas ini daftarnya akan terus memanjang.
+7. "Kursi terjual" diberi keterangan "Menurut waktu berangkat". Mockup menulis jumlah jadwal, tetapi angka itu di PUB-46 ikut menghitung draf dan jadwal batal.

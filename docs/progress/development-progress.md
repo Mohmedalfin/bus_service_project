@@ -315,10 +315,22 @@ Status: APPROVED (DEC-035; instruksi pengguna 2026-12-26 "Setujui, perbaiki kasu
 
 ### Kasus pembayaran dari pesanan bermasalah (INT-33) - 2026-12-26
 
-Status: READY_FOR_REVIEW (DEC-036).
+Status: APPROVED (DEC-036; instruksi pengguna 2026-12-26 "Setujui, mulai A04").
 
 - Booking Service kini melaporkan setiap pesanan `PAYMENT_EXCEPTION` ke Payment Service. Keterangan sementara di tab Kasus dihapus.
 - Uji integrasi fase 06 diperluas dengan MySQL nyata: bayar setelah dibatalkan, dua pemindai bersamaan (satu pekerjaan), Payment mati selama 10 percobaan, lalu pulih; pekerjaan yang diulang menghasilkan kasus yang sama. PASS.
 - Uji unit baru: pemetaan alasan, bukti tidak lengkap, dan penolakan pasti. Backend 75/75, database 18/18, admin 96/96, ESLint dan build admin PASS.
 - Browser dengan backend nyata dan penyedia pembayaran tiruan lokal: 15/15 PASS. Tiga pesanan bermasalah lama di database lokal ikut mendapat kasus.
 - NOT RUN: Midtrans Sandbox sungguhan. Suite pelanggan dan `packages/ui` tidak diulang karena kodenya tidak berubah.
+
+### A04 Ringkasan dan Laporan PDF - 2026-12-26
+
+Status: READY_FOR_REVIEW (DEC-037). A05 NOT_STARTED.
+
+- Hasil: `/` (angka hari ini, 7, atau 30 hari; keberangkatan hari ini; hal yang perlu ditangani; status pesanan) dan `/laporan` (bulanan atau tahunan, pratinjau A4, simpan PDF lewat dialog cetak browser). Layar "belum tersedia" dihapus karena semua menu sudah dibuat.
+- Backend nyata + MySQL lewat browser: 17/17 PASS. Angka Ringkasan, jumlah dan setiap minggu pada laporan, laporan tahunan, serta kinerja rute dan armada dibandingkan dengan hitungan SQL terpisah. Saat Payment Service dimatikan, Ringkasan menulis "Tidak tersedia" dan laporan tidak ditampilkan.
+- PDF dari Chromium: A4, jumlah halaman sama dengan pratinjau, teks dapat dipilih, tanpa email atau nomor telepon. Contoh 5 rute dan 5 armada: 2 halaman. Database lokal dengan ratusan rute dan armada uji: 17 halaman, semua baris tercetak.
+- Uji: admin 139/139, `packages/ui` 58/58, pelanggan 185/185, backend 75/75. ESLint dan kedua build PASS.
+- axe WCAG 2.1 A/AA + praktik baik, luapan, bilah gulir horizontal, target sentuh 44 px, dan isi kertas yang terpotong: 64 tampilan (320 sampai 1440 px) 0 temuan.
+- Batasan: laporan bulanan butuh sekitar 33 permintaan. Membuka tiga atau empat bulan berbeda dalam satu menit dapat terkena batas 120 permintaan/menit di Gateway; layar menampilkan pesan tunggu.
+- NOT RUN: dialog cetak sungguhan (nama file diuji lewat judul dokumen), browser selain Chromium, perangkat nyata, pembaca layar. Suite database tidak diulang karena backend tidak berubah.

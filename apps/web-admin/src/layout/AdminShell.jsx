@@ -7,11 +7,13 @@ import { useSession } from '../session/SessionProvider.jsx';
 import { LogoutDialog } from './LogoutDialog.jsx';
 import { SidebarContent } from './Sidebar.jsx';
 
+const CASE_VIEWS = ['/', '/pembayaran'];
+
 function Shell() {
   const { user } = useSession();
   const { pathname } = useLocation();
   const view = viewOf(pathname);
-  const openCases = useOpenCases(view === '/pembayaran');
+  const cases = useOpenCases(CASE_VIEWS.includes(view) ? view : ''); // diperiksa lagi saat masuk dan keluar dari layar yang menampilkannya
   const navigationType = useNavigationType();
   const wide = useIsWide();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -54,7 +56,7 @@ function Shell() {
           <Link className="side-brand" to="/">
             <Brand /><b className="brand brand-short" aria-hidden="true">{BRAND.lead[0]}<span>{BRAND.accent[0]}</span></b>
           </Link>
-          <SidebarContent pathname={pathname} openCases={openCases} onLogout={askLogout} />
+          <SidebarContent pathname={pathname} openCases={cases.label} onLogout={askLogout} />
         </aside>
       ) : (
         <header className="topbar">
@@ -63,10 +65,10 @@ function Shell() {
           <span className="avatar" aria-hidden="true">{initials(user.full_name)}</span>
         </header>
       )}
-      <main className="app-main main" ref={mainRef} tabIndex={-1}><Outlet context={{ openCases }} /></main>
+      <main className="app-main main" ref={mainRef} tabIndex={-1}><Outlet context={{ cases }} /></main>
       {!wide && (
         <Dialog open={menuOpen} onClose={() => setMenuOpen(false)} title={<><Brand /><span className="sr-only">, menu</span></>} className="dialog-menu">
-          <SidebarContent pathname={pathname} openCases={openCases} onNavigate={() => setMenuOpen(false)} onLogout={askLogout} />
+          <SidebarContent pathname={pathname} openCases={cases.label} onNavigate={() => setMenuOpen(false)} onLogout={askLogout} />
         </Dialog>
       )}
       <LogoutDialog open={leaving} onClose={() => setLeaving(false)} />

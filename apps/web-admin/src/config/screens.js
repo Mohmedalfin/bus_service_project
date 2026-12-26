@@ -1,14 +1,13 @@
 import { BRAND } from '@travel-booking/ui';
 
-// Menu dan rute konsol (PRD-10 §3). `phase` hanya ada pada layar yang belum dibuat (tahap PRD-10 §9);
-// layar itu menampilkan pemberitahuan, bukan data tiruan. `drawer`: rincian dibuka sebagai panel di atas daftarnya.
+// Menu dan rute konsol (PRD-10 §3). `drawer`: rincian dibuka sebagai panel di atas daftarnya.
 export const MENU = Object.freeze([
   {
     group: 'Operasional',
     items: [
-      { path: '/', label: 'Ringkasan', icon: 'home', phase: 'A04', about: 'Keberangkatan hari ini, penjualan per periode, dan hal yang perlu ditangani.' },
+      { path: '/', label: 'Ringkasan', icon: 'home' },
       { path: '/jadwal', label: 'Jadwal', icon: 'cal' },
-      { path: '/laporan', label: 'Laporan', icon: 'report', phase: 'A04', about: 'Laporan bulanan dan tahunan yang dapat disimpan sebagai PDF.' }
+      { path: '/laporan', label: 'Laporan', icon: 'report' }
     ]
   },
   {

@@ -6,6 +6,7 @@ import { fail, loginData, mockFetch, mockMatchMedia, ok } from '@travel-booking/
 import { App } from './App.jsx';
 import { SCREENS } from './config/screens.js';
 import { SessionProvider } from './session/SessionProvider.jsx';
+import { dashboardData } from './testing/dashboard.js';
 
 const KEY = 'tb.admin-session.v1';
 const ADMIN = { id: 'a1', email: 'admin@example.test', full_name: 'Admin Demo', phone: null, role: 'ADMIN', status: 'ACTIVE' };
@@ -15,8 +16,11 @@ function open(path = '/', { wide = true } = {}) {
   mockMatchMedia(true, { wide });
   return render(<MemoryRouter initialEntries={[path]}><SessionProvider><App /></SessionProvider></MemoryRouter>);
 }
-// PUB-03 untuk sesi, daftar kosong untuk layar data dasar (isinya diuji di MasterPages.spec.jsx).
-const signedIn = (url) => (url.includes('/admin/') ? ok([]) : ok(ADMIN));
+// PUB-03 untuk sesi, data kosong untuk isi layar (diuji di spec masing-masing layar).
+function signedIn(url) {
+  if (url.includes('/admin/dashboard')) { return dashboardData(); }
+  return ok(url.includes('/admin/') ? [] : ADMIN);
+}
 const loginHeading = () => screen.findByRole('heading', { level: 1, name: /Masuk sebagai Admin/ });
 async function submit(email = 'admin@example.test', password = 'kata sandi uji') {
   const user = userEvent.setup();
@@ -126,21 +130,14 @@ describe('perlindungan rute', () => {
 describe('rangka', () => {
   beforeEach(() => save());
 
-  it.each(SCREENS)('$label: menu aktif, judul dokumen, dan pemberitahuan jujur bila layarnya belum dibuat', async ({ path, label, phase }) => {
-    const fetchFn = mockFetch(signedIn);
+  it.each(SCREENS)('$label: menu aktif dan judul dokumen', async ({ path, label }) => {
+    mockFetch(signedIn);
     open(path);
     expect(await screen.findByRole('heading', { level: 1, name: label })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Navigasi utama' });
     expect(within(nav).getAllByRole('link')).toHaveLength(8);
     expect(within(nav).getAllByRole('link', { current: 'page' }).map((a) => a.textContent)).toEqual([label]);
     expect(document.title).toBe(`${label} · Admin NusaTrans`);
-    if (phase) {
-      expect(screen.getByText('Layar ini belum tersedia')).toBeInTheDocument();
-      // Jumlah kasus di menu boleh diminta; layarnya sendiri belum meminta data apa pun.
-      expect(fetchFn.mock.calls.map(([url]) => url).filter((url) => !url.startsWith('/api/v1/admin/payment-cases'))).toEqual(['/api/v1/users/me']);
-    } else {
-      expect(screen.queryByText('Layar ini belum tersedia')).not.toBeInTheDocument();
-    }
   });
 
   it('alamat tidak dikenal menampilkan 404 di dalam rangka', async () => {
