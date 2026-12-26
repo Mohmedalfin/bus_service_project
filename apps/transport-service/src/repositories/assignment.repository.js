@@ -45,6 +45,47 @@ async function listActiveBySchedule(conn, { scheduleId, limit, offset }) {
   return rows;
 }
 
+// Tanpa harga dan jumlah penjualan: petugas tidak memerlukannya (PRD-11 §5).
+function toOperatorScheduleDto(row) {
+  return {
+    schedule_id: row.id,
+    origin_city: row.origin_city,
+    destination_city: row.destination_city,
+    boarding_point: row.boarding_point,
+    dropping_point: row.dropping_point,
+    fleet_code: row.fleet_code,
+    fleet_name: row.fleet_name,
+    vehicle_type: row.vehicle_type,
+    departure_at: formatUtcTimestamp(row.departure_at),
+    arrival_at: formatUtcTimestamp(row.arrival_at),
+    status: row.status
+  };
+}
+
+async function listSchedulesByOperator(conn, { operatorId, fromUtc, toUtc, limit, offset }) {
+  const where = ['a.operator_id = ?', 'a.revoked_at IS NULL', "s.status IN ('PUBLISHED', 'DEPARTED', 'COMPLETED')"];
+  const params = [operatorId];
+  if (fromUtc) {
+    where.push('s.departure_at >= ?');
+    params.push(fromUtc);
+  }
+  if (toUtc) {
+    where.push('s.departure_at < ?');
+    params.push(toUtc);
+  }
+  const [rows] = await conn.execute(
+    `SELECT s.id, s.origin_city, s.destination_city, s.boarding_point, s.dropping_point,
+            s.fleet_code, s.fleet_name, s.vehicle_type, s.departure_at, s.arrival_at, s.status
+     FROM operator_assignments a
+     JOIN schedules s ON s.id = a.schedule_id
+     WHERE ${where.join(' AND ')}
+     ORDER BY s.departure_at ASC, s.id ASC
+     LIMIT ? OFFSET ?`,
+    [...params, String(limit + 1), String(offset)]
+  );
+  return rows;
+}
+
 async function insertAssignment(conn, { scheduleId, operatorId, assignedBy, nowUtc }) {
   await conn.execute(
     `INSERT INTO operator_assignments
@@ -80,6 +121,8 @@ module.exports = {
   findPairForUpdate,
   findPair,
   listActiveBySchedule,
+  toOperatorScheduleDto,
+  listSchedulesByOperator,
   insertAssignment,
   reactivateAssignment,
   revokeAssignment

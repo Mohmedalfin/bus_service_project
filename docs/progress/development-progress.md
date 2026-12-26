@@ -379,8 +379,18 @@ Status: READY_FOR_REVIEW (DEC-041).
 
 ### PRD dan mockup aplikasi petugas - 2026-12-26
 
-Status: READY_FOR_REVIEW (DEC-042). Implementasi: NOT_STARTED.
+Status: APPROVED 2026-12-26 (DEC-042).
 
-- PRD-11 (DRAFT) dan mockup `docs/mockup/petugas/`: Masuk, Tugas saya, Pindai, Penumpang, serta lima contoh hasil pindai.
+- PRD-11 dan mockup `docs/mockup/petugas/`: Masuk, Tugas saya, Pindai, Penumpang, serta lima contoh hasil pindai.
 - Mockup dibuka di Chromium pada 320, 360, 390, dan 1440 px: tidak ada luapan ke samping dan tidak ada galat skrip.
 - NOT RUN: axe, kamera sungguhan, perangkat nyata, browser selain Chromium.
+
+### Phase O00 - Masuk dan Tugas saya petugas - 2026-12-26
+
+Status: READY_FOR_REVIEW (DEC-043).
+
+- PUB-48 `GET /operator/schedules` di Transport Service dan Gateway, `apps/web-operator` (port 5175) dengan layar Masuk dan Tugas saya. Database tidak berubah.
+- Uji: backend unit dan kontrak 76/76, database 18/18 (termasuk PUB-48: hanya milik sendiri, tanpa harga, rentang waktu, 400, 401, 403, dan setelah dicabut), rute lewat Gateway 7/7, petugas 11/11, admin 145/145, pelanggan 188/188, `packages/ui` 58/58; ESLint dan ketiga build PASS.
+- Backend nyata lewat browser 8/8 PASS: admin ditolak, draf dan jadwal petugas lain tidak tampil, penugasan baru muncul dalam 30 detik, penugasan dicabut hilang, akun dinonaktifkan ditolak, keluar.
+- axe, luapan, teks terpotong, dan target 44 px pada 6 lebar (320 sampai 1440 px), 36 tampilan: 0 masalah.
+- NOT RUN: browser selain Chromium, perangkat nyata, pembaca layar.

@@ -1,8 +1,7 @@
-import { ApiError, apiRequest } from '@travel-booking/ui';
+import { ApiError, apiRequest, listAll } from '@travel-booking/ui';
 import { dayStart } from '../lib/schedule.js';
 import { buildReport } from '../lib/report.js';
 import { listRoutes } from './masters.js';
-import { listAll } from './resource.js';
 import { listSchedules } from './schedules.js';
 
 // PUB-46. from/to tanggal WIB [from, to).

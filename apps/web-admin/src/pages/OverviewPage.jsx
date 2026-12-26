@@ -1,13 +1,11 @@
 import { Fragment } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import { Alert, Badge, bookingCode, Button, dayDifference, formatRupiah, formatTime, Icon, IconButton, OptionBar, Skeleton, StateMessage, useAsync, wibDateKey } from '@travel-booking/ui';
+import { Alert, Badge, bookingCode, Button, dayDifference, formatRupiah, formatTime, Icon, IconButton, listAll, OptionBar, Skeleton, StateMessage, useAsync, useNow, wibDateKey } from '@travel-booking/ui';
 import { getDashboard } from '../api/reports.js';
-import { listAll } from '../api/resource.js';
 import { listSchedules } from '../api/schedules.js';
 import { PanelFailure } from '../components/PanelFailure.jsx';
 import { BOOKING_STATUS, reasonOf, SCHEDULE_STATUS } from '../config/status.js';
 import { useListFilter } from '../hooks/useListFilter.js';
-import { useNow } from '../hooks/useNow.js';
 import { periodDates } from '../lib/period.js';
 import { DAY_MS, dayStart, filled, shortDateOf } from '../lib/schedule.js';
 import { useSession } from '../session/SessionProvider.jsx';

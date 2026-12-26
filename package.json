@@ -33,6 +33,9 @@
     "admin:dev": "npm run dev --workspace apps/web-admin",
     "admin:build": "npm run build --workspace apps/web-admin",
     "admin:test": "npm run test --workspace apps/web-admin",
+    "operator:dev": "npm run dev --workspace apps/web-operator",
+    "operator:build": "npm run build --workspace apps/web-operator",
+    "operator:test": "npm run test --workspace apps/web-operator",
     "ui:test": "npm run test --workspace packages/ui"
   },
   "devDependencies": {

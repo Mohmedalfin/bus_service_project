@@ -186,10 +186,19 @@ Status: PROPOSED. Dasarnya laporan pengguna 2026-12-26: sudah ada dua pesanan, t
 
 ### DEC-042 - rancangan aplikasi petugas
 
-Status: PROPOSED. Pengguna meminta PRD dan mockup (2026-12-26 "Buat PRD dan mockup"). Isinya belum disetujui dan belum ada kode aplikasi atau backend.
+Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai O00").
 
 1. Aplikasi terpisah `apps/web-operator`, port 5175, dirancang untuk ponsel dahulu (PRD-11).
 2. Satu endpoint baca baru, PUB-48 `GET /operator/schedules`, di Transport Service. Tanpa perubahan database.
 3. Memindai hanya memeriksa; penumpang tercatat naik setelah dikonfirmasi petugas.
 4. Pembaca QR `jsqr` 1.4.0. Cadangannya foto QR, bukan nomor tiket, karena server hanya menerima isi QR.
 5. Teks PRD-05 tentang hasil pindai tidak sah disesuaikan dengan kode (PRD-11 GO-03).
+
+### DEC-043 - perilaku O00
+
+Status: PROPOSED.
+
+1. PUB-48 memakai waktu lengkap pada `from`/`to` seperti PUB-18, bukan tanggal WIB seperti draf PRD-11. Aplikasi mengirim awal hari ini WIB.
+2. Baris tugas belum dapat diklik dan tombol "Mulai pindai" serta jumlah penumpang naik belum tampil, karena layar tujuannya baru dibuat pada O01. Tidak ada tombol yang menuju layar kosong.
+3. Penjaga peran Transport Service dijadikan satu fungsi untuk ADMIN dan OPERATOR; status akun tetap diperiksa ke User Service pada setiap permintaan.
+4. `useForm`, `useNow`, `useLiveRefresh`, dan pengambilan daftar berhalaman dipindah dari `web-admin` ke `packages/ui` karena kini dipakai dua aplikasi. Tidak ada pustaka baru pada O00.

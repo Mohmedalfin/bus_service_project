@@ -1,9 +1,8 @@
 import { useSearchParams } from 'react-router-dom';
-import { Button, formatTime, IconButton, OptionBar, Skeleton, StateMessage, useAsync, wibDateKey } from '@travel-booking/ui';
+import { Button, formatTime, IconButton, OptionBar, Skeleton, StateMessage, useAsync, useNow, wibDateKey } from '@travel-booking/ui';
 import { describeError } from '../api/errors.js';
 import { forgetReport, loadReport } from '../api/reports.js';
 import { layoutPages, ReportPaper } from '../components/ReportPaper.jsx';
-import { useNow } from '../hooks/useNow.js';
 import { FIRST_YEAR, MONTHS, moveSelection, planReport, readSelection, toParams } from '../lib/report.js';
 import { useSession } from '../session/SessionProvider.jsx';
 

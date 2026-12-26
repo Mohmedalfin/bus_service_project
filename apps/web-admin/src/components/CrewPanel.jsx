@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { Alert, Button, IconButton, initials, Select, Skeleton, useAsync, useToast } from '@travel-booking/ui';
+import { Alert, Button, IconButton, initials, listAll, Select, Skeleton, useAsync, useToast } from '@travel-booking/ui';
 import { describeError } from '../api/errors.js';
 import { listOperators } from '../api/masters.js';
-import { listAll } from '../api/resource.js';
 import { assignOperator, listAssignments, releaseOperator } from '../api/schedules.js';
 import { useSession } from '../session/SessionProvider.jsx';
 import { PanelFailure } from './PanelFailure.jsx';

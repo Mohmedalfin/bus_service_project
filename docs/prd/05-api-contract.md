@@ -24,7 +24,7 @@ Kontrak menggunakan nama `snake_case` sesuai model data, JSON UTF-8, UTC ISO 860
 | Gateway | 3000 | `/health/live` (di luar versi) | — |
 | Auth | 3001 | `/auth` | — |
 | User | 3002 | `/users/me`, `/admin/users` | user_db |
-| Transport | 3003 | `/admin/fleets`, `/admin/routes`, `/admin/schedules` | transport_db |
+| Transport | 3003 | `/admin/fleets`, `/admin/routes`, `/admin/schedules`, `/operator/schedules` | transport_db |
 | Booking | 3004 | `/bookings` (create, status, cancel) | booking_db |
 | Payment | 3005 | `/bookings/:booking_id/payment`, `/admin/payments`, `/admin/payment-cases`, `/webhooks/midtrans` | payment_db |
 | Ticket | 3006 | `/tickets`, `/bookings/:booking_id/tickets` | ticket_db |
@@ -283,7 +283,7 @@ All routes owner Payment. Gateway allowlist includes `/admin/payment-cases` in a
 | PUB-41 | POST `/operator/tickets/validate` | Validation | O assigned | ScanInput | 200 ValidationResult |
 | PUB-42 | POST `/operator/tickets/check-in` | Validation | O assigned | ScanInput + UUID key | 200 CheckinReceipt |
 
-Ticket list must verify booking owner even if no tickets issued yet; get Booking issuance eligibility/status read projection. Empty tickets list with PENDING/RETRY_REQUIRED is explicit, not evidence of payment failure. A confirmed booking still needs issuance; no public issuance command. Admin reads non-QR ticket summary via aggregation/manifest policies only, no customer QR by default. QR opaque random value (PRD-06 sets cryptographic/at-rest implementation); JSON is deliverable, PDF not required. `ScanInput` `{schedule_id:Id,qr_code:string}`; canonical 43-character unpadded base64url decoding to 32 bytes, exact case-sensitive opaque string, never log or put in URL. Validate read-only after operator active and assigned verification. 200 ValidationResult `{valid:boolean,reason_code:string|null,ticket:ManifestItem|null,checked_at:Ts}`; unknown QR, wrong schedule, used, invalid state, outside time window yield valid false and minimum reason only (no passenger details on invalid); forbidden operator 403; upstream error 503/504, not valid false. Check-in repeats all guards at Ticket authority, atomic conditional update and checkins insert. `CheckinReceipt {operation_id,ticket_id,schedule_id,ticket_number,status:"USED",checked_in_at}`. Independent repeat after used -> 409 TICKET_ALREADY_USED. Same UUID key authorized replay returns original receipt even after departure; no new check-in; recheck current identity/assignment before exposing receipt. Validation service must not persist a second check-in ledger. Timeout unknown -> retry same UUID key, never generate new key blindly.
+Ticket list must verify booking owner even if no tickets issued yet; get Booking issuance eligibility/status read projection. Empty tickets list with PENDING/RETRY_REQUIRED is explicit, not evidence of payment failure. A confirmed booking still needs issuance; no public issuance command. Admin reads non-QR ticket summary via aggregation/manifest policies only, no customer QR by default. QR opaque random value (PRD-06 sets cryptographic/at-rest implementation); JSON is deliverable, PDF not required. `ScanInput` `{schedule_id:Id,qr_code:string}`; canonical 43-character unpadded base64url decoding to 32 bytes, exact case-sensitive opaque string, never log or put in URL. Validate read-only after operator active and assigned verification. 200 ValidationResult `{valid:boolean,reason_code:string|null,ticket:ManifestItem|null,checked_at:Ts}`; unknown QR, wrong schedule, used, invalid state, outside time window yield valid false with a reason. Unknown QR and wrong schedule return `ticket:null`; used and outside-window tickets of the assigned schedule return the ManifestItem, which the operator can already read in PUB-47 (DEC-042); forbidden operator 403; upstream error 503/504, not valid false. Check-in repeats all guards at Ticket authority, atomic conditional update and checkins insert. `CheckinReceipt {operation_id,ticket_id,schedule_id,ticket_number,status:"USED",checked_in_at}`. Independent repeat after used -> 409 TICKET_ALREADY_USED. Same UUID key authorized replay returns original receipt even after departure; no new check-in; recheck current identity/assignment before exposing receipt. Validation service must not persist a second check-in ledger. Timeout unknown -> retry same UUID key, never generate new key blindly.
 
 ## 10. Aggregation API (FR-AGG-01–05, FR-CHK-06)
 
@@ -294,6 +294,14 @@ Ticket list must verify booking owner even if no tickets issued yet; get Booking
 | PUB-45 | GET `/admin/bookings` | A | page,limit,status?,schedule_id?,from?,to? | 200 BookingHistoryItem[] |
 | PUB-46 | GET `/admin/dashboard` | A | from,to (required) | 200 Dashboard |
 | PUB-47 | GET `/operator/schedules/:schedule_id/manifest` | O assigned | page,limit | 200 ManifestItem[] |
+
+PUB-48 is owned by Transport (:3003), not Aggregation; approved 2026-12-26 (DEC-042):
+
+| ID | Method + path | Access | Query | Success |
+|---|---|---|---|---|
+| PUB-48 | GET `/operator/schedules` | O | page,limit,from?,to? | 200 OperatorSchedule[] |
+
+`OperatorSchedule = {schedule_id,origin_city,destination_city,boarding_point,dropping_point,fleet_code,fleet_name,vehicle_type,departure_at,arrival_at,status}`. Only non-revoked assignments of the operator in the token; operator ID is never accepted as input. Status PUBLISHED, DEPARTED or COMPLETED, ordered by `departure_at, schedule_id`. `from`/`to` are timestamps on `departure_at`, half-open, as PUB-18. No price or sales figures.
 
 History: source Booking only is sufficient for summary; `BookingHistoryItem` = BookingStatus + trip summary (origin/destination, departure_at from snapshot, nullable before hold). No mandatory N+1 payment calls. Order created_at DESC,id DESC; admin sees customer_id for necessary audit, no contact in list. Filter date by created_at. Detail: Booking first, verify ownership or admin before fan-out; Payment and Ticket by booking; optional live Transport. `BookingDetail = {booking:BookingDetailBase,payment:PaymentSummary|null,tickets:TicketSummary[],live_trip:Trip|null}`. Payment/Ticket critical sources for detail; their failure returns 503/504. Authoritative no attempt is `payment:null`; authoritative zero tickets plus issuance state is `[]`. `live_trip` optional, if upstream failed use null + source UNAVAILABLE, never rewrite immutable snapshot. Example `meta.sources`:
 
@@ -324,7 +332,7 @@ Dashboard response `data:{period:{from,to,timezone:"Asia/Jakarta",start_utc,end_
 | Manifest, scan, check-in | No | No | No | Assigned schedule only |
 | Internal routes | No | No | No | No |
 
-There are 47 explicitly registered public business routes (PUB-01–47); health separate. Do not expose routes from internal registry by prefix translation. All protected queries verify owner/role before response or fan-out. No arbitrary `customer_id` query on customer endpoints. Provider callback separate from actor matrix.
+There are 48 explicitly registered public business routes (PUB-01–48); health separate. Do not expose routes from internal registry by prefix translation. All protected queries verify owner/role before response or fan-out. No arbitrary `customer_id` query on customer endpoints. Provider callback separate from actor matrix.
 
 ## 12. Internal API contracts and caller allowlist
 
@@ -646,7 +654,7 @@ Contract tests require actual HTTP calls with isolated test DB/fixtures, negativ
 
 | Item | Status / next action |
 |---|---|
-| API naming, 47 public / 33 internal routes, snake_case, error envelope | Proposed contract ready for review; no code generated |
+| API naming, 48 public / 33 internal routes, snake_case, error envelope | Proposed contract ready for review; no code generated |
 | JWT TTL, signing algorithm/key distribution, refresh/revocation | PRD-06; do not introduce refresh table silently |
 | Service credential and signed actor assertion | PRD-06; cryptographic protocol and operation allowlist required |
 | Password limits, rate limit, QR at-rest, checkout encryption | PRD-06; proposed values not final |

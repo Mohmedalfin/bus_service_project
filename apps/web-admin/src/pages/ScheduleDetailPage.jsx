@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Badge, Button, durationLabel, formatDateTime, formatRupiah, formatTime, Icon, placeSeats, Skeleton, StateMessage, useAsync } from '@travel-booking/ui';
+import { Badge, Button, durationLabel, formatDateTime, formatRupiah, formatTime, Icon, placeSeats, Skeleton, StateMessage, useAsync, useNow } from '@travel-booking/ui';
 import { describeError } from '../api/errors.js';
 import { getFleet, getRoute } from '../api/masters.js';
 import { listBookings } from '../api/orders.js';
@@ -12,7 +12,6 @@ import { PagedList } from '../components/PagedList.jsx';
 import { PanelFailure } from '../components/PanelFailure.jsx';
 import { PublishPanel } from '../components/PublishPanel.jsx';
 import { SCHEDULE_STATUS } from '../config/status.js';
-import { useNow } from '../hooks/useNow.js';
 import { usePagedList } from '../hooks/usePagedList.js';
 import { filled, nextDayMark, shortDateOf } from '../lib/schedule.js';
 import { useSession } from '../session/SessionProvider.jsx';

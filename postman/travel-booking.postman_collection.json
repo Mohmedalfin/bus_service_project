@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Travel Booking — Phase 09 demo (47 public routes)",
+    "name": "Travel Booking — Phase 09 demo (48 public routes)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Run folders in order. Needs a provisioned ADMIN account (admin_email/admin_password) and demo_password entered locally. Payment is a MANUAL Midtrans Sandbox step; the collection never imitates a provider webhook. Race, row-lock and restart safety are proven by automated tests (npm run test:e2e), not by Postman."
   },
@@ -2804,6 +2804,54 @@
                 "schedules",
                 "{{schedule_id}}",
                 "manifest"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUB-48 Operator: my assigned schedules",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('contains the assigned schedule', () => pm.expect(pm.response.json().data.some((s) => s.schedule_id === pm.environment.get('schedule_id'))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operator_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/operator/schedules?page=1&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "operator",
+                "schedules"
               ],
               "query": [
                 {

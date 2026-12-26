@@ -1,5 +1,4 @@
-import { addDays, useAsync, wibDateKey } from '@travel-booking/ui';
-import { listAll } from '../api/resource.js';
+import { addDays, listAll, useAsync, wibDateKey } from '@travel-booking/ui';
 import { listSchedules } from '../api/schedules.js';
 import { dayStart } from '../lib/schedule.js';
 import { useSession } from '../session/SessionProvider.jsx';

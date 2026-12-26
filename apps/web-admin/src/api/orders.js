@@ -1,5 +1,4 @@
-import { apiRequest } from '@travel-booking/ui';
-import { list } from './resource.js';
+import { apiRequest, list } from '@travel-booking/ui';
 
 // Pesanan (PUB-45, 44), transaksi (PUB-34, 35), dan kasus pembayaran (PUB-36, 37). Admin hanya membaca.
 const read = (path) => (id, { token, signal }) => apiRequest({ path: `${path}/${encodeURIComponent(id)}`, token, signal });

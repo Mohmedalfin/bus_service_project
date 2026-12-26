@@ -1,0 +1,45 @@
+@import "@travel-booking/ui/styles.css";
+
+/* Aplikasi petugas: teks isi 16 px karena dibaca sambil berdiri (PRD-11 §2). */
+body { font-size: var(--fs-md); }
+.duties, .top { width: 100%; max-width: 1080px; margin-inline: auto; padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
+.top { display: flex; align-items: center; gap: var(--sp-2); min-height: 68px; padding-top: env(safe-area-inset-top); }
+.top .brand { flex: 1; }
+.top .avatar { width: 44px; height: 44px; }
+
+/* Masuk */
+.login { display: flex; flex-direction: column; justify-content: center; gap: var(--sp-5); min-height: 100dvh; padding: var(--sp-8) var(--gutter); background: var(--sky); }
+.login > * { width: 100%; max-width: 400px; margin-inline: auto; }
+.login .brand { font-size: 24px; }
+.login .muted { font-size: var(--fs-sm); }
+
+/* Tugas */
+.duties { padding-bottom: calc(var(--sp-8) + env(safe-area-inset-bottom)); }
+.duty-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-5); }
+.duty-grid { display: grid; gap: var(--sp-6); max-width: 640px; }
+.duty-grid h2 { margin-bottom: 10px; font-size: var(--fs-md); font-weight: 700; }
+.duty-grid .stack { display: grid; gap: var(--sp-5); align-content: start; }
+@media (min-width: 760px) { .duty-grid.split { max-width: none; grid-template-columns: 1.1fr 1fr; align-items: start; } }
+
+.now { overflow: hidden; border-radius: var(--r-lg); background: var(--primary); color: var(--on-primary); }
+.now-body { padding: 22px; }
+.now-time { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sp-1) var(--sp-3); }
+.now-time b { font-size: 54px; line-height: 1; font-weight: 800; letter-spacing: -2.5px; }
+.now-time span { padding-bottom: 4px; font-weight: 600; overflow-wrap: anywhere; }
+.stops { position: relative; display: grid; gap: 10px; margin-top: var(--sp-5); padding-left: 26px; }
+.stops::before { content: ""; position: absolute; left: 5px; top: 13px; bottom: 32px; border-left: 2px dashed currentColor; opacity: .55; }
+.stops div { position: relative; line-height: 1.35; }
+.stops div::before { content: ""; position: absolute; left: -26px; top: 6px; width: 12px; height: 12px; border: 3px solid currentColor; border-radius: 50%; background: var(--primary); }
+.stops b { display: block; font-size: var(--fs-lg); }
+.stops span { font-weight: 500; }
+.now-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--sp-4); padding: var(--sp-4) 22px; background: var(--primary-active); }
+
+.list { overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+.task { display: grid; grid-template-columns: 64px 1fr; gap: var(--sp-3); padding: var(--sp-4) 18px; }
+.task + .task { border-top: 1px solid var(--border); }
+.task > b { font-size: 20px; line-height: 1.2; letter-spacing: -.5px; }
+.task strong { display: block; line-height: 1.35; }
+.task span { display: block; font-size: var(--fs-sm); color: var(--text-muted); }
+.task.done > b, .task.done strong { color: var(--text-muted); }
+
+@media (forced-colors: active) { .now, .list { border: 1px solid CanvasText; } }

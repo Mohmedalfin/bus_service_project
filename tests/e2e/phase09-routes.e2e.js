@@ -1,5 +1,5 @@
 'use strict';
-// INTG-04 / INTG-AC02: registry-driven HTTP assertions for all 47 public routes (via Gateway)
+// INTG-04 / INTG-AC02: registry-driven HTTP assertions for all 48 public routes (via Gateway)
 // and all 33 internal routes (direct to owners, deny-by-default). Success-path business effects
 // are asserted in phase09-core / owner suites; here every route proves: routing reaches the owner for the
 // permitted role, 401 without token, 403 for every other role, and no 5xx on malformed input.

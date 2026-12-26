@@ -16,6 +16,7 @@ const { createAssignmentController } = require('./controllers/assignment.control
 const { createProjectionController } = require('./controllers/projection.controller');
 const { createReservationController } = require('./controllers/reservation.controller');
 const { createAdminRouter } = require('./routes/admin.routes');
+const { createOperatorRouter } = require('./routes/operator.routes');
 const { createInternalRouter } = require('./routes/internal.routes');
 
 function createApp(options = {}) {
@@ -102,7 +103,11 @@ function createApp(options = {}) {
         routeController,
         scheduleController,
         assignmentController,
-        requireActiveAdmin: transportAuth.requireActiveAdmin
+        requireActiveRole: transportAuth.requireActiveRole
+      }));
+      expressApp.use('/api/v1/operator', createOperatorRouter({
+        assignmentController,
+        requireActiveRole: transportAuth.requireActiveRole
       }));
       expressApp.use('/internal/v1', createInternalRouter({
         projectionController,

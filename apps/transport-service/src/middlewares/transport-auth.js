@@ -86,8 +86,8 @@ function createTransportAuthMiddleware({
     entry.count += 1;
   }
 
-  function requireActiveAdmin() {
-    return async function activeAdminMiddleware(req, res, next) {
+  function requireActiveRole(role) {
+    return async function activeRoleMiddleware(req, res, next) {
       try {
         res.setHeader('Cache-Control', 'no-store');
         if (!db || !accessJwtKeyRing) {
@@ -103,17 +103,17 @@ function createTransportAuthMiddleware({
         if (!accessToken) {
           throw new AppError({
             code: 'AUTH_REQUIRED',
-            message: 'Autentikasi admin diperlukan.',
+            message: 'Autentikasi diperlukan.',
             statusCode: 401,
             retryable: false
           });
         }
 
         const claims = verifyAccessJwt(accessToken, { keyRing: accessJwtKeyRing });
-        if (claims.role !== 'ADMIN') {
+        if (claims.role !== role) {
           throw new AppError({
             code: 'FORBIDDEN',
-            message: 'Hanya ADMIN aktif yang diizinkan mengakses endpoint ini.',
+            message: `Hanya ${role} aktif yang diizinkan mengakses endpoint ini.`,
             statusCode: 403,
             retryable: false
           });
@@ -128,15 +128,15 @@ function createTransportAuthMiddleware({
         if (identity.status !== 'ACTIVE') {
           throw new AppError({
             code: 'ACCOUNT_DISABLED',
-            message: 'Akun admin tidak aktif.',
+            message: 'Akun tidak aktif.',
             statusCode: 403,
             retryable: false
           });
         }
-        if (identity.role !== 'ADMIN') {
+        if (identity.role !== role) {
           throw new AppError({
             code: 'FORBIDDEN',
-            message: 'Role akun bukan ADMIN.',
+            message: `Role akun bukan ${role}.`,
             statusCode: 403,
             retryable: false
           });
@@ -292,7 +292,7 @@ function createTransportAuthMiddleware({
   }
 
   return Object.freeze({
-    requireActiveAdmin,
+    requireActiveRole,
     requireInternalService,
     clearLimiter: () => rateBuckets.clear()
   });

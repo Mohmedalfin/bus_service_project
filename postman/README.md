@@ -1,7 +1,7 @@
 # Postman — Travel Booking demo (Phase 09)
 
 Files
-- `travel-booking.postman_collection.json` — Collection v2.1, **all 47 public routes** in demo order (generated: `node scripts/testing/build-postman.js`; it fails if a registry route is missing).
+- `travel-booking.postman_collection.json` — Collection v2.1, **all 48 public routes** in demo order (generated: `node scripts/testing/build-postman.js`; it fails if a registry route is missing).
 - `local.postman_environment.example.json` — environment template with blank secrets. Copy it, fill locally, never commit the filled copy (`postman/*.postman_environment.json` is git-ignored).
 - Older per-service collections remain for focused debugging.
 

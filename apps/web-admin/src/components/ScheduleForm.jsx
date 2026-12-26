@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Alert, Button, DateField, formatTime, Icon, IconButton, Select, Skeleton, StateMessage, TextField, useAsync, wibDateKey } from '@travel-booking/ui';
+import { Alert, Button, DateField, formatTime, Icon, IconButton, listAll, Select, Skeleton, StateMessage, TextField, useAsync, wibDateKey } from '@travel-booking/ui';
 import { describeError } from '../api/errors.js';
 import { listFleets, listRoutes } from '../api/masters.js';
-import { listAll } from '../api/resource.js';
 import { getSchedule, saveSchedule } from '../api/schedules.js';
 import { useFleetTrips } from '../hooks/useFleetTrips.js';
 import { useForm } from '../hooks/useForm.js';

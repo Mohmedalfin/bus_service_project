@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 
 const EVERY_MS = 30000;
 
-// Data yang bertambah dari luar konsol (pesanan, transaksi): diperbarui tiap 30 detik selama layar terlihat, saat admin
+// Data yang bertambah dari luar aplikasi (pesanan, transaksi, penugasan): diperbarui tiap 30 detik selama layar terlihat, saat pengguna
 // kembali ke jendela ini, dan saat menu yang sedang terbuka diklik lagi.
 export function useLiveRefresh(refresh) {
   const { key, pathname, search } = useLocation();

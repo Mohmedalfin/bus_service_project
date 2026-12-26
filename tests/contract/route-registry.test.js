@@ -44,10 +44,10 @@ function codeInternal() {
   return rows;
 }
 
-test('PRD-05 declares 47 public routes and the gateway registry matches exactly (id, method, path)', () => {
+test('PRD-05 declares 48 public routes and the gateway registry matches exactly (id, method, path)', () => {
   const doc = prdPublic();
-  assert.equal(doc.size, 47);
-  assert.equal(PUBLIC_ROUTES.length, 47);
+  assert.equal(doc.size, 48);
+  assert.equal(PUBLIC_ROUTES.length, 48);
   for (const r of PUBLIC_ROUTES) {
     const d = doc.get(r.id);
     assert.ok(d, `${r.id} missing in PRD-05`);

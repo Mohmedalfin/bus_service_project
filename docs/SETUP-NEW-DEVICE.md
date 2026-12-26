@@ -240,8 +240,13 @@ npm run web:dev
 npm run admin:dev
 ```
 
+```bash
+npm run operator:dev
+```
+
 - Pelanggan: `http://127.0.0.1:5173`. Daftar akun baru dari halamannya.
 - Admin: `http://127.0.0.1:5174`. Masuk dengan akun ADMIN dari `npm run db:seed`.
+- Petugas: `http://127.0.0.1:5175`. Buat akunnya di admin, menu Petugas, lalu tugaskan pada jadwal.
 
 ---
 

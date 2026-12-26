@@ -3,7 +3,7 @@
 | Metadata | Nilai |
 |---|---|
 | Dokumen | `docs/prd/11-frontend-operator.md` |
-| Status | DRAFT, menunggu persetujuan pengguna |
+| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai O00"). O00 READY_FOR_REVIEW |
 | Tanggal | 2026-12-26 |
 | Acuan visual | `docs/mockup/petugas/` |
 | Acuan gaya | `docs/frontend/ui-audit-and-design-system.md` (DEC-029) |
@@ -35,7 +35,7 @@ Aplikasi untuk satu peran, **OPERATOR**: melihat jadwal yang ditugaskan, memerik
 | # | Layar | Rute UI | Endpoint | Perilaku |
 |---|---|---|---|---|
 | O1 | Masuk | `/masuk` | PUB-02, PUB-03 | Hanya OPERATOR; peran lain ditolak dan token dibuang. Tanpa pendaftaran |
-| O2 | Tugas saya | `/` | **PUB-48 (usulan)**, PUB-47 | Jadwal yang check-in-nya sedang dibuka tampil paling atas; sisanya per hari |
+| O2 | Tugas saya | `/` | PUB-48, PUB-47 | Jadwal yang check-in-nya sedang dibuka tampil paling atas; sisanya per hari |
 | O3 | Pindai | `/jadwal/:id/pindai` | PUB-41, PUB-42 | Kamera, hasil, konfirmasi naik |
 | O4 | Penumpang | `/jadwal/:id/penumpang` | PUB-47 | Kursi, nama, status naik; saringan Semua, Belum naik, Sudah naik |
 
@@ -55,20 +55,20 @@ Aplikasi untuk satu peran, **OPERATOR**: melihat jadwal yang ditugaskan, memerik
 | OP-10 | Sesi 8 jam seperti aplikasi lain; saat habis langsung ke Masuk (DEC-040). Kunci sesi terpisah dari pelanggan dan admin. |
 | OP-11 | Hasil pindai diumumkan ke pembaca layar, semua layar dapat dipakai dengan papan ketik, target minimal 44 px, WIB. |
 
-## 5. Tambahan backend yang diusulkan
+## 5. Tambahan backend
 
-Satu endpoint baca di Transport Service, pemilik data penugasan. **Belum disetujui dan belum dibuat.**
+Satu endpoint baca di Transport Service, pemilik data penugasan. Disetujui dan dibuat pada O00 (DEC-042).
 
 | ID | Metode dan alamat | Akses | Query | Jawaban |
 |---|---|---|---|---|
-| PUB-48 | GET `/operator/schedules` | OPERATOR aktif | `from`, `to` (tanggal WIB), `page`, `limit` | 200 OperatorSchedule[] |
+| PUB-48 | GET `/operator/schedules` | OPERATOR aktif | `from`, `to` (waktu berangkat, seperti PUB-18), `page`, `limit` | 200 OperatorSchedule[] |
 
 `OperatorSchedule`: `schedule_id, origin_city, destination_city, boarding_point, dropping_point, fleet_code, fleet_name, vehicle_type, departure_at, arrival_at, status`. Tanpa harga dan jumlah penjualan karena petugas tidak memerlukannya.
 
 - Hanya penugasan yang belum dicabut milik petugas pada token; ID petugas tidak diterima dari client.
 - Status PUBLISHED, DEPARTED, dan COMPLETED, urut waktu berangkat.
 - Tidak ada perubahan database: tabel `operator_assignments` sudah punya indeks `(operator_id, revoked_at, schedule_id)`.
-- Perlu didaftarkan di Gateway dan ditambahkan ke PRD-05 serta matriks akses PRD-06.
+- Terdaftar di Gateway, PRD-05 §10, dan matriks akses PRD-06.
 
 ## 6. Celah yang diketahui
 
@@ -76,13 +76,15 @@ Satu endpoint baca di Transport Service, pemilik data penugasan. **Belum disetuj
 |---|---|---|
 | GO-01 | PUB-41/42 hanya menerima isi QR (43 karakter), bukan nomor tiket | Tidak ada isian kode manual. Penggantinya Pakai foto |
 | GO-02 | Tiket palsu dan tiket jadwal lain sama-sama dijawab `TICKET_INVALID` | Layar menulis "bukan untuk jadwal ini", tanpa menebak sebabnya |
-| GO-03 | PRD-05 menulis data penumpang tidak dikirim pada hasil tidak sah, tetapi kode mengirimnya untuk tiket yang sudah dipakai dan di luar jam check-in | Layar "sudah dipakai" memakai nama dan kursi itu. Usulan: PRD-05 disesuaikan dengan kode, karena petugas yang sama sudah dapat melihatnya di manifest |
+| GO-03 | PRD-05 menulis data penumpang tidak dikirim pada hasil tidak sah, tetapi kode mengirimnya untuk tiket yang sudah dipakai dan di luar jam check-in. SELESAI: PRD-05 disesuaikan (DEC-042) | Layar "sudah dipakai" memakai nama dan kursi itu, yang memang sudah dapat dilihat petugas yang sama di manifest |
 | GO-04 | G-15 (PRD-10): jawaban antarlayanan dibatasi 512 kunci | Manifest diambil 50 baris per permintaan |
 | GO-05 | Kamera browser memerlukan HTTPS, kecuali `localhost` | Demo di laptop bisa langsung. Demo di ponsel memerlukan alamat HTTPS, misalnya lewat tunnel |
 
-## 7. Keputusan yang diusulkan
+## 7. Keputusan
 
-| ID | Pertanyaan | Usulan |
+Semua disetujui 2026-12-26.
+
+| ID | Pertanyaan | Keputusan |
 |---|---|---|
 | D-O01 | Aplikasi terpisah? | Ya, `apps/web-operator` di port 5175 |
 | D-O02 | Tambah PUB-48? | Ya. Tanpa ini petugas tidak dapat melihat tugasnya |

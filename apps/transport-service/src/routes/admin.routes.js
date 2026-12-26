@@ -6,10 +6,10 @@ function createAdminRouter({
   routeController,
   scheduleController,
   assignmentController,
-  requireActiveAdmin
+  requireActiveRole
 }) {
   const router = express.Router();
-  const adminGuard = requireActiveAdmin();
+  const adminGuard = requireActiveRole('ADMIN');
   const noBody = createJsonBodyMiddleware({ maxBytes: 0 });
   const defaultBody = createJsonBodyMiddleware({ maxBytes: 64 * 1024 });
   const layoutBody = createJsonBodyMiddleware({ maxBytes: 256 * 1024 });

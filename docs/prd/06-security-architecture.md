@@ -161,6 +161,7 @@ Role matrix aligns with PRD-05 §11. `ADMIN` is not unrestricted superuser. `OPE
 | Booking history/detail | No | Own | Admin read | No |
 | Payment/case lists, dashboard | No | No | Read only | No |
 | Ticket QR | No | Own | No | Scan input only |
+| Own assigned schedule list (PUB-48) | No | No | No | Own assignments |
 | Manifest/validate/check-in | No | No | No | Assigned schedule |
 | Internal command | No | No | No | No |
 
@@ -499,7 +500,7 @@ All tests below are planned, not executed. Evidence should include test ID, setu
 
 ### 13.1 Definition of done
 
-- [ ] Route-level role and caller allowlists match PRD-05 47/33 endpoints; health handled separately.
+- [ ] Route-level role and caller allowlists match PRD-05 48/33 endpoints; health handled separately.
 - [ ] Access JWT and service/actor verifiers independently tested with invalid types/keys/claims.
 - [ ] Every persistence service proven isolated using own runtime credential.
 - [ ] Security diagrams distinguish Stateless, Persistence and Aggregation.

@@ -1,8 +1,7 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { wibDateKey } from '@travel-booking/ui';
+import { useNow, wibDateKey } from '@travel-booking/ui';
 import { periodDates, readPeriod } from '../lib/period.js';
-import { useNow } from './useNow.js';
 
 // Saringan status dan tanggal sebuah daftar, disimpan di alamat. `statuses`: nilai status yang boleh dipilih.
 export function useListFilter({ statuses, defaultPeriod }) {

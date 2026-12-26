@@ -128,7 +128,8 @@ const f07 = { name: '07 Aggregation', item: [
   request('PUB-44', { role: 'CUSTOMER', name: 'My booking detail', path: '/bookings/{{booking_id}}', tests: st(200) }),
   request('PUB-45', { role: 'ADMIN', name: 'Admin: all bookings', query: 'page=1&limit=20&schedule_id={{schedule_id}}', tests: st(200) }),
   request('PUB-46', { role: 'ADMIN', name: 'Admin: dashboard (to is exclusive: half-open range, Asia/Jakarta days)', query: 'from={{trip_date}}&to={{trip_date_next}}', tests: stIn([200], "pm.test('no fabricated zero: unavailable metrics are null', () => pm.expect(pm.response.json().data).to.be.an('object'));") }),
-  request('PUB-47', { role: 'OPERATOR', name: 'Operator: assigned manifest', path: '/operator/schedules/{{schedule_id}}/manifest', query: 'page=1&limit=20', tests: st(200) })
+  request('PUB-47', { role: 'OPERATOR', name: 'Operator: assigned manifest', path: '/operator/schedules/{{schedule_id}}/manifest', query: 'page=1&limit=20', tests: st(200) }),
+  request('PUB-48', { role: 'OPERATOR', name: 'Operator: my assigned schedules', query: 'page=1&limit=20', tests: st(200, "pm.test('contains the assigned schedule', () => pm.expect(pm.response.json().data.some((s) => s.schedule_id === pm.environment.get('schedule_id'))).to.eql(true));") })
 ] };
 
 const f08 = { name: '08 Negative (safe fixtures only)', item: [
@@ -146,7 +147,7 @@ const f09 = { name: '09 Cleanup', item: [
 ] };
 
 const collection = {
-  info: { name: 'Travel Booking — Phase 09 demo (47 public routes)', schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json', description: 'Run folders in order. Needs a provisioned ADMIN account (admin_email/admin_password) and demo_password entered locally. Payment is a MANUAL Midtrans Sandbox step; the collection never imitates a provider webhook. Race, row-lock and restart safety are proven by automated tests (npm run test:e2e), not by Postman.' },
+  info: { name: 'Travel Booking — Phase 09 demo (48 public routes)', schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json', description: 'Run folders in order. Needs a provisioned ADMIN account (admin_email/admin_password) and demo_password entered locally. Payment is a MANUAL Midtrans Sandbox step; the collection never imitates a provider webhook. Race, row-lock and restart safety are proven by automated tests (npm run test:e2e), not by Postman.' },
   item: [f00, f01, f02, f03, f04, f05, f06, f07, f08, f09]
 };
 const missing = PUBLIC_ROUTES.filter((r) => !used.has(r.id)).map((r) => r.id);

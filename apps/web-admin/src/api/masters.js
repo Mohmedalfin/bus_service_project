@@ -1,5 +1,5 @@
-import { apiRequest } from '@travel-booking/ui';
-import { create, list } from './resource.js';
+import { apiRequest, list } from '@travel-booking/ui';
+import { create } from './resource.js';
 
 // Data dasar (PRD-05 §5–6): petugas PUB-05..07, armada PUB-08..12, rute PUB-13..16. Semua khusus ADMIN.
 export const listFleets = list('/admin/fleets');
