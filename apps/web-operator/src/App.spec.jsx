@@ -84,10 +84,28 @@ describe('masuk (O1)', () => {
     server(() => ok([]));
     open();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    await user.click(await screen.findByRole('button', { name: 'Keluar' }));
+    await user.click(await screen.findByRole('button', { name: 'Menu akun Joko Santoso' }));
+    expect(screen.getByText('petugas@example.test')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Keluar' }));
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Keluar' }));
     expect(await loginHeading()).toBeInTheDocument();
     expect(sessionStorage.length).toBe(0);
+  });
+});
+
+describe('menu akun', () => {
+  it('Keluar hanya ada di dalam menu; Escape menutup dan fokus kembali ke tombolnya', async () => {
+    save();
+    server(() => ok([]));
+    open();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const button = await screen.findByRole('button', { name: /^Menu akun/ });
+    expect(screen.queryByRole('button', { name: 'Keluar' })).not.toBeInTheDocument();
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('button', { name: 'Keluar' })).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
   });
 });
 
@@ -98,7 +116,9 @@ describe('tugas saya (O2)', () => {
     let answer;
     server(() => new Promise((resolve) => { answer = () => resolve(ok([])); }));
     open();
-    await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(await screen.findByRole('button', { name: 'Keluar' }));
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    await user.click(await screen.findByRole('button', { name: /^Menu akun/ }));
+    await user.click(screen.getByRole('button', { name: 'Keluar' }));
     await act(async () => answer());
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   });
@@ -113,6 +133,9 @@ describe('tugas saya (O2)', () => {
     manifest = () => ok([{ ticket_number: 'T1', seat_label: '1A', passenger_name: 'A', status: 'USED', checked_in_at: '2026-12-26T05:10:00Z' }]);
     await act(async () => { await vi.advanceTimersByTimeAsync(30000); });
     expect(now).toHaveTextContent('1 dari 1 naik');
+    manifest = () => ok([]);
+    await act(async () => { await vi.advanceTimersByTimeAsync(30000); });
+    expect(now).toHaveTextContent('Belum ada penumpang');
   });
 
   it('yang check-in-nya dibuka di atas, sisanya per hari WIB, yang sudah berangkat paling bawah', async () => {

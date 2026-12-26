@@ -11,6 +11,7 @@ export { Button, IconButton } from './components/Button.jsx';
 export { CityField } from './components/CityField.jsx';
 export { DateField } from './components/DateField.jsx';
 export { ConfirmDialog, Dialog } from './components/Dialog.jsx';
+export { Disclosure } from './components/Disclosure.jsx';
 export { ErrorBoundary } from './components/ErrorBoundary.jsx';
 export { Badge, Skeleton, StateMessage } from './components/Feedback.jsx';
 export { Icon } from './components/Icon.jsx';

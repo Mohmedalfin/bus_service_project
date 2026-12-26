@@ -415,3 +415,12 @@ Status: APPROVED 2026-12-26 (instruksi pengguna "Setujui O02"). Backend dan data
 - axe, luapan, teks terpotong, dan target 44 px: 14 keadaan pada 7 ukuran (termasuk mendatar 844x390 dan 640x360), 98 tampilan, 0 masalah.
 - Uji: petugas 44/44, admin 145/145, pelanggan 188/188, `packages/ui` 58/58, backend unit dan kontrak 76/76, database 18/18; ESLint dan ketiga build PASS.
 - NOT RUN: kamera ponsel sungguhan, browser selain Chromium, pembaca layar, Midtrans asli.
+
+### Menu akun petugas dan jadwal percobaan - 2026-12-26
+
+Status: READY_FOR_REVIEW. Dasarnya permintaan pengguna 2026-12-26: Keluar dipindah ke dalam menu profil, detail kecil dirapikan, dan ada tugas yang langsung dapat dicoba.
+
+- Keluar kini di dalam menu akun (nama, email, peran), sama gayanya dengan pelanggan. Komponennya, `Disclosure`, dipindah ke `packages/ui`.
+- Detail: "Belum ada penumpang" menggantikan "0 dari 0 naik", sorotan baris tugas, tombol selebar kartu pada 320 px, bidik kamera ponsel mendatar tidak lagi tertutup teks.
+- `npm run demo:operator` membuat jadwal lewat domain service dan menugaskan semua petugas aktif. Hanya `transport_db` lokal; tidak membuat pesanan atau tiket tiruan.
+- Uji: petugas 45/45, pelanggan 188/188, admin 145/145, `packages/ui` 58/58, backend 76/76; 98 tampilan petugas 0 masalah; perintah demo, pemesanan jadwalnya, dan menu akun 7/7 ke backend nyata.

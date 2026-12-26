@@ -4,7 +4,7 @@ Kode yang dipakai lebih dari satu aplikasi frontend (`apps/web-customer`, `apps/
 
 | Impor | Isi |
 |---|---|
-| `@travel-booking/ui` | Komponen, format tanggal/uang, validasi bantu, `apiRequest`, `createErrorMessages`, `useTokenSession`, `useAsync`, `useNow`, `useLiveRefresh`, `createUseForm`, `list`/`listAll`, `placeSeats` |
+| `@travel-booking/ui` | Komponen, format tanggal/uang, validasi bantu, `apiRequest`, `createErrorMessages`, `useTokenSession`, `useAsync`, `useNow`, `useLiveRefresh`, `createUseForm`, `Disclosure`, `list`/`listAll`, `placeSeats` |
 | `@travel-booking/ui/styles.css` | Font, token, gaya dasar, gaya komponen |
 | `@travel-booking/ui/testing` | `mockFetch`, `mockMatchMedia`, dan pembuat jawaban API untuk uji |
 

@@ -16,7 +16,7 @@ function Shut({ trip, state, tally, passengersTo }) {
     <section className="shut" aria-label="Pindai tiket">
       <p className="muted">{soon ? 'Check-in dibuka pukul' : 'Check-in ditutup pukul'}</p>
       <b>{formatTime(soon ? opensAt(trip) : trip.departure_at)}</b>
-      <p>{soon ? 'Satu jam sebelum berangkat. Pemindaian baru bisa dipakai mulai jam itu.' : tally ? `${tally.boarded} dari ${tally.total} penumpang naik.` : 'Jadwal ini sudah berangkat.'}</p>
+      <p>{soon ? 'Satu jam sebelum berangkat. Pemindaian baru bisa dipakai mulai jam itu.' : tally?.total ? `${tally.boarded} dari ${tally.total} penumpang naik.` : 'Jadwal ini sudah berangkat.'}</p>
       {passengersTo && <Button variant="secondary" to={passengersTo} replace>Lihat penumpang</Button>}
     </section>
   );

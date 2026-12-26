@@ -48,7 +48,7 @@ export function ScanPanel({ scan, tally, children }) {
           </div>
         ) : <p className="cam-tip" role="status">{status === 'ready' ? 'Arahkan ke QR pada e-ticket' : 'Menyalakan kamera…'}</p>}
         <div className="cam-foot">
-          <p>{tally && <><b>{tally.boarded} dari {tally.total}</b><span>sudah naik</span></>}</p>
+          <p>{tally && (tally.total === 0 ? 'Belum ada penumpang' : <><b>{tally.boarded} dari {tally.total}</b><span>sudah naik</span></>)}</p>
           <Button icon="photo" onClick={() => fileRef.current.click()}>Pakai foto</Button>
           <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={onPhoto} aria-label="Foto QR" />
         </div>

@@ -53,10 +53,6 @@
   .site-header nav a.on::after { transform: scaleX(1); }
   .site-header-end { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; margin-left: auto; }
   .site-header-end .btn-plain { padding: 0 var(--sp-4); }
-  .disclosure { position: relative; }
-  .user-btn { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; padding: 0 var(--sp-2); border: 0; border-radius: var(--r-full); background: transparent; font-weight: 600; transition: background-color var(--t-fast); }
-  .user-btn:hover, .user-btn[aria-expanded="true"] { background: var(--primary-soft); }
-  .user-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .page { min-height: calc(100dvh - var(--header)); padding-bottom: var(--sp-12); }
   .page-narrow { max-width: 720px; }

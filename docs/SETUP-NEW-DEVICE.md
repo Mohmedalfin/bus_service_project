@@ -248,6 +248,14 @@ npm run operator:dev
 - Admin: `http://127.0.0.1:5174`. Masuk dengan akun ADMIN dari `npm run db:seed`.
 - Petugas: `http://127.0.0.1:5175`. Buat akunnya di admin, menu Petugas, lalu tugaskan pada jadwal.
 
+Untuk langsung mencoba pemindaian, jalankan:
+
+```bash
+npm run demo:operator
+```
+
+Perintah ini membuat satu jadwal yang berangkat dalam 60 menit, menugaskan semua petugas aktif, lalu menampilkan alamat pesan dan alamat pindainya. Khusus database development lokal. Bila dijalankan lagi, jadwal yang masih sempat dipesan dipakai kembali.
+
 ---
 
 ## 8. Troubleshooting Umum

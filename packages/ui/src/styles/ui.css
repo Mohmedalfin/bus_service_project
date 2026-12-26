@@ -99,6 +99,21 @@ input.picker-value::placeholder { color: var(--text-disabled); font-weight: 500;
 .popover { position: absolute; z-index: var(--z-popover); top: calc(100% + var(--sp-2)); left: 0; min-width: 100%; padding: var(--sp-2); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text); box-shadow: var(--elev-2); animation: pop-in var(--t-base); transform-origin: top; }
 .popover.align-end { left: auto; right: 0; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } }
+
+/* Menu akun: tombol dengan panel yang menempel */
+.disclosure { position: relative; }
+.user-btn { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; padding: 0 var(--sp-2); border: 0; border-radius: var(--r-full); background: transparent; font-weight: 600; transition: background-color var(--t-fast); }
+.user-btn:hover, .user-btn[aria-expanded="true"] { background: var(--primary-soft); }
+.user-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-item { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 48px; padding: 0 var(--sp-2); border: 0; border-radius: var(--r-md); background: transparent; color: var(--text); font-weight: 600; text-align: left; text-decoration: none; transition: background-color var(--t-fast); }
+.menu-item > span:not(.menu-count) { flex: 1; }
+.menu-item .icon { color: var(--text-muted); }
+.menu-item.danger, .menu-item.danger .icon { color: var(--bad-fg); }
+.menu-item:active { background: var(--primary-soft-hover); }
+@media (hover: hover) { .menu-item:hover { background: var(--primary-soft); } .menu-item.danger:hover { background: var(--bad-bg); } }
+.popover-menu { width: 248px; }
+.menu-id { display: grid; padding: var(--sp-2) var(--sp-2) var(--sp-3); margin-bottom: var(--sp-1); border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+
 .popover-list ul { max-height: 280px; overflow-y: auto; overscroll-behavior: contain; }
 .option { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 44px; padding: 0 var(--sp-3); border-radius: var(--r-sm); font-weight: 500; white-space: nowrap; cursor: pointer; }
 .option.active { background: var(--primary-soft); }

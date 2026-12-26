@@ -9,7 +9,7 @@ export function OpenDuty({ trip, now, token }) {
   return (
     <article className="now" aria-label={`${trip.origin_city} ke ${trip.destination_city}, check-in dibuka`}>
       <div className="now-body">
-        <div className="now-time"><b>{formatTime(trip.departure_at)}</b><p><span>{trip.fleet_name}</span>{tally && <span>{tally.boarded} dari {tally.total} naik</span>}</p></div>
+        <div className="now-time"><b>{formatTime(trip.departure_at)}</b><p><span>{trip.fleet_name}</span>{tally && <span>{tally.total === 0 ? 'Belum ada penumpang' : `${tally.boarded} dari ${tally.total} naik`}</span>}</p></div>
         <div className="stops">
           <div><b>{trip.origin_city}</b><span>{trip.boarding_point}</span></div>
           <div><b>{trip.destination_city}</b><span>{trip.dropping_point}</span></div>

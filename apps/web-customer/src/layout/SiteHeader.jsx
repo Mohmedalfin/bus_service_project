@@ -1,31 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { activeTab, NAV_ITEMS } from '../config/nav.js';
-import { Brand, Button, Icon, initials, Popover } from '@travel-booking/ui';
+import { Brand, Button, Disclosure, Icon, initials } from '@travel-booking/ui';
 import { NotificationList } from '../notifications/NotificationList.jsx';
 import { useNotifications } from '../notifications/NotificationProvider.jsx';
 import { LogoutDialog } from '../session/LogoutDialog.jsx';
 import { useSession } from '../session/SessionProvider.jsx';
-
-// Tombol + panel yang menempel; menutup sendiri saat berpindah halaman.
-function Disclosure({ pathname, button, buttonClass, label, panelClass, children }) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef(null);
-  const buttonRef = useRef(null);
-  useEffect(() => setOpen(false), [pathname]);
-  const close = (o) => {
-    setOpen(false);
-    if (o?.restoreFocus) {
-      buttonRef.current?.focus();
-    }
-  };
-  return (
-    <div className="disclosure" ref={rootRef}>
-      <button ref={buttonRef} type="button" className={buttonClass} aria-expanded={open} aria-label={label} onClick={() => setOpen((v) => !v)}>{button(open)}</button>
-      <Popover open={open} onClose={close} anchorRef={rootRef} className={panelClass}>{children(close)}</Popover>
-    </div>
-  );
-}
 
 function Bell({ pathname }) {
   const { unread, markAllRead } = useNotifications();
@@ -52,7 +32,7 @@ function UserMenu({ pathname, user, onLogout }) {
           <div className="menu-id"><b>{user.full_name}</b><span className="muted small">{user.email}</span></div>
           <Link className="menu-item" to="/profil" onClick={() => close()}><Icon name="user" />Profil</Link>
           <Link className="menu-item" to="/pesanan" onClick={() => close()}><Icon name="hist" />Riwayat pesanan</Link>
-          <button type="button" className="menu-item danger" onClick={() => { close(); onLogout(); }}><Icon name="logout" />Keluar</button>
+          <button type="button" className="menu-item danger" onClick={() => { close({ restoreFocus: true }); onLogout(); }}><Icon name="logout" />Keluar</button>
         </>
       )}
     </Disclosure>

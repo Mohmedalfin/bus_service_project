@@ -13,6 +13,8 @@ Uji: `npm run operator:test`. Build: `npm run operator:build`.
 
 Kamera hanya dibuka browser di `localhost`/`127.0.0.1` atau lewat HTTPS. Di alamat lain, atau tanpa kamera, pakai **Pakai foto**.
 
+Jadwal siap pindai untuk percobaan: `npm run demo:operator`.
+
 Akun petugas dibuat di konsol admin (menu Petugas) lalu ditugaskan pada jadwal. Akun pelanggan dan admin ditolak.
 
 - `src/lib/duty.js` — jendela check-in 60 menit dan pengelompokan per hari WIB. Hanya untuk tampilan; server yang memutuskan.

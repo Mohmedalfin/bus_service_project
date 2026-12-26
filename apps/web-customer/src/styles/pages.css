@@ -225,15 +225,7 @@
 .profile-head .heading { font-size: var(--fs-xl); }
 .title-row .btn-plain { margin-right: calc(var(--sp-2) * -1); }
 .menu-card { margin-top: var(--sp-3); padding: var(--sp-2); }
-.menu-item { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 48px; padding: 0 var(--sp-2); border: 0; border-radius: var(--r-md); background: transparent; color: var(--text); font-weight: 600; text-align: left; text-decoration: none; transition: background-color var(--t-fast); }
-.menu-item > span:not(.menu-count) { flex: 1; }
-.menu-item .icon { color: var(--text-muted); }
 .menu-count { font-size: 13px; color: var(--bad-fg); font-weight: 700; }
-.menu-item.danger, .menu-item.danger .icon { color: var(--bad-fg); }
-.menu-item:active { background: var(--primary-soft-hover); }
-@media (hover: hover) { .menu-item:hover { background: var(--primary-soft); } .menu-item.danger:hover { background: var(--bad-bg); } }
-.popover-menu { width: 248px; }
-.menu-id { display: grid; padding: var(--sp-2) var(--sp-2) var(--sp-3); margin-bottom: var(--sp-1); border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
 
 /* Tablet */
 @media (min-width: 768px) {
