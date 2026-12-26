@@ -1,7 +1,7 @@
 # web-admin — Konsol admin
 
 Spesifikasi: [`docs/prd/10-frontend-admin.md`](../../docs/prd/10-frontend-admin.md). Acuan visual: `docs/mockup/admin/`.
-Status: A00 (kerangka, masuk, sidebar) READY_FOR_REVIEW. Isi delapan menu dikerjakan pada A01 sampai A05; sampai saat itu layarnya menampilkan pemberitahuan, bukan contoh data.
+Status: A00 APPROVED; A01 (Armada, Rute, Petugas) READY_FOR_REVIEW. Lima menu lain dikerjakan pada A02 sampai A05; sampai saat itu layarnya menampilkan pemberitahuan, bukan contoh data.
 
 ## Menjalankan
 
@@ -18,6 +18,8 @@ Masuk memakai akun ADMIN dari `npm run db:seed`. Akun pelanggan dan petugas dito
 ## Struktur
 
 - `src/config/screens.js` — menu, rute, dan tahap setiap layar.
+- `src/pages/` — satu berkas per layar. `src/components/` dan `src/hooks/` berisi daftar berhalaman, formulir, dan dialog yang dipakai bersama.
+- `src/lib/seatLayout.js` — denah kursi: petak, label, dan jumlah baris.
 - `src/layout/` — `AdminShell` (penjaga sesi dan rangka), `Sidebar`, konfirmasi keluar. Sidebar penuh mulai 1100 px, rel ikon 768–1099 px, laci di bawah 768 px.
 - `src/session/` — sesi khusus ADMIN di `sessionStorage` dengan kunci `tb.admin-session.v1`, berlaku 15 menit tanpa refresh token.
 - Komponen, klien API, dan token berasal dari [`packages/ui`](../../packages/ui/README.md).

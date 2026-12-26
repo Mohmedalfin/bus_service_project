@@ -1,7 +1,7 @@
 import { BRAND } from '@travel-booking/ui';
 
-// Menu dan rute konsol (PRD-10 §3). `phase` = tahap PRD-10 §9 yang membangun layarnya; layar yang tahapnya belum
-// dikerjakan menampilkan pemberitahuan, bukan data tiruan.
+// Menu dan rute konsol (PRD-10 §3). `phase` hanya ada pada layar yang belum dibuat (tahap PRD-10 §9);
+// layar itu menampilkan pemberitahuan, bukan data tiruan.
 export const MENU = Object.freeze([
   {
     group: 'Operasional',
@@ -21,9 +21,9 @@ export const MENU = Object.freeze([
   {
     group: 'Data dasar',
     items: [
-      { path: '/armada', label: 'Armada', icon: 'bus', phase: 'A01', about: 'Daftar kendaraan dan denah kursinya.' },
-      { path: '/rute', label: 'Rute', icon: 'route', phase: 'A01', about: 'Kota asal dan tujuan beserta titik naik dan turun.' },
-      { path: '/petugas', label: 'Petugas', icon: 'users', phase: 'A01', about: 'Akun petugas keberangkatan.' }
+      { path: '/armada', label: 'Armada', icon: 'bus' },
+      { path: '/rute', label: 'Rute', icon: 'route' },
+      { path: '/petugas', label: 'Petugas', icon: 'users' }
     ]
   }
 ]);

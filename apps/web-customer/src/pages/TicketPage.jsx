@@ -1,9 +1,8 @@
 import { useParams } from 'react-router-dom';
 import { describeError } from '../api/errors.js';
 import { getTicket, listBookingTickets } from '../api/tickets.js';
-import { Badge, Button, cityCode, formatShortDateTime, Icon, OptionBar, Skeleton, StateMessage } from '@travel-booking/ui';
+import { Badge, Button, cityCode, formatShortDateTime, Icon, OptionBar, Skeleton, StateMessage, useAsync } from '@travel-booking/ui';
 import { QrCode } from '../components/QrCode.jsx';
-import { useAsync } from '../hooks/useAsync.js';
 import { PageHeader } from '../layout/PageHeader.jsx';
 import { useSession } from '../session/SessionProvider.jsx';
 

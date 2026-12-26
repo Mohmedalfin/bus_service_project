@@ -265,7 +265,7 @@ Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00"; DEC-030, D
 
 ### A00 Kerangka, `packages/ui`, masuk, sidebar - 2026-12-26
 
-Status: READY_FOR_REVIEW (DEC-032). A01 sampai A05 NOT_STARTED.
+Status: APPROVED (DEC-032; instruksi pengguna 2026-12-26 "Setujui A00, mulai A01").
 
 - Hasil: `packages/ui` (dipindah dari aplikasi pelanggan), `apps/web-admin` di port 5174 dengan layar Masuk, sidebar tiga bentuk (penuh, rel ikon, laci), konfirmasi keluar, 404, dan delapan menu yang masih berisi pemberitahuan "belum tersedia".
 - Uji pelanggan: 232 uji sebelum pemindahan tetap lulus, sekarang 180 di `apps/web-customer` dan 52 di `packages/ui`. Yang disesuaikan hanya alamat impor, pembungkus `MotionProvider` pada uji komponen, dan argumen cadangan `safeReturnPath`.
@@ -276,3 +276,16 @@ Status: READY_FOR_REVIEW (DEC-032). A01 sampai A05 NOT_STARTED.
 - Alur pelanggan penuh ke backend nyata + MySQL dengan penyedia pembayaran tiruan lokal setelah pemindahan: 22/22 PASS.
 - Mockup admin diperiksa ulang setelah alamat CSS-nya berubah: 145/145 PASS.
 - NOT RUN: Midtrans Sandbox sungguhan, browser selain Chromium, perangkat nyata, pembaca layar.
+
+### A01 Armada, rute, petugas - 2026-12-26
+
+Status: READY_FOR_REVIEW (DEC-033). A02 sampai A05 NOT_STARTED.
+
+- Hasil: `/armada` (daftar, rincian, penyunting denah, tambah, aktif/nonaktif), `/rute` (tambah, ubah, aktif/nonaktif), `/petugas` (tambah, aktif/nonaktif), dengan halaman Sebelumnya/Berikutnya.
+- Dibagi ke `packages/ui`: `useAsync` (dari aplikasi pelanggan) dan `placeSeats`. Halaman Masuk admin memakai `useForm` yang sama dengan dialog baru.
+- Backend nyata + MySQL lewat browser: 16/16 PASS. Mencakup kode kembar ditolak, jawaban hilang lalu dicoba lagi tetap satu akun petugas, petugas nonaktif tidak dapat masuk, dan denah bercelah tampil benar di halaman kursi pelanggan.
+- Uji: admin 54/54, `packages/ui` 58/58, pelanggan 185/185, backend 72/72 PASS. ESLint dan kedua build PASS.
+- Catatan uji: 2 uji polling `OrderPage` gagal sekali saat lint, tiga suite, dan dua build dijalankan bersamaan; dijalankan sendiri lulus 3 dari 3. Diduga karena beban mesin.
+- axe WCAG 2.1 A/AA + praktik baik, luapan horizontal, dan target sentuh 44 px: 96 tampilan (320 sampai 1440 px) 0 temuan.
+- Batasan: perubahan denah yang belum disimpan hilang tanpa peringatan bila admin pindah layar.
+- NOT RUN: browser selain Chromium, perangkat nyata, pembaca layar.

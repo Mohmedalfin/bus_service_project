@@ -3,7 +3,7 @@
 | Metadata | Nilai |
 |---|---|
 | Dokumen | `docs/prd/10-frontend-admin.md` |
-| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00"). A00 READY_FOR_REVIEW; A01–A05 NOT_STARTED |
+| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00"). A00 APPROVED (2026-12-26 "Setujui A00, mulai A01"); A01 READY_FOR_REVIEW; A02–A05 NOT_STARTED |
 | Tanggal | 2026-12-26 |
 | Acuan visual | `docs/mockup/admin/` (9 layar) |
 | Acuan gaya | `docs/frontend/ui-audit-and-design-system.md` (DEC-029) |

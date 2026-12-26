@@ -15,6 +15,8 @@ function open(path = '/', { wide = true } = {}) {
   mockMatchMedia(true, { wide });
   return render(<MemoryRouter initialEntries={[path]}><SessionProvider><App /></SessionProvider></MemoryRouter>);
 }
+// PUB-03 untuk sesi, daftar kosong untuk layar data dasar (isinya diuji di MasterPages.spec.jsx).
+const signedIn = (url) => (url.includes('/admin/') ? ok([]) : ok(ADMIN));
 const loginHeading = () => screen.findByRole('heading', { level: 1, name: /Masuk sebagai Admin/ });
 async function submit(email = 'admin@example.test', password = 'kata sandi uji') {
   const user = userEvent.setup();
@@ -86,7 +88,7 @@ describe('masuk (A1)', () => {
 
 describe('perlindungan rute', () => {
   it.each([...SCREENS.map((s) => s.path), '/tidak-ada'])('tamu di %s dialihkan ke Masuk tanpa memanggil API', async (path) => {
-    const fetchFn = mockFetch(() => ok(ADMIN));
+    const fetchFn = mockFetch(signedIn);
     open(path);
     expect(await loginHeading()).toBeInTheDocument();
     expect(fetchFn).not.toHaveBeenCalled();
@@ -102,7 +104,7 @@ describe('perlindungan rute', () => {
 
   it('sesi aplikasi pelanggan tidak dipakai', async () => {
     sessionStorage.setItem('tb.session.v1', JSON.stringify({ accessToken: 'c', expiresAt: Date.now() + 60000 }));
-    const fetchFn = mockFetch(() => ok(ADMIN));
+    const fetchFn = mockFetch(signedIn);
     open('/');
     expect(await loginHeading()).toBeInTheDocument();
     expect(fetchFn).not.toHaveBeenCalled();
@@ -111,7 +113,7 @@ describe('perlindungan rute', () => {
   it('token kedaluwarsa: kembali ke Masuk dengan pemberitahuan', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     save(5000);
-    mockFetch(() => ok(ADMIN));
+    mockFetch(signedIn);
     open('/armada');
     await screen.findByRole('heading', { level: 1, name: 'Armada' });
     await act(async () => { await vi.advanceTimersByTimeAsync(5100); });
@@ -124,27 +126,31 @@ describe('perlindungan rute', () => {
 describe('rangka', () => {
   beforeEach(() => save());
 
-  it.each(SCREENS)('$label: menu aktif, judul dokumen, dan pemberitahuan jujur tanpa data', async ({ path, label }) => {
-    const fetchFn = mockFetch(() => ok(ADMIN));
+  it.each(SCREENS)('$label: menu aktif, judul dokumen, dan pemberitahuan jujur bila layarnya belum dibuat', async ({ path, label, phase }) => {
+    const fetchFn = mockFetch(signedIn);
     open(path);
     expect(await screen.findByRole('heading', { level: 1, name: label })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Navigasi utama' });
     expect(within(nav).getAllByRole('link')).toHaveLength(8);
     expect(within(nav).getAllByRole('link', { current: 'page' }).map((a) => a.textContent)).toEqual([label]);
     expect(document.title).toBe(`${label} · Admin NusaTrans`);
-    expect(screen.getByText('Layar ini belum tersedia')).toBeInTheDocument();
-    expect(fetchFn.mock.calls.map(([url]) => url)).toEqual(['/api/v1/users/me']);
+    if (phase) {
+      expect(screen.getByText('Layar ini belum tersedia')).toBeInTheDocument();
+      expect(fetchFn.mock.calls.map(([url]) => url)).toEqual(['/api/v1/users/me']);
+    } else {
+      expect(screen.queryByText('Layar ini belum tersedia')).not.toBeInTheDocument();
+    }
   });
 
   it('alamat tidak dikenal menampilkan 404 di dalam rangka', async () => {
-    mockFetch(() => ok(ADMIN));
+    mockFetch(signedIn);
     open('/tidak-ada');
     expect(await screen.findByRole('heading', { level: 1, name: 'Halaman tidak ditemukan' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { current: 'page' })).not.toBeInTheDocument();
   });
 
   it('pindah menu memindah fokus ke isi', async () => {
-    mockFetch(() => ok(ADMIN));
+    mockFetch(signedIn);
     open('/');
     const user = userEvent.setup();
     await user.click(await screen.findByRole('link', { name: 'Rute' }));
@@ -153,7 +159,7 @@ describe('rangka', () => {
   });
 
   it('keluar meminta konfirmasi, menghapus token, dan tidak membawa alamat lama ke sesi berikutnya', async () => {
-    mockFetch((url) => (url.endsWith('/auth/login') ? ok(loginData(ADMIN)) : ok(ADMIN)));
+    mockFetch((url) => (url.endsWith('/auth/login') ? ok(loginData(ADMIN)) : signedIn(url)));
     open('/petugas');
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Keluar' }));
@@ -169,7 +175,7 @@ describe('rangka', () => {
   });
 
   it('ponsel: laci dibuka tombol, ditutup Escape dengan fokus kembali, dan menutup saat berpindah layar', async () => {
-    mockFetch(() => ok(ADMIN));
+    mockFetch(signedIn);
     open('/', { wide: false });
     const user = userEvent.setup();
     const button = await screen.findByRole('button', { name: 'Buka menu' });

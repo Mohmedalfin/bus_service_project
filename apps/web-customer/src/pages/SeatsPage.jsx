@@ -3,21 +3,18 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getSeats, getTrip } from '../api/trips.js';
 import { describeError } from '../api/errors.js';
 import { saveDraft } from '../booking/draft.js';
-import { Alert, Button, formatDateLong, formatRupiah, formatTime, Icon, IconButton, Skeleton, StateMessage, wibDateKey } from '@travel-booking/ui';
+import { Alert, Button, formatDateLong, formatRupiah, formatTime, Icon, IconButton, placeSeats, SEATS_PER_SIDE, Skeleton, StateMessage, useAsync, wibDateKey } from '@travel-booking/ui';
 import { Stepper } from '../components/Stepper.jsx';
 import { MAX_SEATS } from '../config/search.js';
-import { useAsync } from '../hooks/useAsync.js';
 import { PageHeader } from '../layout/PageHeader.jsx';
-
-// Presentasi: API hanya memberi label + urutan kursi (tanpa baris/kolom), jadi tata letak mengikuti jenis kendaraan.
-const SEATS_PER_SIDE = { BUS: [2, 2], TRAVEL: [2, 1] };
 
 function buildRows(seats, vehicleType) {
   const [left, right] = SEATS_PER_SIDE[vehicleType] || SEATS_PER_SIDE.BUS;
   const perRow = left + right;
+  const slots = placeSeats(seats, vehicleType);
   const rows = [];
-  for (let i = 0; i < seats.length; i += perRow) {
-    const chunk = seats.slice(i, i + perRow);
+  for (let i = 0; i < slots.length; i += perRow) {
+    const chunk = slots.slice(i, i + perRow);
     rows.push({ number: rows.length + 1, left: chunk.slice(0, left), right: chunk.slice(left), leftSize: left, rightSize: right });
   }
   return rows;

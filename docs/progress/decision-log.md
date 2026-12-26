@@ -83,9 +83,18 @@ Status: penambahan menu dan mockup APPROVED (instruksi pengguna 2026-12-26 "Tamb
 
 ### DEC-032 - isi `packages/ui` dan perilaku A00
 
-Status: PROPOSED, menunggu persetujuan fase A00. Pelaksanaan D-A01 sampai D-A03. Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
+Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui A00, mulai A01"). Pelaksanaan D-A01 sampai D-A03. Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
 
 1. Selain token dan komponen dasar, `packages/ui` memuat klien API, siklus sesi (pulihkan, masuk, kedaluwarsa, keluar), dan format tanggal/uang. Alasannya, penanganan token tidak boleh ditulis dua kali dan berbeda. Rute, pesan galat khusus, kunci sesi, dan peran tetap ditentukan tiap aplikasi.
 2. `packages/ui` tidak memakai GSAP atau Lenis. Aplikasi pelanggan memberikan pengendali gulirnya kepada dialog lewat `PageScrollContext`.
 3. Layar yang tahapnya belum dikerjakan menampilkan "Layar ini belum tersedia", bukan contoh data.
 4. Angka kasus terbuka pada menu Pembayaran ditunda ke A03, bersama layar yang dibukanya.
+
+### DEC-033 - perilaku A01
+
+Status: PROPOSED, menunggu persetujuan fase A01. Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
+
+1. Penyunting denah menyimpan nomor petak sebagai `sort_order`, sehingga kursi yang dihapus menyisakan celah. Halaman pilih kursi pelanggan membaca aturan yang sama (`packages/ui`, `placeSeats`). Sebelumnya kursi ditata berurutan, jadi satu kursi terhapus menggeser semua kursi setelahnya. Denah dengan urutan rapat tampil sama seperti sebelumnya. Denah berurutan renggang di bawah 100 (mis. 10, 20, 30) kini tampil bercelah.
+2. Label kursi baru meneruskan pola armada (`A31` setelah `A30`); selain itu nomor baris dan huruf (`9A`).
+3. Nama dan denah armada disimpan dengan satu tombol tetapi dua permintaan (PUB-11, PUB-12). Bila yang kedua gagal, nama tetap tersimpan dan hanya denah yang perlu disimpan lagi.
+4. Tambah armada dan rute tidak punya Idempotency-Key. Bila jawaban server hilang, admin diminta memeriksa daftar; permintaan tidak diulang otomatis (PRD-05 §3.5).
