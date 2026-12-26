@@ -31,7 +31,7 @@
 .field-error { display: flex; gap: 6px; padding: 6px 4px 0; font-size: 13px; }
 .field-error .icon { margin-top: 1px; }
 
-.board-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.board-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .board { overflow-x: auto; border-radius: var(--r-lg) var(--r-lg) 0 0; }
 .board-in { --name: 148px; position: relative; min-width: 640px; }
 .board-days { position: relative; height: 62px; margin-left: var(--name); border-bottom: 1px solid var(--border); }
@@ -89,8 +89,10 @@
 /* Rincian */
 .panel-head.wrap { flex-wrap: wrap; gap: 0 12px; }
 .head-side { display: flex; align-items: center; gap: 12px; }
-.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
-.cols > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.trip-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-bottom: 24px; }
+.trip-cols .trip-hero { flex: 1; align-content: center; }
+.trip-cols .coach-scroll { margin-block: auto; }
+.closed-note { margin: -8px 0 20px; }
 .trip-hero { display: grid; grid-template-columns: auto minmax(48px, 1fr) auto; gap: 12px; padding: 18px; }
 .trip-hero > div:last-child { text-align: right; }
 .trip-hero > div > .muted { display: block; }
@@ -133,12 +135,24 @@
   .trip-facts > div + div { border-left: 1px solid var(--border); }
 }
 @media (min-width: 1000px) {
-  .cols { grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: auto 1fr; }
-  .cols > .cols-side { grid-column: 2; grid-row: 1 / 3; }
+  .trip-cols { grid-template-columns: minmax(0, 1fr) 320px; }
+}
+@media (min-width: 1000px) and (max-width: 1239px) {
+  .trip-cols { grid-template-columns: minmax(0, 1fr) 288px; }
+  .trip-facts { grid-template-columns: 1fr 1fr; }
+  .trip-facts > div:nth-child(n + 3) { border-top: 1px solid var(--border); }
+  .trip-facts > div:nth-child(3) { border-left: 0; }
 }
 @media (min-width: 1240px) {
   .with-form { grid-template-columns: minmax(0, 1fr) 372px; }
   .with-form .board-in { min-width: 480px; }
+  /* Papan setinggi form: lajurnya melebar bersama sampai batas wajar. */
+  .with-form .board { flex: 1; display: grid; }
+  .with-form .board-in { display: flex; flex-direction: column; }
+  .with-form .lane { flex: 1 0 82px; max-height: 120px; }
+  .with-form .lane-track { height: auto; }
+  .with-form .lane-track > .trip-bar { top: calc(50% - 29px); }
+  .with-form .lane:last-of-type { border-bottom: 1px solid var(--border); }
 }
 /* Tanpa ruang di samping, form tampil lebih dulu daripada papan. */
 @media (max-width: 1239px) { .with-form .side-form { order: -1; } }

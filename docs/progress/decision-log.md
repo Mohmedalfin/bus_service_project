@@ -155,3 +155,13 @@ Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui A05", jawaban atas "Set
 4. Pada mode kontras tinggi, keadaan yang hanya dibedakan warna (menu aktif, kursi terisi, garis jam sekarang, batang keterisian) memakai warna sistem. Kertas laporan mempertahankan warnanya supaya sama dengan PDF.
 5. Nilai pada kotak pilihan membungkus ke baris berikutnya, tidak dipotong dengan titik-titik.
 6. Sel kalender tetap 39 x 44 px pada lebar 320 px dengan bilah gulir klasik. Tujuh sel 44 px tidak muat di sana; ukuran ini masih di atas batas WCAG 2.2 AA (24 px).
+
+### DEC-039 - kartu sejajar, garis rute, dan tukar arah
+
+Status: PROPOSED; dasarnya permintaan pengguna 2026-12-26 (kartu berdampingan sama tinggi, garis penghubung asal dan tujuan, tukar kota setelah hasil tampil). Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
+
+1. Kartu berdampingan di Ringkasan, detail jadwal, Armada, form jadwal, dan Laporan sama tinggi. Pesan kosong atau gagal ditata di dalam kartunya.
+2. Susunan yang berubah supaya tingginya wajar: "Status pesanan dibuat" menjadi pita selebar halaman di Ringkasan, dan pesanan pada detail jadwal selebar halaman. Pada draf, Petugas berada di samping ringkasan dan syarat terbit di samping denah. Jadwal yang sudah berangkat, selesai, atau batal memakai keterangan singkat, bukan kartu Status.
+3. Garis putus-putus menghubungkan titik asal dan tujuan pada pencarian pelanggan (isian bertumpuk) dan pada formulir rute admin.
+4. Tombol tukar di layar hasil mengganti alamat, jadi tombol kembali tetap menuju layar cari. Arah yang baru ikut disimpan di pencarian terakhir.
+5. Laporan yang sudah jadi tidak disamakan tingginya karena kertas A4 memiliki ukuran tetap.

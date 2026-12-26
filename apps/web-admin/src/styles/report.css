@@ -63,6 +63,9 @@
 .sheet.tight h3 { margin-top: 20px; }
 .tight .rp-lead, .sheet.tight h2 { margin-top: 18px; }
 
+.report-cols.even { align-items: stretch; }
+.report-cols.even > .report-side { display: grid; align-content: start; }
+
 @media (max-width: 1279px) {
   .report-cols { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
   .report-side { position: static; order: 0; }

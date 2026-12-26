@@ -133,7 +133,7 @@ export function SchedulesPage() {
           <div className="pill"><Select label="Status jadwal" value={board && status === 'CANCELLED' ? '' : status} options={statusOptions(!board)} align="end" onChange={(value) => update({ status: value })} /></div>
         </div>
       </div>
-      <div className={`board-wrap${form ? ' with-form' : ''}`}>
+      <div className={`board-wrap${form ? ' with-form even' : ''}`}>
         {board
           ? <BoardPanel fromKey={fromKey} days={days} status={status === 'CANCELLED' ? '' : status} version={version} now={now} draft={form ? draft : null} />
           : <ScheduleList fromKey={fromKey} status={status} version={version} />}

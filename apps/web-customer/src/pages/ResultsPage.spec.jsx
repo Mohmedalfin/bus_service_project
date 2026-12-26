@@ -131,6 +131,17 @@ describe('ResultsPage (layar 03)', () => {
     expect(last.get('vehicle_type')).toBe('TRAVEL');
   });
 
+  it('tukar arah memuat ulang rute sebaliknya tanpa kembali ke layar cari dan mempertahankan pilihan lain', async () => {
+    const fetchFn = mockFetch(() => list([makeTrip()]));
+    renderAt(`${URL_BASE}&vehicle_type=BUS`);
+    await screen.findByText('Executive Bus 01');
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Tukar asal dan tujuan' }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Jakarta → Surabaya');
+    await screen.findByText('Executive Bus 01');
+    const q = new URL(fetchFn.mock.calls.at(-1)[0], 'http://x').searchParams;
+    expect([q.get('origin_city'), q.get('destination_city'), q.get('date'), q.get('vehicle_type')]).toEqual(['Jakarta', 'Surabaya', DATE, 'BUS']);
+  });
+
   it('query tidak valid atau tanggal lampau dialihkan ke /cari tanpa memanggil API', () => {
     const fetchFn = mockFetch(() => list([]));
     renderAt('/hasil?origin_city=Surabaya&destination_city=Jakarta&date=2020-01-01');

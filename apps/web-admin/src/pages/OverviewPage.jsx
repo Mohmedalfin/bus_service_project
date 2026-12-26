@@ -88,7 +88,7 @@ function Todo({ schedules, cases, now }) {
   return (
     <section className="panel todo" aria-label="Perlu ditangani">
       <div className="panel-head"><h2 className="heading">Perlu ditangani</h2></div>
-      {settled && drafts.length + open.length === 0 && <p className="pad muted">Tidak ada draf yang segera berangkat atau kasus pembayaran terbuka.</p>}
+      {settled && drafts.length + open.length === 0 && <StateMessage icon="check" headingLevel="h3" title="Semua sudah ditangani">Tidak ada draf yang segera berangkat atau kasus pembayaran terbuka.</StateMessage>}
       <ul>
         {drafts.map((t) => <TodoItem key={t.schedule_id} to={`/jadwal/${t.schedule_id}`} icon="clock" tone="wait" title={`Draf berangkat ${departsOn(t, now)} ${formatTime(t.departure_at)}`}>{t.origin_city} ke {t.destination_city}, belum dijual</TodoItem>)}
         {open.slice(0, CASES_SHOWN).map((c) => <TodoItem key={c.id} to={`/pembayaran/kasus/${c.id}`} icon="alert" tone="bad" title={reasonOf(c.reason).label}>{bookingCode(c.booking_id)}{c.amount !== null && `, ${formatRupiah(c.amount)}`}</TodoItem>)}
@@ -129,18 +129,16 @@ export function OverviewPage() {
       {dashboard.status === 'error' && <section className="panel notice"><PanelFailure headingLevel="h2" title="Angka ringkasan tidak dapat dimuat" error={dashboard.error} reload={dashboard.reload} /></section>}
       {data && <Figures metrics={data.metrics} busy={dashboard.status === 'loading'} />}
       {!data && dashboard.status === 'loading' && <Skeleton height={104} label="Memuat angka ringkasan" className="notice" />}
-      <div className="cols">
+      <div className="cols even">
         <section className="panel" aria-label="Keberangkatan hari ini">
           <div className="panel-head"><h2 className="heading">Keberangkatan hari ini</h2><Button size="sm" variant="plain" to="/jadwal">Buka papan</Button></div>
           {trips && <Departures trips={trips} now={now} />}
           {!trips && schedules.status === 'loading' && <Skeleton rows={2} height={72} label="Memuat keberangkatan" className="pad" />}
           {schedules.status === 'error' && <PanelFailure title="Keberangkatan tidak dapat dimuat" error={schedules.error} reload={schedules.reload} />}
         </section>
-        <div className="cols-side">
-          <Todo schedules={schedules} cases={cases} now={now} />
-          {data && <section className="panel" aria-label="Status pesanan dibuat"><div className="panel-head"><h2 className="heading">Status pesanan dibuat</h2></div><StatusBars breakdown={data.metrics.booking_status_breakdown} /></section>}
-        </div>
+        <Todo schedules={schedules} cases={cases} now={now} />
       </div>
+      {data && <section className="panel" aria-label="Status pesanan dibuat"><div className="panel-head"><h2 className="heading">Status pesanan dibuat</h2></div><StatusBars breakdown={data.metrics.booking_status_breakdown} /></section>}
     </>
   );
 }

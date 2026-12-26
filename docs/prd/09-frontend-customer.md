@@ -146,5 +146,6 @@ Keputusan terbuka (jawaban pengguna dibutuhkan):
 | Buka tiket pesanan | `/pesanan/:bookingId/tiket` | PUB-39 | Mengarahkan ke tiket pertama; bila belum ada, ke halaman pesanan |
 | Profil | `/profil` | PUB-03, PUB-04 | Ubah nama dan telepon; keluar dengan konfirmasi |
 | Notifikasi | `/notifikasi` | PUB-43 | Ringkasan status pesanan; tanda dibaca hanya di perangkat |
+| Tukar arah di hasil | `/hasil` | PUB-26 | Menukar asal dan tujuan tanpa kembali ke layar cari; tanggal, penumpang, dan jenis kendaraan tetap (DEC-039) |
 
 Aturan visual, komponen, breakpoint, dan daftar kebutuhan backend: `docs/frontend/ui-audit-and-design-system.md`.

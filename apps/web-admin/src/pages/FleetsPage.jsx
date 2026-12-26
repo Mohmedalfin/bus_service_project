@@ -56,7 +56,7 @@ export function FleetsPage() {
     <>
       {!split && id && <Link className="back" to={`/armada${search}`}><Icon name="back" className="sm" />Semua armada</Link>}
       <PageHead title="Armada" action="Tambah Armada" onAction={() => dialog.show()} />
-      <div className={selected ? 'fleet-cols' : undefined}>
+      <div className={selected ? 'fleet-cols even' : undefined}>
         {(split || !id) && (
           <PagedList list={list} label="Daftar armada" empty={<StateMessage icon="bus" title="Belum ada armada">Tambahkan kendaraan pertama agar jadwal dapat dibuat.</StateMessage>}>
             {(items) => (

@@ -65,6 +65,8 @@ Konsol untuk satu peran, **ADMIN**: menyusun jadwal, menjaga armada, rute, dan p
 | AD-22 | Dua menit sebelum sesi berakhir, admin diingatkan untuk menyimpan. Sesi tetap 15 menit dan tidak dapat diperpanjang (PRD-06). |
 | AD-23 | Bila server mati saat halaman dimuat ulang, layar Masuk menyebutkan alasannya dan sesi tidak dibuang. |
 | AD-24 | Setiap layar dapat dipakai dengan papan ketik saja, mulai dari tautan "Langsung ke isi", dan tetap terbaca pada mode kontras tinggi serta saat jarak teks diperlebar. |
+| AD-25 | Kartu yang berdampingan sama tinggi, juga saat kosong atau gagal dimuat (DEC-039). |
+| AD-26 | Isian rute ditampilkan sebagai dua perhentian yang tersambung garis. Tombol tukar memindahkan kota beserta titik naik dan turunnya. |
 
 ## 5. Laporan PDF
 

@@ -36,6 +36,8 @@
 .search-card { padding: var(--sp-3); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--elev-1); }
 .search-grid { display: grid; margin-top: var(--sp-2); }
 .search-cities { position: relative; }
+/* Garis penghubung titik asal ke tujuan (isian bertumpuk). */
+.search-cities::before { content: ""; position: absolute; z-index: 1; left: 25px; top: 44px; bottom: 44px; border-left: 2px dashed var(--blue-300); pointer-events: none; }
 .search-cities > .select + .select { border-top: 1px solid var(--border); }
 .search-cities .picker { padding-right: 56px; }
 .swap { position: absolute; right: var(--sp-1); top: 50%; margin-top: -22px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--link); }
@@ -79,6 +81,8 @@
 .dates a.on, .dates a.on span { color: var(--link); }
 .dates a:active { background: var(--primary-soft-hover); }
 @media (hover: hover) { .dates a:hover { background: var(--primary-soft); } }
+.swap-route { border: 1px solid var(--border-strong); border-radius: 50%; background: var(--surface); color: var(--link); }
+.swap-route .icon { transform: rotate(90deg); } /* judulnya mendatar: asal → tujuan */
 .results-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin-bottom: var(--sp-3); }
 .select-inline .picker { min-height: 44px; padding: 0 var(--sp-2); gap: 6px; }
 .select-inline { margin-left: calc(var(--sp-2) * -1); }
@@ -241,6 +245,7 @@
   .search-type { max-width: 360px; }
   .search-grid { gap: var(--sp-3); margin-top: var(--sp-3); }
   .search-cities { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border-strong); border-radius: var(--r-md); }
+  .search-cities::before { display: none; }
   .search-cities > .select + .select { border-top: 0; border-left: 1px solid var(--border-strong); }
   .search-cities > .select + .select .picker { padding-left: 36px; padding-right: var(--sp-4); }
   .swap { right: auto; left: 50%; margin-left: -22px; }

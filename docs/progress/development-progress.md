@@ -346,3 +346,13 @@ Status: APPROVED (DEC-038; instruksi pengguna 2026-12-26 "Setujui A05"). Fase te
 - Uji: admin 142/142, `packages/ui` 58/58, pelanggan 186/186, backend 75/75. ESLint, kedua build, dan `npm audit --omit=dev` PASS. Alur A00 sampai A03 diulang PASS.
 - Batasan: batas 120 permintaan/menit di Gateway berlaku per akun. Memuat ulang halaman Laporan mengambil semua harinya lagi, jadi dua kali dalam satu menit bersama layar lain dapat mencapai batas itu; laporan yang tertahan menampilkan waktu tunggu dan pulih lewat "Muat Ulang" (terjadi saat E2E).
 - NOT RUN: Midtrans Sandbox sungguhan, dialog cetak sungguhan, pembaca layar, browser selain Chromium, perangkat nyata. Suite database tidak diulang karena backend tidak berubah.
+
+### Penyempurnaan tampilan: kartu sejajar, garis rute, tukar arah - 2026-12-26
+
+Status: READY_FOR_REVIEW (DEC-039).
+
+- Tinggi kartu berdampingan diukur di browser pada 1440 dan 1100 px, dengan data, kosong, dan gagal: sama semua.
+- Cacat lama ikut diperbaiki: kata terpotong per suku kata di "Keberangkatan hari ini" pada lebar 1100 sampai 1239 px, dan nama kota di daftar jadwal sekitar 800 px. Audit sebelumnya hanya memakai enam lebar layar. Pemeriksaan baru pada 12 lebar (360 sampai 1920 px), 180 tampilan: 0 kata terpotong, 0 luapan.
+- Uji: admin 143/143, pelanggan 187/187, backend 75/75; ESLint dan kedua build PASS. axe pada layar yang berubah: 84 tampilan 0 pelanggaran. Audit A01, A02, A03, dan A04 diulang: hanya sel kalender 320 px yang sudah dicatat (DEC-038 butir 6).
+- Alur A01, A02, dan A05 ke backend nyata diulang sebelum perbaikan lebar layar terakhir (hanya CSS): 48/48 PASS.
+- NOT RUN: browser selain Chromium, perangkat nyata.

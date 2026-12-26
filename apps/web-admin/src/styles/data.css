@@ -7,7 +7,6 @@
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 14px 8px 22px; }
 .panel-head .heading { min-width: 0; overflow-wrap: anywhere; }
 .pad { padding: 4px 22px 22px; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 
 .rows { width: 100%; border-collapse: collapse; }
 .rows th { padding: 14px 12px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--text-muted); text-align: left; white-space: nowrap; }
@@ -27,8 +26,23 @@
 .routeline i::before { left: -4px; }
 .routeline i::after { right: -4px; border-color: var(--route-end); }
 
+/* Kartu yang berdampingan sama tinggi. Keadaan kosong atau gagal berada di tengah kartunya, kaki tabel di bawah. */
+.even > .panel, .even > .card { display: flex; flex-direction: column; }
+.even > :is(.panel, .card) > .state { margin-block: auto; }
+.even > .panel > .table-foot { margin-top: auto; }
+
+/* Isian rute: dua perhentian yang tersambung. */
+.stops, .stop-fields { display: grid; gap: 12px; }
+.stop { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
+.stop-rail { display: flex; flex-direction: column; align-items: center; padding-top: calc((var(--field) - 20px) / 2); }
+.stop:first-child .stop-rail { margin-bottom: calc((var(--field) - 20px) / -2 - 12px); }
+.stop-rail > i { flex: 1; margin-block: 6px; border-left: 2px dashed var(--blue-300); }
+.stop-rail > .route-start { color: var(--route-start); }
+.stop-rail > .route-end { color: var(--route-end); }
+.stop-rail .icon-btn { border: 1px solid var(--border-strong); border-radius: 50%; background: var(--surface); color: var(--link); }
+
 /* Armada */
-.fleet-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.fleet-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .fleet-list { display: grid; gap: 2px; padding: 8px; }
 .fleet-item { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 8px 14px; border-radius: 20px; color: inherit; text-decoration: none; }
 .fleet-text { flex: 1; min-width: 0; }
@@ -57,7 +71,10 @@
 
 @media (min-width: 768px) { .head { margin-bottom: 24px; } }
 @media (min-width: 1000px) { .fleet-cols { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); } }
-@media (max-width: 899px) { .hide-m { display: none; } }
+@media (max-width: 899px) {
+  .hide-m { display: none; }
+  .rows .routeline { flex-wrap: wrap; gap: 0 10px; overflow-wrap: break-word; }
+}
 @media (max-width: 767px) {
   /* Tabel menjadi daftar: isi di kiri, status dan aksi di kanan. */
   .rows thead { display: none; }

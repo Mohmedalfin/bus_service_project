@@ -4,6 +4,7 @@ import { FormDialog } from '../components/FormDialog.jsx';
 import { PagedList } from '../components/PagedList.jsx';
 import { PageHead } from '../components/PageHead.jsx';
 import { RouteLine } from '../components/RouteLine.jsx';
+import { RouteStops } from '../components/RouteStops.jsx';
 import { useDialog } from '../hooks/useDialog.js';
 import { useForm } from '../hooks/useForm.js';
 import { usePagedList } from '../hooks/usePagedList.js';
@@ -39,13 +40,10 @@ function RouteDialog({ open, onClose, route, onSaved }) {
       onSaved(route ? 'Rute diperbarui' : 'Rute ditambahkan');
     }
   });
-  const field = (name, label, maxLength) => <TextField id={`route-${name}`} label={label} maxLength={maxLength} autoComplete="off" {...form.bind(name)} />;
   return (
     <FormDialog open={open} onClose={onClose} title={route ? `Ubah rute ${route.route_code}` : 'Tambah rute'} form={form}>
       {!route && <TextField id="route-route_code" label="Kode, contoh BDG-JKT" maxLength={32} autoComplete="off" autoCapitalize="characters" hint="Kode tidak dapat diubah setelah disimpan." {...form.bind('route_code')} />}
-      <div className="two">{field('origin_city', 'Kota asal', 100)}{field('destination_city', 'Kota tujuan', 100)}</div>
-      {field('boarding_point', 'Titik naik', 200)}
-      {field('dropping_point', 'Titik turun', 200)}
+      <RouteStops form={form} />
       {route && (
         <OptionBar label="Status rute" items={[['ACTIVE', 'Aktif'], ['INACTIVE', 'Nonaktif']].map(([key, label]) => ({ key, label, active: form.fields.status === key, onSelect: () => form.setField('status', key) }))} />
       )}

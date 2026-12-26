@@ -90,6 +90,21 @@ describe('rute', () => {
     expect(sent[0].body).toEqual({ origin_city: 'Bandung', destination_city: 'Yogyakarta', boarding_point: 'Leuwi Panjang', dropping_point: 'Giwangan', status: 'INACTIVE' });
   });
 
+  it('tukar arah memindahkan kota beserta titiknya dan menghapus pesan galat lama', async () => {
+    const { user, sent } = open('/rute', { 'GET /admin/routes': () => page([ROUTE]), 'PATCH /admin/routes/r1': () => ok(ROUTE) });
+    await user.click(await screen.findByRole('button', { name: 'Ubah rute BDG-YOG' }));
+    const dialog = screen.getByRole('dialog', { name: 'Ubah rute BDG-YOG' });
+    await user.clear(within(dialog).getByLabelText('Titik turun'));
+    await user.click(within(dialog).getByRole('button', { name: 'Simpan' }));
+    expect(within(dialog).getByText('Titik turun wajib diisi.')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Tukar asal dan tujuan' }));
+    expect(within(dialog).queryByText('Titik turun wajib diisi.')).not.toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText('Titik naik'), 'Giwangan');
+    await user.click(within(dialog).getByRole('button', { name: 'Simpan' }));
+    expect(await screen.findByText('Rute diperbarui')).toBeInTheDocument();
+    expect(sent[0].body).toEqual({ origin_city: 'Yogyakarta', destination_city: 'Bandung', boarding_point: 'Giwangan', dropping_point: 'Leuwi Panjang', status: 'ACTIVE' });
+  });
+
   it.each([
     ['kode kembar dipasang pada isian kode', () => fail(409, 'CODE_CONFLICT'), 'Kode ini sudah dipakai.', true],
     ['tanpa jawaban: diminta memeriksa daftar, tidak dikirim ulang sendiri', () => { throw new TypeError('Failed to fetch'); }, 'Periksa daftarnya dulu', false]

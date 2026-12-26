@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { searchTrips } from '../api/trips.js';
 import { describeError } from '../api/errors.js';
+import { addRecent } from '../booking/recentSearches.js';
 import { TripRoute } from '../components/TripRoute.jsx';
-import { Badge, Button, formatDateLong, formatRupiah, formatTime, isDateKey, OptionBar, Select, Skeleton, StateMessage, wibDateKey } from '@travel-booking/ui';
+import { Badge, Button, formatDateLong, formatRupiah, formatTime, IconButton, isDateKey, OptionBar, Select, Skeleton, StateMessage, wibDateKey } from '@travel-booking/ui';
 import { DateStrip } from '../components/DateStrip.jsx';
 import { MAX_SEATS, VEHICLE_FILTERS } from '../config/search.js';
 import { PageHeader } from '../layout/PageHeader.jsx';
@@ -122,9 +123,14 @@ export function ResultsPage() {
     return `/hasil?${next.toString()}`;
   };
   const { items, hasMore } = state;
+  // Mengganti alamat, bukan menambah riwayat, supaya Kembali tetap menuju layar cari.
+  function swapCities() {
+    addRecent({ origin: destinationCity, destination: originCity, pax });
+    navigate(withParam({ origin_city: destinationCity, destination_city: originCity }), { replace: true });
+  }
   return (
     <div className="page page-results">
-      <PageHeader title={`${originCity} → ${destinationCity}`} subtitle={`${formatDateLong(date)}, ${pax} penumpang`} backTo="/cari" />
+      <PageHeader title={`${originCity} → ${destinationCity}`} subtitle={`${formatDateLong(date)}, ${pax} penumpang`} backTo="/cari" action={<IconButton icon="swap" label="Tukar asal dan tujuan" className="swap-route" onClick={swapCities} />} />
       <DateStrip value={date} today={today} hrefFor={(key) => withParam({ date: key })} />
       <div className="results-bar">
         <OptionBar variant="chips" label="Jenis kendaraan" items={VEHICLE_FILTERS.map((v) => ({ key: v.value || 'ALL', label: v.label, to: withParam({ vehicle_type: v.value }), replace: true, active: vehicleType === v.value }))} />

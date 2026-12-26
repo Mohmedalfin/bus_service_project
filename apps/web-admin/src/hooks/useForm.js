@@ -15,6 +15,12 @@ export function useForm({ initial, checks, codeFields = {}, onSubmit }) {
 
   const setField = (name, value) => setFields((prev) => ({ ...prev, [name]: value }));
 
+  // Mengganti beberapa isian sekaligus; pesan galat lamanya tidak berlaku lagi untuk nilai baru.
+  const setValues = (values) => {
+    setFields((prev) => ({ ...prev, ...values }));
+    setErrors((prev) => Object.fromEntries(Object.entries(prev).filter(([name]) => !(name in values))));
+  };
+
   const bind = (name) => ({
     name,
     value: fields[name],
@@ -60,5 +66,5 @@ export function useForm({ initial, checks, codeFields = {}, onSubmit }) {
     }
   }
 
-  return { fields, setField, bind, pending, formError, formProps: { ref, onSubmit: submit, noValidate: true } };
+  return { fields, setField, setValues, bind, pending, formError, formProps: { ref, onSubmit: submit, noValidate: true } };
 }

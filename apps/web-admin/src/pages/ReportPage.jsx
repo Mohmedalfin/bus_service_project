@@ -50,7 +50,7 @@ export function ReportPage() {
   return (
     <>
       <div className="head"><h1 className="title page-title"><b>Laporan</b></h1></div>
-      <div className="report-cols">
+      <div className={`report-cols${pages ? '' : ' even'}`}>
         <section className="panel report-side" aria-label="Periode laporan">
           <div className="report-side-head"><h2 className="heading">Periode</h2><IconButton icon="refresh" label="Muat ulang laporan" disabled={status === 'loading'} onClick={refresh} /></div>
           <PeriodPicker selection={selection} today={today} onChange={(next) => setParams(toParams(next))} />

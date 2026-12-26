@@ -93,25 +93,23 @@ function Detail({ initial }) {
   }, [draft]);
   const open = draft || schedule.status === 'PUBLISHED';
   const { label, tone } = SCHEDULE_STATUS[schedule.status];
+  const crew = <CrewPanel schedule={schedule} editable={open && Date.parse(schedule.departure_at) > now} />;
   return (
     <>
       <div className="head">
         <h1 className="title page-title">{schedule.origin_city} ke <b>{schedule.destination_city}</b></h1>
         <div className="head-side"><Badge tone={tone}>{label}</Badge>{draft && <Button variant="secondary" icon="edit" to={`/jadwal?form=${schedule.schedule_id}`}>Ubah Draf</Button>}</div>
       </div>
-      <div className="cols">
+      {!open && <p className="hint muted closed-note"><Icon name="lock" className="sm" />{STATUS_NOTE[schedule.status]}</p>}
+      <div className="trip-cols even">
         <TripSummary schedule={schedule} />
-        <div className="cols-side">
-          {draft
-            ? <PublishPanel schedule={schedule} masters={masters} onChanged={setSchedule} />
-            : <section className="panel" aria-labelledby="status-title"><div className="panel-head"><h2 className="heading" id="status-title">Status</h2></div><p className="pad hint muted"><Icon name="lock" className="sm" />{STATUS_NOTE[schedule.status]}</p></section>}
-          <CrewPanel schedule={schedule} editable={open && Date.parse(schedule.departure_at) > now} />
-        </div>
-        <div>
-          {open && <SeatPanel schedule={schedule} fleet={masters} />}
-          <BookingsPanel schedule={schedule} />
-        </div>
+        {schedule.status === 'PUBLISHED' && <section className="panel" aria-labelledby="status-title"><div className="panel-head"><h2 className="heading" id="status-title">Status</h2></div><p className="pad hint muted"><Icon name="lock" className="sm" />{STATUS_NOTE.PUBLISHED}</p></section>}
+        {schedule.status !== 'PUBLISHED' && crew}
+        {open && <SeatPanel schedule={schedule} fleet={masters} />}
+        {schedule.status === 'PUBLISHED' && crew}
+        {draft && <PublishPanel schedule={schedule} masters={masters} onChanged={setSchedule} />}
       </div>
+      <BookingsPanel schedule={schedule} />
     </>
   );
 }
