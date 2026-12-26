@@ -37,5 +37,6 @@ const REASON = Object.freeze({
   ORDER_MISMATCH: { label: 'Nomor order tidak cocok', text: 'Nomor order dari Midtrans tidak sesuai dengan pesanan ini.' },
   POST_CONFIRMATION_ANOMALY: { label: 'Berubah setelah lunas', text: 'Status di Midtrans berubah setelah pembayaran dinyatakan berhasil, misalnya karena pengembalian dana.' }
 });
-// Alasan lain dapat datang dari Transport Service saat kursi gagal difinalkan; kodenya ditampilkan apa adanya.
-export const reasonOf = (code) => REASON[code] || { label: 'Perlu ditinjau', text: `Sistem mencatat alasan ${code}.` };
+// Kode penolakan Transport pada pesanan; kasusnya sendiri memakai SEAT_OWNERSHIP_LOST. Kode lain ditampilkan apa adanya.
+const ALIAS = Object.freeze({ RESERVATION_NOT_HELD: 'SEAT_OWNERSHIP_LOST', RESERVATION_NOT_FOUND: 'SEAT_OWNERSHIP_LOST' });
+export const reasonOf = (code) => REASON[ALIAS[code] || code] || { label: 'Perlu ditinjau', text: `Sistem mencatat alasan ${code}.` };

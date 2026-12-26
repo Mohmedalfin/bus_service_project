@@ -8,6 +8,7 @@ function createRecoveryWorker({
   holdService,
   closureService,
   fulfillmentService,
+  paymentCaseService,
   deadlineScanMs = 30000,
   pollMs = 2000,
   batchSize = 10,
@@ -25,7 +26,9 @@ function createRecoveryWorker({
       return { scanned: 0, transitioned: 0 };
     }
     try {
-      return await closureService.initiateExpiryForDueBookings({ batchSize });
+      const expiry = await closureService.initiateExpiryForDueBookings({ batchSize });
+      await paymentCaseService.planMissingCases({ batchSize });
+      return expiry;
     } catch (_err) {
       if (logger) {
         logger.error({ event: 'booking_deadline_scan_failed', error_code: 'DEADLINE_SCAN_ERROR' });
@@ -46,6 +49,8 @@ function createRecoveryWorker({
         return fulfillmentService.executeFinalizeJob({ job });
       case 'ISSUE_TICKETS':
         return fulfillmentService.executeIssueTicketsJob({ job });
+      case 'RECONCILE_BOOKING':
+        return paymentCaseService.executeReconcileJob({ job });
       default:
         return { outcome: 'UNSUPPORTED_JOB' };
     }

@@ -9,6 +9,7 @@ const { createBookingService } = require('./services/booking.service');
 const { createClosureService } = require('./services/closure.service');
 const { createPaymentInboxService } = require('./services/payment-inbox.service');
 const { createFulfillmentService } = require('./services/fulfillment.service');
+const { createPaymentCaseService } = require('./services/payment-case.service');
 const { createProjectionService } = require('./services/projection.service');
 const { createRecoveryWorker } = require('./workers/recovery.worker');
 const { createPublicBookingController } = require('./controllers/public.controller');
@@ -91,6 +92,12 @@ function createApp(options = {}) {
     backoffBaseMs: config.recoveryBackoffBaseMs,
     backoffMaxMs: config.recoveryBackoffMaxMs
   });
+  const paymentCaseService = createPaymentCaseService({
+    db,
+    paymentClient,
+    backoffBaseMs: config.recoveryBackoffBaseMs,
+    backoffMaxMs: config.recoveryBackoffMaxMs
+  });
   const projectionService = createProjectionService({ db });
 
   const recoveryWorker = createRecoveryWorker({
@@ -99,6 +106,7 @@ function createApp(options = {}) {
     holdService,
     closureService,
     fulfillmentService,
+    paymentCaseService,
     deadlineScanMs: config.recoveryDeadlineScanMs,
     pollMs: config.recoveryPollMs,
     batchSize: config.recoveryBatchSize,

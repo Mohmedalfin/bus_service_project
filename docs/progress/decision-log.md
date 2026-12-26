@@ -114,7 +114,7 @@ Status: APPROVED (instruksi pengguna 2026-12-26 "Lanjut mulai A03, kerjakan deng
 
 ### DEC-035 - perilaku A03
 
-Status: PROPOSED, menunggu persetujuan fase A03, kecuali butir 1 yang APPROVED (jawaban pengguna 2026-12-26 "Perbaiki"). Tidak ada pustaka baru, dan kontrak API serta database tidak berubah.
+Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui, perbaiki kasus"; butir 1 lebih dulu lewat jawaban "Perbaiki"). Tidak ada pustaka baru, dan kontrak API serta database tidak berubah.
 
 1. Aggregation Service mengubah `from`/`to` (tanggal WIB) menjadi instan UTC sebelum memanggil INT-19. Sebelumnya setiap saringan tanggal pada PUB-43 dan PUB-45 dijawab 503.
 2. Pesanan dan Transaksi dibuka dengan 7 hari terakhir (mockup Pesanan: hari ini). Kasus dibuka tanpa batas tanggal supaya kasus lama tidak luput.
@@ -122,4 +122,13 @@ Status: PROPOSED, menunggu persetujuan fase A03, kecuali butir 1 yang APPROVED (
 4. Rincian adalah panel di atas daftarnya dengan alamat sendiri (`/pesanan/:id`, `/pembayaran/transaksi/:id`, `/pembayaran/kasus/:id`). Saringan, halaman, dan posisi gulir daftar tetap saat panel ditutup.
 5. Angka di menu Pembayaran menghitung kasus OPEN dan NEEDS_REVIEW, paling banyak "99+", dan diperbarui saat masuk atau keluar dari layar itu. Bila gagal dimuat, angkanya tidak ditampilkan.
 6. Riwayat pesanan hanya memuat kejadian yang waktunya ada di API. Waktu penutupan memakai `updated_at` karena nilai itu hanya berubah bersama status pesanan.
-7. Celah G-14 (pesanan bermasalah tidak menjadi kasus) dan G-15 (batas baris) dicatat dan belum diperbaiki; keduanya memerlukan persetujuan perubahan backend.
+7. Celah G-14 (pesanan bermasalah tidak menjadi kasus) diperbaiki lewat DEC-036. G-15 (batas baris) dicatat dan belum diperbaiki; perlu persetujuan perubahan backend.
+
+### DEC-036 - pesanan bermasalah dilaporkan sebagai kasus (INT-33)
+
+Status: perbaikan APPROVED (instruksi pengguna 2026-12-26 "Setujui, perbaiki kasus"). Rincian di bawah PROPOSED. Kontrak API dan skema database tidak berubah; jenis pekerjaan `RECONCILE_BOOKING` sudah ada di skema tetapi belum dipakai.
+
+1. Pemindaian berkala Booking Service (`RECOVERY_DEADLINE_SCAN_MS`, bawaan 30 detik) mencari pesanan `PAYMENT_EXCEPTION` tanpa `payment_case_id` dan membuat satu pekerjaan per pesanan. Satu jalur ini mencakup semua penyebab dan juga pesanan lama, jadi kasus muncul paling lambat sekitar 32 detik kemudian selama antrean tidak penuh.
+2. Selama Payment Service tidak dapat dihubungi, pekerjaan terus diulang (jeda paling lama 60 detik) dan tidak berhenti pada batas percobaan otomatis, sesuai PRD-05 §14.4. Penolakan pasti berstatus `NEEDS_REVIEW` di `recovery_jobs`.
+3. Kode penolakan Transport `RESERVATION_NOT_HELD` dan `RESERVATION_NOT_FOUND` dilaporkan sebagai `SEAT_OWNERSHIP_LOST` (PRD-02). Kode tanpa padanan, misalnya `PAYMENT_FACT_INVALID`, tidak ditebak dan masuk `NEEDS_REVIEW`.
+4. Menautkan kasus tidak mengubah `updated_at` dan `state_version`, karena keduanya menandai perubahan status pesanan.

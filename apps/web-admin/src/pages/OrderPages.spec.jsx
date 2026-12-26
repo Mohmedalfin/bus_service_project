@@ -183,7 +183,6 @@ describe('pembayaran', () => {
     const { user, asked, queries } = open('/pembayaran', { 'GET /admin/payment-cases': cases(rows) });
     expect(await screen.findByRole('link', { name: /^Pembayaran ?, 2 kasus terbuka$/ })).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Kasus (2)' }));
-    expect(screen.getByRole('link', { name: 'Lihat pesanan bermasalah' })).toHaveAttribute('href', '/pesanan?status=PAYMENT_EXCEPTION&periode=semua');
     await user.click(await screen.findByRole('link', { name: 'Nominal tidak cocok' }).then(() => screen.getAllByRole('link', { name: 'Pembayaran terlambat' })[0]));
     expect(asked('/admin/payment-cases')).toContainEqual({ page: '1', limit: '20' });
     const panel = await screen.findByRole('dialog', { name: 'Pembayaran terlambat' });

@@ -304,7 +304,7 @@ Status: APPROVED (DEC-034; instruksi pengguna 2026-12-26 "Lanjut mulai A03, kerj
 
 ### A03 Pesanan dan pembayaran - 2026-12-26
 
-Status: READY_FOR_REVIEW (DEC-035). A04 dan A05 NOT_STARTED.
+Status: APPROVED (DEC-035; instruksi pengguna 2026-12-26 "Setujui, perbaiki kasus"). A04 dan A05 NOT_STARTED.
 
 - Hasil: `/pesanan` (status, tanggal dibuat, rincian: perjalanan, penumpang, tiket, pembayaran, riwayat), `/pembayaran` (Transaksi dan Kasus dengan status, tanggal, dan rincian), jumlah kasus di menu, dan pesanan pada detail jadwal kini dapat dibuka. Semuanya hanya baca.
 - Perbaikan backend dengan persetujuan: saringan tanggal pesanan di Aggregation Service, dengan uji baru. Fokus tombol "Buat Jadwal" setelah form ditutup juga diperbaiki karena kadang hilang.
@@ -312,3 +312,13 @@ Status: READY_FOR_REVIEW (DEC-035). A04 dan A05 NOT_STARTED.
 - Uji: admin 96/96, `packages/ui` 58/58, pelanggan 185/185, backend 73/73, database fase 08 PASS. ESLint dan kedua build PASS.
 - axe WCAG 2.1 A/AA + praktik baik dan luapan horizontal: 128 tampilan (320 sampai 1440 px) 0 temuan. Target sentuh 44 px: 1 temuan, sel kalender 39 x 44 px pada 320 px seperti pada A02.
 - NOT RUN: Midtrans Sandbox sungguhan untuk layar ini, tiket yang sudah dipindai pada alur nyata (hanya uji komponen), browser selain Chromium, perangkat nyata, pembaca layar.
+
+### Kasus pembayaran dari pesanan bermasalah (INT-33) - 2026-12-26
+
+Status: READY_FOR_REVIEW (DEC-036).
+
+- Booking Service kini melaporkan setiap pesanan `PAYMENT_EXCEPTION` ke Payment Service. Keterangan sementara di tab Kasus dihapus.
+- Uji integrasi fase 06 diperluas dengan MySQL nyata: bayar setelah dibatalkan, dua pemindai bersamaan (satu pekerjaan), Payment mati selama 10 percobaan, lalu pulih; pekerjaan yang diulang menghasilkan kasus yang sama. PASS.
+- Uji unit baru: pemetaan alasan, bukti tidak lengkap, dan penolakan pasti. Backend 75/75, database 18/18, admin 96/96, ESLint dan build admin PASS.
+- Browser dengan backend nyata dan penyedia pembayaran tiruan lokal: 15/15 PASS. Tiga pesanan bermasalah lama di database lokal ikut mendapat kasus.
+- NOT RUN: Midtrans Sandbox sungguhan. Suite pelanggan dan `packages/ui` tidak diulang karena kodenya tidak berubah.

@@ -3,7 +3,7 @@
 | Metadata | Nilai |
 |---|---|
 | Dokumen | `docs/prd/10-frontend-admin.md` |
-| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00"). A00 APPROVED (2026-12-26 "Setujui A00, mulai A01"); A01 APPROVED (2026-12-26 "lanjut mulai A02"); A02 APPROVED (2026-12-26 "Lanjut mulai A03"); A03 READY_FOR_REVIEW; A04–A05 NOT_STARTED |
+| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00"). A00 APPROVED (2026-12-26 "Setujui A00, mulai A01"); A01 APPROVED (2026-12-26 "lanjut mulai A02"); A02 APPROVED (2026-12-26 "Lanjut mulai A03"); A03 APPROVED (2026-12-26 "Setujui, perbaiki kasus"); A04–A05 NOT_STARTED |
 | Tanggal | 2026-12-26 |
 | Acuan visual | `docs/mockup/admin/` (9 layar) |
 | Acuan gaya | `docs/frontend/ui-audit-and-design-system.md` (DEC-029) |
@@ -120,7 +120,7 @@ Tidak satu pun ditiru di mockup. Setiap butir memerlukan persetujuan terpisah bi
 | G-09 | Daftar penugasan hanya berisi ID petugas | Nama digabung di klien dari PUB-06 |
 | G-12 | Daftar dari Transport dan User Service menaruh `has_more` di `meta.pagination`, sedangkan PRD-05 §3 menetapkannya langsung di `meta` (Aggregation sudah sesuai) | Klien admin menerima kedua bentuk; backend belum diubah (DEC-034) |
 | G-13 | PUB-34/35 tidak memuat waktu transaksi dibuat | Tabel memakai batas bayar dan waktu dibayar; saringan tanggal tetap menurut waktu dibuat |
-| G-14 | Pesanan `PAYMENT_EXCEPTION` tidak pernah menjadi kasus: Booking Service tidak memanggil INT-33 (PRD-05 §14) | Kasus hanya memuat nominal tidak cocok dan perubahan setelah lunas. Layar Kasus menjelaskannya dan menautkan ke pesanan bermasalah |
+| G-14 | SELESAI 2026-12-26 (DEC-036). Dahulu pesanan `PAYMENT_EXCEPTION` tidak pernah menjadi kasus karena Booking Service tidak memanggil INT-33 | Muncul di Kasus sekitar setengah menit setelah pesanan ditandai bermasalah |
 | G-15 | PUB-43/45 menjawab 502 bila satu halaman berisi sekitar 25 baris atau lebih, walau kontrak mengizinkan `limit` 100: batas 512 kunci JSON untuk permintaan ikut dipakai pada jawaban antarlayanan | Admin memakai 20 baris per halaman, jadi tidak terkena |
 | G-10 | Manifest hanya untuk OPERATOR | Tidak ada layar manifest admin |
 

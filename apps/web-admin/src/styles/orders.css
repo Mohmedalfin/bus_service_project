@@ -35,5 +35,3 @@
   .toolbar > .options-chips { flex-wrap: nowrap; width: auto; max-width: none; margin-inline: -16px; padding-inline: 16px; }
   .toolbar .end { flex: 1 0 100%; flex-wrap: wrap; }
 }
-.list-note { margin: 0 4px 12px; font-size: var(--fs-sm); }
-.list-note a { display: inline-block; padding: 12px 0; margin: -12px 0; font-weight: 600; }

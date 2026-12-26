@@ -533,6 +533,61 @@ test('Phase 06 E2E (6 live services + local Midtrans Sandbox stub + *_db_test): 
     assert.equal(seat1Row[0].status, 'AVAILABLE');
     assert.equal(seat1Row[0].reservation_id, null);
 
+    // === FLOW 2b: paid after cancellation -> PAYMENT_EXCEPTION -> INT-33 case, exactly once, surviving a Payment outage ===
+    const order2 = midtransStub.orders.get(`BKG-${bk2Id}`);
+    order2.transaction_status = 'settlement';
+    order2.settlement_time = bk2Res.json.data.held_at;
+    const sig2 = crypto.createHash('sha512').update(`BKG-${bk2Id}200200000.00${midtransSigSecret}`, 'utf8').digest('hex');
+    assert.equal((await rawHttpRequest(gwUrl, {
+      method: 'POST', path: '/api/v1/webhooks/midtrans',
+      body: { order_id: `BKG-${bk2Id}`, status_code: '200', gross_amount: '200000.00', signature_key: sig2 }
+    })).status, 200);
+    await payApp.locals.recoveryWorker.runPollOnce('p06-pay-late');
+    const readBk2 = async () => (await bkAdminConn.execute('SELECT status, exception_reason, payment_case_id, updated_at FROM bookings WHERE id = ?', [bk2Id]))[0][0];
+    const excepted = await readBk2();
+    assert.equal(excepted.status, 'PAYMENT_EXCEPTION');
+    assert.equal(excepted.exception_reason, 'SEAT_OWNERSHIP_LOST');
+    assert.equal(excepted.payment_case_id, null);
+
+    const readJob = async () => (await bkAdminConn.execute("SELECT id, status, attempt_count FROM recovery_jobs WHERE resource_id = ? AND job_type = 'RECONCILE_BOOKING'", [bk2Id]))[0];
+    const retryNow = () => bkAdminConn.execute("UPDATE recovery_jobs SET next_run_at = '2020-01-01 00:00:00.000000' WHERE resource_id = ? AND job_type = 'RECONCILE_BOOKING'", [bk2Id]);
+    // Payment unreachable: more attempts than the automatic limit must still leave the work pending.
+    const deadWorker = createBookingApp({
+      config: { ...bkConfig, paymentServiceUrl: 'http://127.0.0.1:1' },
+      logger: createLogger({ serviceName: 'booking-service', level: 'error', sink })
+    });
+    try {
+      await Promise.all([deadWorker.locals.recoveryWorker.runDeadlineScanOnce(), bkApp.locals.recoveryWorker.runDeadlineScanOnce()]);
+      for (let i = 0; i < 10; i += 1) {
+        await deadWorker.locals.recoveryWorker.runPollOnce('p06-bk-case-down');
+        await retryNow();
+      }
+    } finally {
+      await deadWorker.closeResources();
+    }
+    const waiting = await readJob();
+    assert.equal(waiting.length, 1);
+    assert.equal(waiting[0].status, 'RETRY');
+    assert.equal(Number(waiting[0].attempt_count), 10);
+
+    await bkApp.locals.recoveryWorker.runPollOnce('p06-bk-case');
+    const linked = await readBk2();
+    const readCases = () => rawHttpRequest(gwUrl, { method: 'GET', path: `/api/v1/admin/payment-cases?booking_id=${bk2Id}`, headers: { authorization: `Bearer ${adminToken}` } });
+    const cases = await readCases();
+    assert.equal(cases.status, 200);
+    assert.equal(cases.json.data.length, 1);
+    assert.equal(cases.json.data[0].id, linked.payment_case_id);
+    assert.equal(cases.json.data[0].reason, 'SEAT_OWNERSHIP_LOST');
+    assert.equal(cases.json.data[0].status, 'OPEN');
+    assert.deepEqual(linked.updated_at, excepted.updated_at);
+
+    // Lost response: replaying the same job returns the same case instead of a second one.
+    await bkAdminConn.execute("UPDATE recovery_jobs SET status = 'RETRY', completed_at = NULL, completion_evidence = NULL WHERE id = ?", [waiting[0].id]);
+    await retryNow();
+    await bkApp.locals.recoveryWorker.runPollOnce('p06-bk-case-replay');
+    assert.equal((await readJob())[0].status, 'DONE');
+    assert.equal((await readCases()).json.data.length, 1);
+
     // === FLOW 3: Admin reads (PUB-34/35), INT-24 projection, INT-25 metrics ===
     const adminPayList = await rawHttpRequest(gwUrl, {
       method: 'GET', path: `/api/v1/admin/payments?booking_id=${bk1Id}`,

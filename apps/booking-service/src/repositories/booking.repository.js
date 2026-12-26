@@ -194,6 +194,27 @@ async function findDuePendingPaymentIds(conn, { nowUtc, batchSize }) {
   return rows.map((r) => r.id);
 }
 
+async function findExceptionIdsWithoutCaseJob(conn, { batchSize }) {
+  const [rows] = await conn.execute(
+    `SELECT b.id
+     FROM bookings b
+     LEFT JOIN recovery_jobs j ON j.resource_id = b.id AND j.job_type = 'RECONCILE_BOOKING'
+     WHERE b.status = 'PAYMENT_EXCEPTION' AND b.payment_case_id IS NULL AND j.id IS NULL
+     ORDER BY b.updated_at ASC, b.id ASC
+     LIMIT ?`,
+    [String(batchSize)]
+  );
+  return rows.map((r) => r.id);
+}
+
+// Hanya referensi: state_version dan updated_at tetap menandai perubahan status terakhir.
+async function linkPaymentCase(conn, { id, paymentCaseId }) {
+  await conn.execute(
+    'UPDATE bookings SET payment_case_id = ? WHERE id = ? AND payment_case_id IS NULL',
+    [paymentCaseId, id]
+  );
+}
+
 async function listBookingsByScope(conn, { customerId, status, scheduleId, fromUtc, toUtc, limit, offset }) {
   const where = [];
   const params = [];
@@ -283,6 +304,8 @@ module.exports = {
   insertBookingItems,
   updateBookingWithVersion,
   findDuePendingPaymentIds,
+  findExceptionIdsWithoutCaseJob,
+  linkPaymentCase,
   listBookingsByScope,
   queryMetrics
 };

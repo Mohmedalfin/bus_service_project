@@ -81,9 +81,6 @@ function PaymentPanel({ tabKey, id }) {
           <PeriodFilter label={tab.dateLabel} filter={filter} />
         </div>
       </div>
-      {tabKey === 'kasus' && ( // G-14: Booking Service belum mengirim pesanan PAYMENT_EXCEPTION sebagai kasus
-        <p className="list-note muted">Pesanan yang dibayar terlambat atau kehilangan kursi belum tercatat sebagai kasus. <Link to="/pesanan?status=PAYMENT_EXCEPTION&periode=semua">Lihat pesanan bermasalah</Link></p>
-      )}
       <PagedList list={list} label={tab.listLabel} empty={<StateMessage icon={tab.icon} title={filter.narrowed ? tab.noMatch : tab.none} action={filter.narrowed && <Button variant="secondary" onClick={filter.showAll}>Tampilkan Semua</Button>}>{filter.narrowed && 'Ubah status atau tanggal untuk melihat yang lain.'}</StateMessage>}>
         {(items) => <tab.Table items={items} search={search} />}
       </PagedList>
