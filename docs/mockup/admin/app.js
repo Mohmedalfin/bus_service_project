@@ -7,7 +7,7 @@ const P = {
   ticket: '<path d="M4 7a2 2 0 012-2h12a2 2 0 012 2v3a2 2 0 000 4v3a2 2 0 01-2 2H6a2 2 0 01-2-2v-3a2 2 0 000-4z"/><path d="M14 5v2.5M14 10.8v2.4M14 16.5V19"/>', wallet: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>',
   logout: '<path d="M14 4H7a2 2 0 00-2 2v12a2 2 0 002 2h7M10.5 12H20M16.5 8.5L20 12l-3.5 3.5"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', chev: '<path d="M9 6l6 6-6 6"/>', prev: '<path d="M15 6l-6 6 6 6"/>', back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', alert: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16v.01"/>', info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>', refresh: '<path d="M20 12a8 8 0 11-2.3-5.7M20 4v4.5h-4.5"/>',
-  lock: '<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/>', edit: '<path d="M4 20l1-4L16.5 4.5a2 2 0 013 3L8 19zM14.5 6.5l3 3"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', wheel: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M3.8 11h5.5M14.7 11h5.5M12 14v6.5"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/>', edit: '<path d="M4 20l1-4L16.5 4.5a2 2 0 013 3L8 19zM14.5 6.5l3 3"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', wheel: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M3.8 11h5.5M14.7 11h5.5M12 14v6.5"/>', report: '<path d="M6 3.5h8l4.5 4.5V19a1.5 1.5 0 01-1.5 1.5H6A1.5 1.5 0 014.5 19V5A1.5 1.5 0 016 3.5zM14 3.5V8h4.5M8.5 17v-3M11.5 17v-5.5M14.5 17v-2"/>', download: '<path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 19.5h14"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
 };
 const icon = (n, c = '') => `<svg class="icon ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const $ = (s, r = document) => r.querySelector(s);
@@ -34,7 +34,7 @@ const line = (r) => `<span class="routeline">${r.origin_city}<i aria-hidden="tru
 const meter = (s) => { const c = by(FLEETS, s.fleet_id).seats.length; return `<div class="meter" style="--v:${(s.sold / c) * 100}%"><span>${s.sold} dari ${c} terisi</span><i aria-hidden="true"></i></div>`; };
 
 const NAV = [
-  ['Operasional', [['ringkasan', 'Ringkasan', 'home'], ['jadwal', 'Jadwal', 'cal']]],
+  ['Operasional', [['ringkasan', 'Ringkasan', 'home'], ['jadwal', 'Jadwal', 'cal'], ['laporan', 'Laporan', 'report']]],
   ['Transaksi', [['pesanan', 'Pesanan', 'ticket'], ['pembayaran', 'Pembayaran', 'wallet']]],
   ['Data dasar', [['armada', 'Armada', 'bus'], ['rute', 'Rute', 'route'], ['petugas', 'Petugas', 'users']]]
 ];
@@ -53,7 +53,7 @@ const chips = (name, items, on, label) => `<div class="options options-chips" ro
 const foot = () => `<div class="table-foot"><span>Halaman 1</span><div><button class="btn btn-sm btn-secondary" disabled>Sebelumnya</button><button class="btn btn-sm btn-secondary" disabled>Berikutnya</button></div></div>`;
 const empty = (t, d, act = '') => `<div class="state">${icon('info', 'lg')}<p class="heading">${t}</p><p class="muted">${d}</p>${act ? `<div class="state-action">${act}</div>` : ''}</div>`;
 
-const ui = { periode: 'hari', tampil: innerWidth < 768 ? 'daftar' : 'papan', status: 'SEMUA', pesanan: 'SEMUA', bayar: 'transaksi', offset: 1, span: 3, form: null, layout: null };
+const ui = { periode: 'hari', tampil: innerWidth < 768 ? 'daftar' : 'papan', status: 'SEMUA', pesanan: 'SEMUA', bayar: 'transaksi', offset: 1, span: 3, jenis: 'bulanan', bulan: 10, tahun: 2026, form: null, layout: null };
 
 /* ---------- Ringkasan ---------- */
 function ringkasan(q) {
@@ -205,6 +205,64 @@ function pembayaran(sub, id) {
   return [page, d];
 }
 
+/* ---------- Laporan ---------- */
+const MONTHS_LONG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const NOW_MONTH = wib(NOW).getUTCMonth(); const NOW_YEAR = wib(NOW).getUTCFullYear();
+const dayIndex = (y, m, d = 1) => Math.round((Date.UTC(y, m, d) - 7 * HOUR - YEAR_START) / (24 * HOUR));
+const num = (n) => n.toLocaleString('id-ID');
+const short = (n) => (n >= 1e9 ? `Rp${(n / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 2 })} M` : `Rp${Math.round(n / 1e6).toLocaleString('id-ID')} jt`);
+function reportData() {
+  const year = ui.jenis === 'tahunan'; const y = ui.tahun; const m = ui.bulan;
+  const [a, b] = year ? [dayIndex(y, 0), dayIndex(y + 1, 0)] : [dayIndex(y, m), dayIndex(y, m + 1)];
+  const end = Math.min(b, TODAY_INDEX + 1); const running = end < b;
+  // Periode berjalan dibandingkan dengan jumlah hari yang sama pada periode sebelumnya, bukan dengan periode penuh.
+  const p0 = year ? dayIndex(y - 1, 0) : dayIndex(y, m - 1); const p1 = running ? Math.min(a, p0 + end - a) : a; const prev = metricsBetween(p0, p1);
+  const bars = year ? MONTHS.map((l, i) => ({ label: l, name: `${MONTHS_LONG[i]} ${y}`, a: dayIndex(y, i), b: Math.min(dayIndex(y, i + 1), end) })) : Array.from({ length: b - a }, (_, i) => ({ label: String(i + 1), name: `${i + 1} ${MONTHS[m]}`, a: a + i, b: Math.min(a + i + 1, end) }));
+  const rows = year ? bars : Array.from({ length: Math.ceil((b - a) / 7) }, (_, i) => { const from = i * 7; const to = Math.min(b - a, from + 7); return { name: `${from + 1}${to > from + 1 ? `–${to}` : ''} ${MONTHS[m]}`, a: a + from, b: Math.min(a + to, end) }; });
+  const fill = (list) => list.map((x) => ({ ...x, future: x.a >= end, data: metricsBetween(x.a, x.b) }));
+  return { year, running, title: year ? `Tahun ${y}` : `${MONTHS_LONG[m]} ${y}`, prevTitle: year ? String(y - 1) : `${running ? `1–${p1 - p0} ` : ''}${MONTHS[(m + 11) % 12]} ${m ? y : y - 1}`, file: `laporan-${ui.jenis}-${y}${year ? '' : `-${two(m + 1)}`}`, total: metricsBetween(a, end), prev, bars: fill(bars), rows: fill(rows) };
+}
+function group(trips, key) {
+  const map = new Map(); for (const t of trips) { const g = map.get(t[key]) || { id: t[key], trips: 0, capacity: 0, filled: 0, value: 0 }; g.trips += 1; g.capacity += t.capacity; g.filled += t.filled; g.value += t.value; map.set(t[key], g); }
+  return [...map.values()].sort((a, b) => b.value - a.value);
+}
+function reportChart(d) {
+  const values = d.bars.map((x) => x.data.payment_gross_idr); const top = Math.max(...values); const step = [5e6, 1e7, 2e7, 5e7, 1e8, 2e8, 5e8, 1e9].find((x) => top / x <= 4) || 1e9; const max = Math.ceil(top / step) * step || step;
+  return `<div class="rp-chart" role="img" aria-label="Grafik pembayaran terverifikasi. Tertinggi ${d.bars[values.indexOf(top)].name}, ${rp(top)}."><div class="rp-plot">${Array.from({ length: max / step + 1 }, (_, i) => `<span class="rp-grid" style="bottom:${((i * step) / max) * 100}%"><em>${i ? short(i * step) : '0'}</em></span>`).join('')}<div class="rp-bars">${d.bars.map((x, i) => `<div title="${x.future ? `${x.name}: belum berjalan` : `${x.name}: ${rp(values[i])}`}"><i style="height:${(values[i] / max) * 100}%">${values[i] === top && !d.year ? `<b>${short(top)}</b>` : d.year && !x.future ? `<b>${short(values[i]).replace(' jt', '').replace('Rp', '')}</b>` : ''}</i></div>`).join('')}</div></div><div class="rp-axis">${d.bars.map((x, i) => `<span>${d.year || i === 0 || (i + 1) % 5 === 0 ? x.label : ''}</span>`).join('')}</div></div>`;
+}
+function reportSheets(d) {
+  const t = d.total; const has = d.prev.booking_created > 0;
+  const diff = (k) => { if (!has || !d.prev[k]) { return '–'; } const x = ((t[k] - d.prev[k]) / d.prev[k]) * 100; return `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`; };
+  const line2 = (label, k, f = num) => `<tr><th scope="row">${label}</th><td>${f(t[k])}</td>${has ? `<td>${f(d.prev[k])}</td><td>${diff(k)}</td>` : ''}</tr>`;
+  const perf = (list, name) => `<tbody>${list.map((g) => `<tr><th scope="row">${name(g.id)}</th><td>${num(g.trips)}</td><td>${num(g.filled)}</td><td>${num(g.capacity)}</td><td>${Math.round((g.filled / g.capacity) * 100)}%</td><td>${rp(g.value)}</td></tr>`).join('')}</tbody><tfoot>${(() => { const s = (k) => list.reduce((n, g) => n + g[k], 0); return `<tr><th scope="row">Jumlah</th><td>${num(s('trips'))}</td><td>${num(s('filled'))}</td><td>${num(s('capacity'))}</td><td>${s('capacity') ? Math.round((s('filled') / s('capacity')) * 100) : 0}%</td><td>${rp(s('value'))}</td></tr>`; })()}</tfoot>`;
+  const perfHead = (h) => `<thead><tr><th scope="col">${h}</th><th scope="col">Berangkat</th><th scope="col">Terisi</th><th scope="col">Kapasitas</th><th scope="col">Okupansi</th><th scope="col">Nilai kursi</th></tr></thead>`;
+  const foot2 = (n) => `<footer><span>NusaTrans, laporan ${ui.jenis} ${d.title.replace('Tahun ', '')} (contoh, data simulasi)</span><span>Halaman ${n} dari 2</span></footer>`;
+  const made = `${wib(NOW).getUTCDate()} ${MONTHS_LONG[NOW_MONTH]} ${NOW_YEAR}, ${time(NOW)} WIB`;
+  return `<article class="sheet ${d.year ? 'tight' : ''}" aria-label="Halaman 1"><header><span class="brand">Nusa<span>Trans</span></span><p>Dibuat ${made}<br>oleh Admin Demo</p></header>
+  <h2>Laporan ${ui.jenis} operasional<b>${d.title}</b></h2>${d.running ? `<p class="rp-note">Periode masih berjalan. Angka dihitung sampai ${date(NOW)} ${NOW_YEAR} pukul ${time(NOW)} WIB dan masih akan berubah.</p>` : ''}
+  <div class="rp-lead"><div><span>Pembayaran terverifikasi</span><strong>${rp(t.payment_gross_idr)}</strong><small>${has ? `${diff('payment_gross_idr')} dibanding ${d.prevTitle}` : `Belum ada data ${d.prevTitle} untuk dibandingkan`}</small></div>
+  <table><thead><tr><th scope="col">Ringkasan</th><th scope="col">${d.year ? ui.tahun : `${d.running ? `1–${wib(NOW).getUTCDate()} ` : ''}${MONTHS[ui.bulan]}`}</th>${has ? `<th scope="col">${d.prevTitle.replace(/ \d{4}$/, '')}</th><th scope="col">Selisih</th>` : ''}</tr></thead><tbody>${line2('Pesanan dibuat', 'booking_created')}${line2('Pesanan terkonfirmasi', 'booking_confirmed')}${line2('Kursi terjual', 'seats_sold')}${line2('Tiket terbit', 'tickets_issued')}${line2('Penumpang check-in', 'checkins')}</tbody></table></div>
+  <h3>Pembayaran per ${d.year ? 'bulan<small> (juta rupiah)</small>' : 'hari'}</h3>${reportChart(d)}
+  <h3>Rincian per ${d.year ? 'bulan' : 'minggu'}</h3><table class="rp-full"><thead><tr><th scope="col">${d.year ? 'Bulan' : 'Tanggal'}</th><th scope="col">Pesanan</th><th scope="col">Terkonfirmasi</th><th scope="col">Kursi terjual</th><th scope="col">Tiket</th><th scope="col">Check-in</th><th scope="col">Pembayaran</th></tr></thead><tbody>${d.rows.map((x) => `<tr class="${x.future ? 'future' : ''}"><th scope="row">${d.year ? x.name.split(' ')[0] : x.name}</th>${['booking_created', 'booking_confirmed', 'seats_sold', 'tickets_issued', 'checkins'].map((k) => `<td>${x.future ? '–' : num(x.data[k])}</td>`).join('')}<td>${x.future ? '–' : rp(x.data.payment_gross_idr)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Jumlah</th>${['booking_created', 'booking_confirmed', 'seats_sold', 'tickets_issued', 'checkins'].map((k) => `<td>${num(t[k])}</td>`).join('')}<td>${rp(t.payment_gross_idr)}</td></tr></tfoot></table>${foot2(1)}</article>
+  <article class="sheet" aria-label="Halaman 2"><h3>Kinerja rute</h3><table class="rp-full">${perfHead('Rute')}${perf(group(t.trips, 'route_id'), (id) => { const x = by(ROUTES, id); return `${x.origin_city} ke ${x.destination_city}<small>${x.route_code}</small>`; })}</table>
+  <h3>Kinerja armada</h3><table class="rp-full">${perfHead('Armada')}${perf(group(t.trips, 'fleet_id'), (id) => { const x = by(FLEETS, id); return `${x.name}<small>${x.fleet_code}</small>`; })}</table>
+  <div class="rp-two"><div><h3>Hasil pesanan dibuat</h3><table><tbody>${STATUS_KEYS.filter((k) => t.breakdown[k]).map((k) => `<tr><th scope="row">${S_BOOK[k][0]}</th><td>${num(t.breakdown[k])}</td><td>${t.breakdown[k] / t.booking_created < 0.001 ? '&lt;0,1' : ((t.breakdown[k] / t.booking_created) * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%</td></tr>`).join('')}</tbody></table></div>
+  <div><h3>Kasus pembayaran</h3><table><tbody><tr><th scope="row">Baru pada periode ini</th><td>${t.payment_cases_new}</td></tr><tr><th scope="row">Masih terbuka saat laporan dibuat</th><td>2</td></tr></tbody></table></div></div>
+  <h3>Cara membaca</h3><ul class="rp-read"><li>Pembayaran adalah nilai kotor menurut waktu bayar, termasuk dana pada pesanan bermasalah. Ini bukan pendapatan bersih.</li><li>Pesanan dihitung menurut waktu dibuat, kursi terjual dan kinerja menurut waktu berangkat. Karena itu nilai kursi tidak harus sama dengan pembayaran.</li><li>Kinerja rute dan armada hanya menghitung perjalanan yang sudah berangkat. Nilai kursi adalah kursi terisi dikali harga jadwal.</li><li>Seluruh waktu memakai WIB. Laporan ini tidak memuat data pribadi pelanggan.</li></ul>${foot2(2)}</article>`;
+}
+function laporan(q) {
+  const d = reportData(); const partial = q.get('contoh') === 'sebagian'; const none = !d.total.booking_created && !d.total.trips.length;
+  const picker = d.year ? `<p class="muted small">Januari sampai Desember ${ui.tahun}${d.running ? ', masih berjalan' : ''}</p>` : `<div class="months" role="group" aria-label="Bulan">${MONTHS.map((m, i) => { const off = ui.tahun === NOW_YEAR && i > NOW_MONTH; return `<button type="button" class="${i === ui.bulan ? 'on' : ''}" aria-pressed="${i === ui.bulan}" aria-label="${MONTHS_LONG[i]} ${ui.tahun}" ${off ? 'disabled' : ''} data-act="month:${i}">${m}</button>`; }).join('')}</div>`;
+  return shell('laporan', `${head('Laporan', 'Operasional')}
+  <div class="report-cols"><section class="panel report-side"><h2 class="heading">Periode</h2>${seg('jenis', [['bulanan', 'Bulanan'], ['tahunan', 'Tahunan']], ui.jenis, 'Jenis laporan')}
+  <div class="year-step"><button class="icon-btn" data-act="year:-1" aria-label="Tahun sebelumnya" ${ui.tahun <= 2025 ? 'disabled' : ''}>${icon('prev')}</button><b>${ui.tahun}</b><button class="icon-btn" data-act="year:1" aria-label="Tahun berikutnya" ${ui.tahun >= NOW_YEAR ? 'disabled' : ''}>${icon('chev')}</button></div>${picker}
+  ${partial ? `<p class="alert tone-bg-wait">${icon('alert')}<span>Data pembayaran belum dapat dimuat. PDF tersedia setelah semua data lengkap.</span></p><button class="btn btn-block btn-secondary" data-go-hash="laporan">${icon('refresh')}Muat Ulang</button>` : ''}
+  <button class="btn btn-block btn-primary" data-act="pdf" ${partial || none ? 'disabled' : ''}>${icon('download')}Simpan PDF</button>${partial || none ? '' : `<p class="muted small">2 halaman A4<br>${d.file}.pdf</p>`}</section>
+  ${partial ? `<section class="panel">${empty('Laporan belum lengkap', 'Satu sumber data tidak merespons. Laporan tidak ditampilkan agar angkanya tidak menyesatkan.')}</section>` : none ? `<section class="panel">${empty(`Belum ada data ${d.title.replace('Tahun', 'tahun')}`, 'Tidak ada pesanan atau perjalanan pada periode ini. Pilih periode lain.')}</section>` : `<div class="paper" tabindex="0" role="region" aria-label="Pratinjau laporan ${d.title}"><div class="paper-in">${reportSheets(d)}</div></div>`}</div>`);
+}
+// Kertas digambar pada ukuran A4 sebenarnya, lalu diperkecil agar muat. PDF memakai ukuran aslinya.
+function fitPaper() { const p = $('.paper'); if (p) { $('.paper-in').style.zoom = Math.min(1, p.clientWidth / 794); } }
+
 /* ---------- Armada, rute, petugas ---------- */
 function armada(id = 'f1') {
   const f = by(FLEETS, id);
@@ -236,6 +294,9 @@ function showDialog(html) { $('#overlay').innerHTML = html; $('.dialog').focus()
 function toast(t) { $('#toast').innerHTML = `<div class="toast">${icon('check')}${t}</div>`; clearTimeout(toast.t); toast.t = setTimeout(() => { $('#toast').innerHTML = ''; }, 3200); }
 
 const ACT = {
+  month: (i) => { ui.bulan = Number(i); render(); },
+  year: (d) => { ui.tahun += Number(d); render(); },
+  pdf: () => { const old = document.title; document.title = reportData().file; print(); document.title = old; },
   menu: () => { $('.side').classList.toggle('open'); $('#overlay').innerHTML = '<div class="drawer-scrim" data-close="menu"></div>'; },
   logout: () => showDialog(dialog('Keluar dari akun?', '<p class="muted">Anda perlu masuk lagi untuk mengelola jadwal.</p>', 'Keluar', 'btn-danger', 'go-login')),
   'go-login': () => { location.hash = 'masuk'; },
@@ -263,11 +324,13 @@ const ACT = {
 
 function render() {
   const [path, query] = (location.hash.slice(1) || 'ringkasan').split('?'); const [page, a, b] = path.split('/'); const q = new URLSearchParams(query);
-  const views = { ringkasan: () => ringkasan(q), jadwal: () => (a ? jadwalDetail(a) : jadwal()), pesanan: () => pesanan(a), pembayaran: () => pembayaran(a, b), armada: () => armada(a), rute, petugas, masuk };
+  const views = { ringkasan: () => ringkasan(q), jadwal: () => (a ? jadwalDetail(a) : jadwal()), laporan: () => laporan(q), pesanan: () => pesanan(a), pembayaran: () => pembayaran(a, b), armada: () => armada(a), rute, petugas, masuk };
   const out = (views[page] || views.ringkasan)(); const [html, over] = Array.isArray(out) ? out : [out, ''];
   $('#root').innerHTML = html; $('#overlay').innerHTML = over;
+  fitPaper();
   if (over) { $('.drawer').focus(); }
 }
+addEventListener('resize', fitPaper);
 addEventListener('hashchange', () => { if (!location.hash.startsWith('#jadwal')) { ui.form = null; } render(); if (!location.hash.includes('/')) { scrollTo(0, 0); } });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { const c = $('#overlay [data-close]'); if (c) { c.click(); } } });
 addEventListener('click', (e) => {
@@ -275,6 +338,7 @@ addEventListener('click', (e) => {
   if (close && (close === e.target || close.tagName === 'BUTTON' || close.contains(e.target) && !e.target.closest('.dialog'))) { const t = close.dataset.close; if (t === 'dialog') { $('#overlay').innerHTML = ''; } else if (t === 'menu') { render(); } else { location.hash = t; } return; }
   const act = e.target.closest('[data-act]'); if (act) { const [n, ...args] = act.dataset.act.split(':'); ACT[n](...args); return; }
   const set = e.target.closest('[data-set]'); if (set) { const [k, v] = set.dataset.set.split(':'); ui[k] = v; if (k === 'bayar' && location.hash.includes('/')) { location.hash = 'pembayaran'; } else { render(); } return; }
+  const jump = e.target.closest('[data-go-hash]'); if (jump) { location.hash = jump.dataset.goHash; return; }
   const seat = e.target.closest('[data-seat]'); if (seat) { const l = seat.dataset.seat; ui.layout.seats.has(l) ? ui.layout.seats.delete(l) : ui.layout.seats.add(l); const x = $('.seat-plan-lie').scrollLeft; render(); $('.seat-plan-lie').scrollLeft = x; return; }
   const row = e.target.closest('tr[data-go]'); if (row && !e.target.closest('a,button')) { location.hash = row.dataset.go; }
 });

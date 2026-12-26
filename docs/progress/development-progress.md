@@ -222,8 +222,9 @@ Penyesuaian lengkungan dan navbar ke gaya mockup awal (2026-12-26, atas instruks
 
 ### Rancangan - 2026-12-26
 
-Status: READY_FOR_REVIEW (DEC-030). Hanya desain; fase A00 sampai A04 NOT_STARTED.
+Status: READY_FOR_REVIEW (DEC-030). Hanya desain; fase A00 sampai A05 NOT_STARTED.
 
-- Hasil: mockup interaktif 8 layar di `docs/mockup/admin/` dan PRD-10.
-- Validasi mockup: axe WCAG 2.1 A/AA dan luapan horizontal pada 114 tampilan (320, 390, 768, 1024, 1280, 1440 px) 0 temuan; 13 pemeriksaan interaksi PASS (bentrok, terbit, penugasan, denah, filter, panel).
+- Hasil: mockup interaktif 9 layar (termasuk Laporan, DEC-031) di `docs/mockup/admin/` dan PRD-10.
+- Validasi mockup: axe WCAG 2.1 A/AA dan luapan horizontal pada 126 tampilan (320, 390, 768, 1024, 1280, 1440 px) 0 temuan; 19 pemeriksaan interaksi PASS (bentrok, terbit, penugasan, denah, filter, panel, laporan).
+- Laporan contoh: 12 bulan dan 1 tahun, jumlah rincian, rute, dan armada cocok dengan total serta muat di kertas; PDF November dan tahun 2026 masing-masing tepat 2 halaman A4 (Chromium).
 - NOT RUN: integrasi API (belum ada implementasi), browser selain Chromium, perangkat nyata.

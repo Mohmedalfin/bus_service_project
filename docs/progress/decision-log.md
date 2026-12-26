@@ -59,3 +59,12 @@ Status: scope perancangan APPROVED (instruksi pengguna 2026-12-26 "kamu bisa ran
 2. Gaya mengikuti DEC-029; navigasi memakai sidebar sesuai permintaan pengguna.
 3. Jadwal disajikan sebagai papan armada dengan pratinjau bentrok. Peringatan lokasi armada hanya saran, bukan aturan bisnis baru.
 4. Sepuluh celah backend dicatat sebagai G-01 sampai G-10 dan tidak ditiru. Temuan baru: tidak ada kode yang mengubah kasus pembayaran menjadi `RESOLVED`.
+
+### DEC-031 - menu Laporan PDF pada rancangan admin
+
+Status: penambahan menu dan mockup APPROVED (instruksi pengguna 2026-12-26 "Tambahkan satu lagi yaitu menu laporan ... bulanan, atau tahunan dalam pdf"); rincian desain dan D-A05 PROPOSED. Implementasi belum diizinkan.
+
+1. Laporan bulanan dan tahunan disusun dari PUB-46 dan PUB-18 yang sudah ada. Backend tidak berubah.
+2. Usulan D-A05: PDF dibuat lewat cetak browser agar tanpa dependensi baru dan pratinjau sama dengan hasilnya.
+3. Periode berjalan dibandingkan dengan jumlah hari yang sama; laporan yang datanya tidak lengkap tidak dapat dijadikan PDF; tanpa data pribadi pelanggan.
+4. Celah baru G-11 (pembayaran per rute) dan pembaruan G-06 (deret waktu). Tahapan menjadi A00 sampai A05.

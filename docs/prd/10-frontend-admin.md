@@ -5,15 +5,15 @@
 | Dokumen | `docs/prd/10-frontend-admin.md` |
 | Status | READY_FOR_REVIEW — usulan desain; belum ada implementasi |
 | Tanggal | 2026-12-26 |
-| Acuan visual | `docs/mockup/admin/` (8 layar) |
+| Acuan visual | `docs/mockup/admin/` (9 layar) |
 | Acuan gaya | `docs/frontend/ui-audit-and-design-system.md` (DEC-029) |
 | Acuan kontrak | PRD-05, PRD-06, PRD-02 |
 
 ## 1. Tujuan dan scope
 
-Konsol untuk satu peran, **ADMIN**: menyusun jadwal, menjaga armada, rute, dan petugas, serta memantau pesanan dan pembayaran. Scope dibuka oleh instruksi pengguna 2026-12-26 untuk **merancang** sisi admin (DEC-030). Backend, database, dan kontrak API tidak berubah.
+Konsol untuk satu peran, **ADMIN**: menyusun jadwal, menjaga armada, rute, dan petugas, memantau pesanan dan pembayaran, serta membuat laporan bulanan dan tahunan dalam PDF. Scope dibuka oleh instruksi pengguna 2026-12-26 untuk **merancang** sisi admin (DEC-030); menu Laporan ditambahkan oleh instruksi pengguna pada tanggal yang sama (DEC-031). Backend, database, dan kontrak API tidak berubah.
 
-**Di luar scope:** aplikasi petugas (manifest, pindai, check-in: rute OPERATOR), pengembalian dana, ekspor laporan, dan semua butir pada bagian 6.
+**Di luar scope:** aplikasi petugas (manifest, pindai, check-in: rute OPERATOR), pengembalian dana, ekspor data mentah (CSV/Excel), laporan yang memuat data pribadi, dan semua butir pada bagian 7.
 
 ## 2. Arah desain
 
@@ -43,6 +43,7 @@ Konsol untuk satu peran, **ADMIN**: menyusun jadwal, menjaga armada, rute, dan p
 | A6 | Pembayaran | `/pembayaran` | PUB-34 sampai PUB-37 | Tab Transaksi dan Kasus, hanya baca |
 | A7 | Armada | `/armada/:id` | PUB-08 sampai PUB-12 | Daftar dan penyunting denah kursi |
 | A8 | Rute, Petugas | `/rute`, `/petugas` | PUB-13 sampai 16; PUB-05 sampai 07 | Tabel dengan dialog tambah, ubah, dan aktif/nonaktif |
+| A9 | Laporan | `/laporan` | PUB-46, PUB-18, PUB-09, PUB-03 | Pilih bulan atau tahun, pratinjau kertas A4, simpan PDF. Rincian di bagian 5 |
 
 ## 4. Kebutuhan fungsional
 
@@ -62,13 +63,46 @@ Konsol untuk satu peran, **ADMIN**: menyusun jadwal, menjaga armada, rute, dan p
 | AD-12 | Waktu WIB dan uang rupiah bulat. Pesan 401, 403, 409, 429, dan 503 mengikuti pola aplikasi pelanggan. |
 | AD-13 | Panel detail dan dialog dapat ditutup dengan Escape, fokus kembali ke pemicunya, dan target sentuh minimal 44 px. |
 
-## 5. Keamanan
+## 5. Laporan PDF
+
+### 5.1 Isi dan sumber
+
+| Bagian | Bulanan | Tahunan | Sumber |
+|---|---|---|---|
+| Ringkasan dan selisih | Dibanding bulan sebelumnya | Dibanding tahun sebelumnya | PUB-46, satu permintaan per periode |
+| Grafik pembayaran | Per hari | Per bulan | PUB-46 per hari (28–31) atau per bulan (12) |
+| Tabel rincian | Per minggu, dijumlahkan dari data harian | Per bulan | Data yang sama dengan grafik |
+| Kinerja rute dan armada | Berangkat, terisi, kapasitas, okupansi, nilai kursi | Sama | PUB-18 seluruh halaman, status DEPARTED dan COMPLETED |
+| Hasil pesanan, kasus pembayaran | Jumlah dan persentase | Sama | `booking_status_breakdown`, `payment_cases_new`, `payment_cases_open` |
+
+### 5.2 Kebutuhan
+
+| ID | Kebutuhan |
+|---|---|
+| AD-14 | Pratinjau di layar sama persis dengan PDF: A4 tegak, dua halaman, teks dapat dipilih. Nama file `laporan-bulanan-2026-11.pdf` atau `laporan-tahunan-2026.pdf`. |
+| AD-15 | Bila satu saja permintaan gagal atau `partial=true`, laporan tidak ditampilkan dan PDF tidak dapat dibuat. Dokumen yang keluar dari sistem tidak boleh berisi angka yang kurang. |
+| AD-16 | Periode berjalan diberi keterangan di dalam dokumen dan dibandingkan dengan **jumlah hari yang sama** pada periode sebelumnya, misalnya 1–26 Des dengan 1–26 Nov. Bulan yang belum tiba tidak dapat dipilih. |
+| AD-17 | Bila periode pembanding kosong, kolom selisih tidak ditampilkan. Bila periode terpilih kosong, layar menampilkan "Belum ada data" dan PDF nonaktif. |
+| AD-18 | Pembayaran disebut nilai kotor, bukan pendapatan bersih. Nilai kursi (kursi terisi × harga jadwal) dihitung menurut waktu berangkat, jadi tidak harus sama dengan pembayaran; penjelasannya dicetak di dokumen (BR-AGG-04). |
+| AD-19 | Bila `payment_success_time_unknown` lebih dari nol, dokumen mencantumkan jumlahnya sebagai pembayaran yang tidak masuk periode mana pun. |
+| AD-20 | Laporan tidak memuat nama, kontak, atau ID pelanggan (PRD-05: tanpa ekspor data pribadi). |
+| AD-21 | Permintaan dijalankan paling banyak empat sekaligus. Hasil periode yang sudah berakhir disimpan di memori selama sesi, agar tetap di bawah batas 120 permintaan per menit. |
+
+### 5.3 Cara membuat PDF
+
+| Pilihan | Kelebihan | Kekurangan |
+|---|---|---|
+| **A. Cetak dari browser** (usulan) | Tanpa dependensi, pratinjau dan PDF satu sumber, teks tajam | Admin melewati dialog cetak dan memilih "Simpan sebagai PDF" |
+| B. Pustaka PDF di browser | Satu klik langsung terunduh | Dependensi baru, dan tata letak ditulis dua kali |
+| C. PDF dari server | Bisa dijadwalkan atau dikirim otomatis | Endpoint dan komponen backend baru, di luar scope |
+
+## 6. Keamanan
 
 - Pemeriksaan peran di UI hanya untuk kenyamanan. Otorisasi tetap di service pemilik data.
 - Token di `sessionStorage` dengan kunci terpisah dari aplikasi pelanggan; tidak di URL atau log. Sesi 15 menit tanpa refresh token.
 - QR dan kontak pelanggan tidak ditampilkan, karena API admin memang tidak mengirimkannya.
 
-## 6. Yang belum tersedia di backend
+## 7. Yang belum tersedia di backend
 
 Tidak satu pun ditiru di mockup. Setiap butir memerlukan persetujuan terpisah bila ingin dikerjakan.
 
@@ -79,13 +113,14 @@ Tidak satu pun ditiru di mockup. Setiap butir memerlukan persetujuan terpisah bi
 | G-03 | Tidak ada nama, kontak, atau daftar pelanggan untuk admin | Hanya ID pelanggan dan nama penumpang pada detail |
 | G-04 | Tidak ada pencarian pesanan menurut kode atau nama | Hanya filter status, jadwal, dan tanggal |
 | G-05 | Tidak ada jumlah total baris | Tidak ada "halaman 1 dari 12" |
-| G-06 | Tidak ada data harian untuk grafik tren | Tidak ada grafik garis |
+| G-06 | PUB-46 hanya memberi total per rentang, tanpa deret harian atau bulanan | Laporan bulanan butuh sekitar 33 permintaan dan tahunan 14, belum termasuk PUB-18. Ringkasan tidak menampilkan tren |
+| G-11 | Pembayaran tidak dapat dirinci per rute atau armada | Dipakai nilai kursi, dengan penjelasan di dokumen |
 | G-07 | Denah tidak membedakan kursi ditahan dan terjual, dan denah jadwal DRAFT tidak dapat diminta | Satu warna terisi; draf memakai denah armada saat ini |
 | G-08 | Nama, email, dan kata sandi petugas tidak dapat diubah admin | Hanya aktif dan nonaktif |
 | G-09 | Daftar penugasan hanya berisi ID petugas | Nama digabung di klien dari PUB-06 |
 | G-10 | Manifest hanya untuk OPERATOR | Tidak ada layar manifest admin |
 
-## 7. Keputusan yang diminta
+## 8. Keputusan yang diminta
 
 | ID | Pertanyaan | Usulan |
 |---|---|---|
@@ -93,8 +128,9 @@ Tidak satu pun ditiru di mockup. Setiap butir memerlukan persetujuan terpisah bi
 | D-A02 | Cara berbagi komponen | Pindahkan token dan komponen dasar ke `packages/ui` pada fase A00, dengan uji pelanggan sebagai penjaga |
 | D-A03 | Dependensi | Tidak ada tambahan; papan dibuat dengan CSS |
 | D-A04 | Rentang papan bawaan | 3 hari |
+| D-A05 | Cara membuat PDF | Pilihan A, cetak dari browser (bagian 5.3) |
 
-## 8. Tahapan usulan
+## 9. Tahapan usulan
 
 | Fase | Isi | Selesai bila |
 |---|---|---|
@@ -102,4 +138,5 @@ Tidak satu pun ditiru di mockup. Setiap butir memerlukan persetujuan terpisah bi
 | A01 | Armada, rute, petugas | Tambah, ubah, dan aktif/nonaktif ke backend nyata |
 | A02 | Jadwal, papan armada, detail, penugasan | Bentrok ditolak di UI dan server; terbit terlihat oleh pelanggan |
 | A03 | Pesanan dan pembayaran | Filter, detail, dan kasus sesuai kontrak |
-| A04 | Ringkasan, keadaan khusus, aksesibilitas, E2E | Sumber gagal ditampilkan jujur; axe 0 pelanggaran |
+| A04 | Ringkasan dan Laporan PDF | Jumlah pada laporan cocok dengan API; sumber gagal ditampilkan jujur |
+| A05 | Keadaan khusus, aksesibilitas, E2E | axe 0 pelanggaran; alur utama lulus ke backend nyata |

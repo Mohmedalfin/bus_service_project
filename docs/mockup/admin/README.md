@@ -12,7 +12,7 @@ Buka `index.html` di browser dari dalam repository. Token dan komponen dasar dit
 
 ## Alamat layar
 
-`#masuk`, `#ringkasan`, `#ringkasan?contoh=sebagian` (sumber pembayaran mati), `#jadwal`, `#jadwal/s05` (dijual), `#jadwal/s07` (draf), `#pesanan`, `#pesanan/e05ab613` (bermasalah), `#pembayaran`, `#pembayaran/kasus/case-1`, `#armada/f1`, `#rute`, `#petugas`
+`#masuk`, `#ringkasan`, `#ringkasan?contoh=sebagian` (sumber pembayaran mati), `#jadwal`, `#jadwal/s05` (dijual), `#jadwal/s07` (draf), `#laporan`, `#laporan?contoh=sebagian`, `#pesanan`, `#pesanan/e05ab613` (bermasalah), `#pembayaran`, `#pembayaran/kasus/case-1`, `#armada/f1`, `#rute`, `#petugas`
 
 ## Yang layak dicoba
 
@@ -20,5 +20,6 @@ Buka `index.html` di browser dari dalam repository. Token dan komponen dasar dit
 2. Pada form yang sama, ganti rute ke Jakarta: muncul peringatan bahwa armada sedang berada di kota lain.
 3. Armada: klik kursi atau tambah baris; jumlah kursi mengikuti denah.
 4. Jadwal draf (`#jadwal/s07`): tugaskan petugas, lalu terbitkan.
+5. Laporan: pilih bulan atau **Tahunan**, lalu **Simpan PDF**. Pada dialog cetak browser pilih tujuan "Simpan sebagai PDF". Bulan Desember menunjukkan periode berjalan, dan tahun 2025 menunjukkan keadaan tanpa data.
 
 Tombol **Simpan** di dalam dialog Tambah/Ubah, tombol halaman, dan filter tanggal belum mengubah data simulasi. Gambar bus masih berwatermark (D-F05).

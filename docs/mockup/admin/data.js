@@ -68,3 +68,30 @@ const METRICS = {
   minggu: { schedules_departure: 24, schedules_cancelled: 2, seats_sold: 541, booking_created: 312, booking_confirmed: 241, payment_gross_idr: 158760000, payment_success_time_unknown: 1, payment_cases_open: 2, tickets_issued: 498, checkins: 463, breakdown: { CONFIRMED: 241, PENDING_PAYMENT: 2, EXPIRED: 41, CANCELLED: 22, FAILED: 4, PAYMENT_EXCEPTION: 2 } },
   bulan: { schedules_departure: 97, schedules_cancelled: 6, seats_sold: 2148, booking_created: 1236, booking_confirmed: 968, payment_gross_idr: 641320000, payment_success_time_unknown: 1, payment_cases_open: 2, tickets_issued: 2010, checkins: 1884, breakdown: { CONFIRMED: 968, PENDING_PAYMENT: 2, EXPIRED: 168, CANCELLED: 79, FAILED: 15, PAYMENT_EXCEPTION: 4 } }
 };
+
+/* ---------- Riwayat harian 2026 untuk laporan ---------- */
+// Dibuat deterministik agar jumlah harian, bulanan, tahunan, per rute, dan per armada selalu cocok.
+const YEAR_START = Date.UTC(2025, 11, 31, 17); // 1 Jan 2026 00:00 WIB
+const TODAY_INDEX = Math.floor((NOW - YEAR_START) / (24 * HOUR));
+const SEASON = [0.7, 0.62, 0.72, 0.82, 0.7, 0.8, 0.86, 0.68, 0.64, 0.66, 0.7, 0.84];
+const LINES = [['f1', ['r1', 'r4'], 350000, 1.6], ['f2', ['r4', 'r1'], 350000, 1.7], ['f3', ['r3', 'r7'], 210000, 1.3], ['f5', ['r5', 'r2'], 420000, 1.5], ['f6', ['r7', 'r3'], 260000, 2.1]];
+const noise = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+const HISTORY = Array.from({ length: TODAY_INDEX + 4 }, (_, d) => {
+  const date = new Date(YEAR_START + d * 24 * HOUR + 7 * HOUR); const weekend = [0, 5, 6].includes(date.getUTCDay()) ? 0.1 : 0;
+  const trips = LINES.filter((l, i) => noise(d * 7 + i) < 1 / l[3]).map((l, i) => { const capacity = FLEETS.find((f) => f.id === l[0]).seats.length; const filled = Math.min(capacity, Math.round(capacity * (SEASON[date.getUTCMonth()] + weekend + (noise(d * 13 + i) - 0.5) * 0.3))); return { fleet_id: l[0], route_id: l[1][d % 2], capacity, filled, value: filled * l[2] }; });
+  return { trips, seats: trips.reduce((t, x) => t + x.filled, 0), value: trips.reduce((t, x) => t + x.value, 0) };
+});
+// Pesanan dan pembayaran terjadi tiga hari sebelum berangkat.
+const DAILY = Array.from({ length: TODAY_INDEX }, (_, d) => {
+  const next = HISTORY[d + 3]; const now = HISTORY[d]; const confirmed = Math.round(next.seats / 2.2); const lost = Math.round(confirmed * (0.22 + noise(d) * 0.1)); const cancelled = Math.round(lost * 0.3); const failed = noise(d + 5) > 0.75 ? 1 : 0; const exception = noise(d + 9) > 0.985 ? 1 : 0;
+  return { trips: now.trips, seats_sold: now.seats, checkins: Math.round(now.seats * 0.97), payment_gross_idr: next.value, tickets_issued: next.seats, booking_confirmed: confirmed, booking_created: confirmed + lost + failed + exception, payment_cases_new: exception, EXPIRED: lost - cancelled, CANCELLED: cancelled, FAILED: failed, PAYMENT_EXCEPTION: exception, PENDING_PAYMENT: 0, CONFIRMED: confirmed };
+});
+DAILY.push({ trips: [], ...METRICS.hari, payment_cases_new: 1, FAILED: 0, ...METRICS.hari.breakdown });
+const SUM_KEYS = ['booking_created', 'booking_confirmed', 'seats_sold', 'tickets_issued', 'checkins', 'payment_gross_idr', 'payment_cases_new'];
+const STATUS_KEYS = ['CONFIRMED', 'PENDING_PAYMENT', 'EXPIRED', 'CANCELLED', 'FAILED', 'PAYMENT_EXCEPTION'];
+// Setara satu panggilan PUB-46: indeks hari [a, b).
+function metricsBetween(a, b) {
+  const days = DAILY.slice(Math.max(0, a), Math.max(0, b)); const sum = (k) => days.reduce((t, x) => t + x[k], 0);
+  return { ...Object.fromEntries(SUM_KEYS.map((k) => [k, sum(k)])), breakdown: Object.fromEntries(STATUS_KEYS.map((k) => [k, sum(k)])), trips: days.flatMap((x) => x.trips) };
+}
+for (const [k, n] of [['minggu', 7], ['bulan', 30]]) { const m = metricsBetween(TODAY_INDEX + 1 - n, TODAY_INDEX + 1); Object.assign(METRICS[k], m, { schedules_departure: m.trips.length + METRICS.hari.schedules_departure }); }
