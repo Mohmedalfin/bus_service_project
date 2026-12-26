@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { CHECKOUT_WAIT, PayPage } from './PayPage.jsx';
 import { navigation } from '../lib/checkoutUrl.js';
+import { snapCheckout } from '../lib/snapCheckout.js';
 import { MotionProvider } from '../motion/MotionProvider.jsx';
 import { RequireAuth } from '../session/RequireAuth.jsx';
 import { SessionProvider } from '../session/SessionProvider.jsx';
@@ -172,6 +173,24 @@ describe('PayPage (layar 06)', () => {
     const noCheckout = (status) => ({ ...checkout(), status, checkout: null });
     let goTo;
     beforeEach(() => { goTo = vi.spyOn(navigation, 'goTo').mockImplementation(() => {}); });
+
+    it('opens Snap inside the app; even a success callback waits for authoritative booking status', async () => {
+      const user = userEvent.setup();
+      vi.spyOn(snapCheckout, 'enabled', 'get').mockReturnValue(true);
+      let onUpdate;
+      vi.spyOn(snapCheckout, 'open').mockImplementation(async (_token, callback) => { onUpdate = callback; });
+      api({
+        'GET /bookings/:id/status': () => env(makeBooking()),
+        'POST /bookings/:id/payment': () => env({ ...checkout(), checkout: { ...checkout().checkout, snap_token: 'test-token' } }, 201)
+      });
+      renderPage();
+      await user.click(await screen.findByRole('button', { name: /Bayar Sekarang/ }));
+      expect(snapCheckout.open).toHaveBeenCalledWith('test-token', expect.any(Function));
+      expect(goTo).not.toHaveBeenCalled();
+      await act(async () => onUpdate({ transaction_status: 'settlement' }));
+      expect(screen.getByText('Menunggu pembayaran')).toBeInTheDocument();
+      expect(screen.queryByText('HALAMAN PESANAN')).not.toBeInTheDocument();
+    });
 
     it('201: mengirim body kosong tanpa nominal, menandai booking, lalu mengalihkan ke host Snap tepercaya', async () => {
       const user = userEvent.setup();

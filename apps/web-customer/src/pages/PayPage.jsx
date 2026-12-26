@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { describeError } from '../api/errors.js';
 import { getPayment, startPayment } from '../api/payments.js';
-import { markPaying } from '../booking/paymentMarker.js';
+import { markPaying, peekPayingMarker } from '../booking/paymentMarker.js';
 import { isTrustedCheckoutUrl, navigation } from '../lib/checkoutUrl.js';
+import { snapCheckout } from '../lib/snapCheckout.js';
 import { useSession } from '../session/SessionProvider.jsx';
 import { bookingCode } from '../booking/bookingCode.js';
 import { Icon } from '../components/Icon.jsx';
@@ -36,7 +37,8 @@ const TERMINAL = {
 // begitu hitung mundur habis dan server masih PENDING_PAYMENT, terus pantau sampai server memutuskan (FE-04, FE-12).
 const EXPIRY_GRACE_POLL_MS = 3 * 60 * 1000;
 const pollPastDeadline = (booking, offsetMs) => ['CREATING', 'CLOSING'].includes(booking.status)
-  || (booking.status === 'PENDING_PAYMENT' && Date.parse(booking.expires_at) <= Date.now() + offsetMs);
+  || (booking.status === 'PENDING_PAYMENT'
+    && (peekPayingMarker() === booking.id || Date.parse(booking.expires_at) <= Date.now() + offsetMs));
 
 function Countdown({ booking, offsetMs, onExpire }) {
   const { minutes, seconds } = useCountdown(booking.expires_at, offsetMs, onExpire);
@@ -51,14 +53,17 @@ function Countdown({ booking, offsetMs, onExpire }) {
 export function PayPage() {
   const { bookingId } = useParams();
   const { token } = useSession();
-  const { status, booking, offsetMs, error, reload, cancel } = useBookingStatus(bookingId, { shouldPoll: pollPastDeadline, maxPollMs: EXPIRY_GRACE_POLL_MS });
+  const { status, booking, offsetMs, error, reload, cancel } = useBookingStatus(bookingId, {
+    shouldPoll: pollPastDeadline,
+    maxPollMs: peekPayingMarker() === bookingId ? 20 * 60 * 1000 : EXPIRY_GRACE_POLL_MS
+  });
   const [confirming, setConfirming] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState(null);
   const [pay, setPay] = useState({ phase: 'idle', message: null }); // idle | starting | waiting | redirecting
   const abortRef = useRef(null);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => () => { abortRef.current?.abort(); snapCheckout.close(); }, []);
   // Kembali dari halaman checkout lewat tombol back (bfcache): jangan terjebak pada "Mengalihkan…".
   useEffect(() => {
     const onShow = (e) => { if (e.persisted) { setPay({ phase: 'idle', message: null }); reload(); } };
@@ -83,6 +88,17 @@ export function PayPage() {
       }
       if (payment.checkout && isTrustedCheckoutUrl(payment.checkout.redirect_url)) {
         markPaying(bookingId);
+        if (snapCheckout.enabled && payment.checkout.snap_token) {
+          setPay({ phase: 'popup', message: null });
+          await snapCheckout.open(payment.checkout.snap_token, () => {
+            if (!controller.signal.aborted) {
+              setPay({ phase: 'idle', message: null });
+              reload();
+            }
+          });
+          reload();
+          return;
+        }
         setPay({ phase: 'redirecting', message: null });
         navigation.goTo(payment.checkout.redirect_url);
         return;
@@ -188,9 +204,9 @@ export function PayPage() {
           <aside className="action-bar" aria-label="Tindakan pembayaran">
             {pay.message && <Alert tone="bad" role="alert">{pay.message}</Alert>}
             <Button block icon="wallet" onClick={doPay} loading={pay.phase !== 'idle'} disabled={cancelling}>
-              {{ idle: 'Bayar Sekarang', starting: 'Menyiapkan pembayaran…', waiting: 'Menyiapkan pembayaran…', redirecting: 'Mengalihkan ke Midtrans…' }[pay.phase]}
+              {{ idle: 'Bayar Sekarang', starting: 'Menyiapkan pembayaran…', waiting: 'Menyiapkan pembayaran…', popup: 'Pembayaran dibuka…', redirecting: 'Mengalihkan ke Midtrans…' }[pay.phase]}
             </Button>
-            <p className="muted small secure-note"><Icon name="lock" className="sm" />Anda diarahkan ke halaman pembayaran aman Midtrans (Sandbox)</p>
+            <p className="muted small secure-note"><Icon name="lock" className="sm" />Pembayaran aman melalui Midtrans Sandbox</p>
             <Button variant="plain" block className="btn-danger-text" onClick={() => { setConfirming(true); setCancelError(null); }} disabled={cancelling || pay.phase !== 'idle'}>Batalkan Pesanan</Button>
           </aside>
         )}

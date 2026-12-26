@@ -198,6 +198,8 @@ npm run start --workspace apps/api-gateway
 npm run start:all
 ```
 
+Untuk menambahkan perjalanan demo pada tujuh hari berikutnya (kalender WIB), jalankan `node scripts/db/demo-trips.js` setelah foundation seed tersedia. Script khusus database development lokal ini memakai rute dan armada aktif `SBY-JKT`, `JKT-SBY`, `YOG-BDG`, `BUS-001`, dan `TRAVEL-001`; membuat inventaris melalui domain service lalu mempublikasikan jadwal. Jadwal yang sudah cocok dilewati saat dijalankan ulang pada hari yang sama. Data lama tidak dihapus atau digeser; konflik jadwal tetap ditolak.
+
 - `GET /health/live` mengembalikan `200 { "status": "UP" }` pada semua 9 scaffold.
 - `GET /health/ready` mengembalikan `200` bila konfigurasi dan dependensi (database, key) service tersedia, dan `503 { "status": "NOT_READY" }` bila belum (mis. smoke test tanpa `.env`).
 - Rute `/api/v1/*` dan `/internal/v1/*` yang tidak terdaftar mengembalikan `404` dengan error envelope tersanitasi; rute `/internal/v1/*` tidak dapat dijangkau lewat Gateway.
