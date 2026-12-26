@@ -397,11 +397,21 @@ Status: APPROVED 2026-12-26 (DEC-043).
 
 ### Phase O01 - Pindai, konfirmasi naik, dan penumpang - 2026-12-26
 
-Status: READY_FOR_REVIEW (DEC-044).
+Status: APPROVED 2026-12-26 (DEC-044).
 
 - Layar Pindai (kamera atau foto), konfirmasi naik, seluruh hasil pindai, dan daftar penumpang. Backend dan database tidak berubah.
 - Uji: petugas 39/39, admin 145/145, pelanggan 188/188, `packages/ui` 58/58, backend unit dan kontrak 76/76; ESLint dan ketiga build PASS.
 - Browser ke backend nyata 12/12 PASS, dengan kamera tiruan Chromium yang memutar gambar halaman e-ticket pelanggan dan Midtrans tiruan: kamera, batal, konfirmasi, pemakaian ulang, jadwal lain, jawaban hilang lalu dicoba lagi dengan kunci sama, didahului petugas lain, penugasan dicabut, isi QR tidak ada di URL.
 - axe, luapan, dan target 44 px: 13 keadaan pada 5 ukuran (320x568 sampai 1280x800), 0 masalah.
 - Cacat yang ditemukan dan diperbaiki: dialog Keluar hilang saat tugas selesai dimuat (O00); jumlah naik terlambat 30 detik setelah didahului petugas lain; kontras petak kursi hijau.
+- NOT RUN: kamera ponsel sungguhan, browser selain Chromium, pembaca layar, Midtrans asli.
+
+### Phase O02 - Keadaan khusus, aksesibilitas, dan alur penuh petugas - 2026-12-26
+
+Status: READY_FOR_REVIEW. Backend dan database tidak berubah, tidak ada keputusan baru.
+
+- Diperbaiki: pembaca QR yang gagal diunduh kini ditulis dan dapat dicoba lagi (sebelumnya kamera tampak normal tetapi tidak membaca); penanda saat foto dibaca; fokus kembali ke panel setelah hasil ditutup dan tombol di balik hasil tidak dapat difokus; jam diperbarui saat ponsel dibuka lagi (`useNow`, berlaku juga di admin); tata letak ponsel mendatar.
+- Alur nyata 10/10 PASS lewat tiga antarmuka: pelanggan memesan dan membayar (Midtrans tiruan), petugas memindai dan mencatat naik, pelanggan dan admin melihat hasilnya. Termasuk papan ketik saja, dua petugas mengonfirmasi bersamaan (satu 200, satu 409, satu tercatat), jam ponsel salah, dan internet putus lalu pulih.
+- axe, luapan, teks terpotong, dan target 44 px: 14 keadaan pada 7 ukuran (termasuk mendatar 844x390 dan 640x360), 98 tampilan, 0 masalah.
+- Uji: petugas 44/44, admin 145/145, pelanggan 188/188, `packages/ui` 58/58, backend unit dan kontrak 76/76, database 18/18; ESLint dan ketiga build PASS.
 - NOT RUN: kamera ponsel sungguhan, browser selain Chromium, pembaca layar, Midtrans asli.

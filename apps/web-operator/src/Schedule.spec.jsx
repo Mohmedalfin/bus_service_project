@@ -4,10 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { fail, jsonResponse, mockFetch, mockMatchMedia, ok } from '@travel-booking/ui/testing';
 import { App } from './App.jsx';
-import { readFrame, readPhoto } from './lib/readQr.js';
+import { loadDecoder, readFrame, readPhoto } from './lib/readQr.js';
 import { SessionProvider } from './session/SessionProvider.jsx';
 
-vi.mock('./lib/readQr.js', () => ({ readFrame: vi.fn(), readPhoto: vi.fn() }));
+vi.mock('./lib/readQr.js', () => ({ loadDecoder: vi.fn(), readFrame: vi.fn(), readPhoto: vi.fn() }));
 
 const USER = { id: 'o1', email: 'p@example.test', full_name: 'Joko', role: 'OPERATOR', status: 'ACTIVE' };
 const NOW = Date.parse('2026-12-26T05:20:00Z');
@@ -54,6 +54,7 @@ beforeEach(() => {
     return kind ? api[kind](new URL(url, 'http://x')) : ok(USER);
   });
   frame = null;
+  loadDecoder.mockResolvedValue();
   readFrame.mockImplementation(async () => frame);
   track = { stop: vi.fn(), addEventListener: vi.fn() };
   getUserMedia = vi.fn(async () => ({ getTracks: () => [track], getVideoTracks: () => [track] }));
@@ -176,6 +177,59 @@ describe('pindai (O3)', () => {
     expect(sent('/check-in')).toHaveLength(1);
     await act(async () => done());
     expect(await screen.findByText('2A Rina Wulandari sudah naik')).toBeInTheDocument();
+  });
+
+  it('hasil menutup tombol kamera; setelah ditutup fokus kembali ke panel pindai', async () => {
+    await openCamera();
+    await show(CODE);
+    await screen.findByText('Tiket sah');
+    expect(screen.getByText('Pakai foto').closest('[inert]')).not.toBeNull();
+    await press('Batal');
+    expect(screen.getByRole('region', { name: 'Pindai tiket' })).toHaveFocus();
+    expect(screen.getByText('Pakai foto').closest('[inert]')).toBeNull();
+  });
+
+  it('pembaca QR gagal diunduh: ditulis, dan dapat dicoba lagi', async () => {
+    loadDecoder.mockRejectedValue(new TypeError('putus'));
+    readPhoto.mockRejectedValue(new TypeError('putus'));
+    open();
+    expect(await screen.findByRole('heading', { name: 'Pemindai belum dapat dimuat' })).toBeInTheDocument();
+    expect(track.stop).toHaveBeenCalled();
+    await user().upload(screen.getByLabelText('Foto QR'), new File(['x'], 'qr.png', { type: 'image/png' }));
+    expect(await screen.findByText('Foto belum dibaca')).toBeInTheDocument();
+    await press('Kembali');
+    loadDecoder.mockResolvedValue();
+    await press('Coba kamera lagi');
+    expect(await screen.findByText('Arahkan ke QR pada e-ticket')).toBeInTheDocument();
+  });
+
+  it('foto yang sedang dibaca ditandai', async () => {
+    let done;
+    readPhoto.mockReturnValue(new Promise((resolve) => { done = resolve; }));
+    await openCamera();
+    await user().upload(screen.getByLabelText('Foto QR'), new File(['x'], 'qr.png', { type: 'image/png' }));
+    expect(await screen.findByText('Membaca foto…')).toBeInTheDocument();
+    await act(async () => done(CODE));
+    expect(await screen.findByText('Tiket sah')).toBeInTheDocument();
+  });
+
+  it('batas pindai per menit: ditulis berapa lama menunggu, dan konfirmasi tetap dapat diulang', async () => {
+    api.checkin = () => jsonResponse(429, { error: { code: 'RATE_LIMITED', message: 'x' } }, { 'retry-after': '20' });
+    await openCamera();
+    await show(CODE);
+    await screen.findByText('Tiket sah');
+    await press('Konfirmasi naik');
+    expect(await screen.findByText('Terlalu banyak percobaan. Coba lagi dalam 20 detik.')).toBeInTheDocument();
+    api.checkin = () => ok({});
+    await press('Konfirmasi naik');
+    expect(await screen.findByText('2A Rina Wulandari sudah naik')).toBeInTheDocument();
+  });
+
+  it('ponsel terkunci melewati jam berangkat: saat dibuka lagi kamera tidak menyala', async () => {
+    await openCamera();
+    vi.setSystemTime(NOW + 41 * 60000);
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(await screen.findByText('Check-in ditutup pukul')).toBeInTheDocument();
   });
 
   it('penugasan dicabut saat memindai', async () => {

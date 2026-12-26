@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { readFrame } from '../lib/readQr.js';
+import { loadDecoder, readFrame } from '../lib/readQr.js';
 
 const EVERY_MS = 150;
 const SAME_CODE_MS = 1500;
 
-const REASON = { NotAllowedError: 'denied', NotFoundError: 'missing', OverconstrainedError: 'missing' };
+const REASON = { NotAllowedError: 'denied', NotFoundError: 'missing', OverconstrainedError: 'missing', DecoderError: 'unloaded' };
 
 /**
  * Kamera belakang dan pembaca QR selama komponennya terpasang dan halaman terlihat. `paused` menahan pembacaan tanpa
  * mematikan kamera. QR yang sama tidak dilaporkan lagi sebelum hilang dari depan kamera (PRD-11 OP-02).
- * status: starting | ready | denied | missing | insecure | failed
+ * status: starting | ready | denied | missing | insecure | failed | unloaded (pembaca QR gagal diunduh)
  */
 export function useCamera({ paused, onCode }) {
   const videoRef = useRef(null);
@@ -74,6 +74,7 @@ export function useCamera({ paused, onCode }) {
         next.getVideoTracks()[0].addEventListener('ended', () => { if (mine === run) { stop(); setStatus('failed'); } });
         videoRef.current.srcObject = next;
         await videoRef.current.play();
+        await loadDecoder().catch(() => { throw Object.assign(new Error('Pembaca QR gagal diunduh'), { name: 'DecoderError' }); });
         if (mine === run) {
           setStatus('ready');
           tick(mine);

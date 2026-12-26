@@ -3,7 +3,11 @@ const VIDEO_SIDE = 640;
 const PHOTO_SIDES = [1000, 1800, 500]; // foto ponsel sangat besar; ukuran yang terbaca bergantung pada jarak
 
 let decoder;
-const loadDecoder = () => { decoder ||= import('jsqr').then((m) => m.default); return decoder; };
+// Gagal terunduh (koneksi putus) tidak disimpan, supaya dapat dicoba lagi.
+export function loadDecoder() {
+  decoder ||= import('jsqr').then((m) => m.default).catch((error) => { decoder = undefined; throw error; });
+  return decoder;
+}
 
 async function decode(canvas, source, width, height, side, inversionAttempts) {
   const jsQR = await loadDecoder();
@@ -18,8 +22,9 @@ async function decode(canvas, source, width, height, side, inversionAttempts) {
 
 export const readFrame = (video, canvas) => decode(canvas, video, video.videoWidth, video.videoHeight, VIDEO_SIDE, 'dontInvert');
 
-// null bila foto tidak memuat QR yang terbaca atau berkasnya bukan gambar.
+// null bila foto tidak memuat QR yang terbaca atau berkasnya bukan gambar. Melempar hanya bila pembaca QR gagal diunduh.
 export async function readPhoto(file) {
+  await loadDecoder();
   let bitmap;
   try {
     bitmap = await createImageBitmap(file);

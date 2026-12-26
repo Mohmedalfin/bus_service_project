@@ -205,7 +205,7 @@ Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai O01").
 
 ### DEC-044 - perilaku O01
 
-Status: PROPOSED.
+Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai O02").
 
 1. `jsqr` 1.4.0 dipasang dengan versi tetap di `web-operator` dan baru diunduh browser saat memindai (47 kB gzip).
 2. QR yang bukan 43 karakter e-ticket dijawab "Bukan e-ticket" tanpa permintaan ke server, supaya batas 60 pindai per menit tidak habis.

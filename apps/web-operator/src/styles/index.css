@@ -62,6 +62,8 @@ body { font-size: var(--fs-md); }
 .pane > * { flex: 1; min-width: 0; }
 
 .cam { position: relative; display: flex; flex-direction: column; min-height: 440px; border-radius: 30px; overflow: hidden; background: var(--ink-900); color: #fff; isolation: isolate; }
+.cam-view { display: contents; }
+.cam:focus { outline: none; }
 .cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .aim { position: absolute; left: 50%; top: calc(50% - 30px); width: min(66%, 280px); aspect-ratio: 1; transform: translate(-50%, -50%); border: 5px solid #fff; border-radius: var(--r-lg); box-shadow: 0 0 0 100vmax rgba(15, 27, 61, .38); }
 .cam-tip { position: relative; margin: 18px auto 0; padding: 9px 16px; border-radius: var(--r-full); background: rgba(15, 27, 61, .82); font-weight: 600; text-align: center; }
@@ -141,6 +143,29 @@ body { font-size: var(--fs-md); }
   .trip > .pane { align-items: flex-start; gap: var(--sp-6); }
   .cam, .shut { position: sticky; top: var(--sp-4); height: calc(100dvh - 100px); max-height: 760px; }
   .who .seat { font-size: 116px; }
+}
+@media (max-height: 500px) and (min-width: 560px) and (max-width: 759px) {
+  .trip .cam, .trip .shut { height: calc(100dvh - 124px); }
+  .trip > .switch { margin-bottom: var(--sp-1); }
+  .switch > * { min-height: 44px; }
+}
+/* Ponsel mendatar: hasil dan tombolnya berdampingan */
+@media (max-height: 500px) and (min-width: 560px) {
+  .cam, .shut { min-height: 0; height: calc(100dvh - 76px); }
+  .result { padding: 12px 16px; }
+  .who { margin-block: auto; padding-top: 4px; }
+  .who .seat { font-size: 48px; margin-bottom: 2px; }
+  .who p { margin-top: 4px; font-size: var(--fs-sm); }
+  .aim { top: 42%; width: auto; height: 52%; }
+  .cam-tip { margin-top: var(--sp-2); }
+  .cam-foot { padding: var(--sp-2) var(--sp-3); }
+  .result { flex-direction: row; align-items: stretch; }
+  .result-text { min-width: 0; }
+  .acts { align-content: center; width: 42%; }
+  .cam-problem { gap: 6px; padding: 12px; }
+  .cam-problem h2 { font-size: var(--fs-lg); }
+  .shut { padding: var(--sp-3); }
+  .shut > b { font-size: 44px; }
 }
 @media (forced-colors: active) {
   .now, .list, .cam, .shut, .result { border: 1px solid CanvasText; }

@@ -3,7 +3,7 @@
 | Metadata | Nilai |
 |---|---|
 | Dokumen | `docs/prd/11-frontend-operator.md` |
-| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai O00"). O00 APPROVED ("Setujui, mulai O01"). O01 READY_FOR_REVIEW |
+| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai O00"). O00 APPROVED ("Setujui, mulai O01"). O01 APPROVED ("Setujui, mulai O02"). O02 READY_FOR_REVIEW |
 | Tanggal | 2026-12-26 |
 | Acuan visual | `docs/mockup/petugas/` |
 | Acuan gaya | `docs/frontend/ui-audit-and-design-system.md` (DEC-029) |
@@ -29,6 +29,7 @@ Aplikasi untuk satu peran, **OPERATOR**: melihat jadwal yang ditugaskan, memerik
 |---|---|
 | < 760 px | Satu kolom; Pindai dan Penumpang bergantian |
 | ≥ 760 px | Kamera dan daftar penumpang berdampingan (laptop di loket) |
+| Ponsel mendatar | Hasil pindai dan tombolnya berdampingan, muat tanpa menggulir |
 
 ## 3. Layar dan endpoint
 
@@ -79,6 +80,7 @@ Satu endpoint baca di Transport Service, pemilik data penugasan. Disetujui dan d
 | GO-03 | PRD-05 menulis data penumpang tidak dikirim pada hasil tidak sah, tetapi kode mengirimnya untuk tiket yang sudah dipakai dan di luar jam check-in. SELESAI: PRD-05 disesuaikan (DEC-042) | Layar "sudah dipakai" memakai nama dan kursi itu, yang memang sudah dapat dilihat petugas yang sama di manifest |
 | GO-04 | G-15 (PRD-10): jawaban antarlayanan dibatasi 512 kunci | Manifest diambil 50 baris per permintaan |
 | GO-05 | Kamera browser memerlukan HTTPS, kecuali `localhost` | Demo di laptop bisa langsung. Demo di ponsel memerlukan alamat HTTPS, misalnya lewat tunnel |
+| GO-06 | Buka dan tutupnya kamera mengikuti jam perangkat | Bila jam ponsel salah, kamera dapat terbuka atau tertutup di waktu yang keliru. Check-in tetap diputuskan jam server |
 
 ## 7. Keputusan
 

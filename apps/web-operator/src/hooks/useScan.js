@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { newUuid } from '@travel-booking/ui';
+import { readPhoto } from '../lib/readQr.js';
 import { checkIn, validateTicket } from '../api/tickets.js';
 
 const TICKET_CODE = /^[A-Za-z0-9_-]{43}$/; // PRD-05 §9
@@ -10,7 +11,7 @@ const uncertain = (error) => !error.status || error.status >= 500;
 
 /**
  * Pemeriksaan dan konfirmasi satu tiket. result: null | { kind, code, ticket?, key?, error? } dengan kind
- * checking | ok | used | closed | invalid | foreign | unreadable | revoked | failed (belum terperiksa) | lost (belum pasti tercatat).
+ * reading (foto) | unloaded | checking | ok | used | closed | invalid | foreign | unreadable | revoked | failed (belum terperiksa) | lost (belum pasti tercatat).
  * Isi QR hanya ada di state ini selama hasilnya tampil.
  */
 export function useScan({ scheduleId, token, onBoarded, onUsed }) {
@@ -45,6 +46,24 @@ export function useScan({ scheduleId, token, onBoarded, onUsed }) {
     }
   }, [scheduleId, token]);
 
+  const checkPhoto = useCallback(async (file) => {
+    turn.current += 1;
+    const mine = turn.current;
+    setResult({ kind: 'reading' });
+    let code;
+    try {
+      code = await readPhoto(file);
+    } catch {
+      if (mine === turn.current) {
+        setResult({ kind: 'unloaded' });
+      }
+      return;
+    }
+    if (mine === turn.current) {
+      await check(code);
+    }
+  }, [check]);
+
   async function confirm() {
     if (saving) {
       return;
@@ -73,5 +92,5 @@ export function useScan({ scheduleId, token, onBoarded, onUsed }) {
     }
   }
 
-  return { result, saving, check, confirm, clear };
+  return { result, saving, check, checkPhoto, confirm, clear };
 }
