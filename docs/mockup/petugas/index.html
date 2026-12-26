@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Petugas NusaTrans</title>
+<meta name="claude:search" content="Mockup aplikasi petugas keberangkatan bus NusaTrans: daftar tugas, pindai tiket QR, konfirmasi penumpang naik, dan daftar penumpang per kursi. Pilih layar dan contoh hasil pindai, lalu coba di bingkai ponsel atau laptop. Gaya biru putih dengan tombol kapsul. Semua data simulasi.">
+<link rel="stylesheet" href="../../../packages/ui/src/styles/fonts.css">
+<link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css">
+<link rel="stylesheet" href="../../../packages/ui/src/styles/base.css">
+<link rel="stylesheet" href="../../../packages/ui/src/styles/ui.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="stage">
+  <aside class="tools" aria-label="Pengatur mockup">
+    <h1 class="title">Mockup <b>Petugas</b></h1>
+    <p class="muted">Data simulasi, sekarang Sabtu 26 Des 12:20 WIB. Pemindaian ditiru, kamera tidak dinyalakan.</p>
+    <div class="options options-segmented" id="devices" aria-label="Perangkat"><button data-device="ponsel" class="on">Ponsel</button><button data-device="laptop">Laptop</button></div>
+    <h2>Layar</h2><nav id="screens" aria-label="Layar"></nav>
+    <h2>Contoh hasil pindai</h2><div id="samples" class="samples"></div>
+  </aside>
+  <div class="device ponsel" id="device"><div class="app" id="app"></div></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

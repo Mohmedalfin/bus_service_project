@@ -183,3 +183,13 @@ Status: PROPOSED. Dasarnya laporan pengguna 2026-12-26: sudah ada dua pesanan, t
 1. Penyebab yang dapat ditiru: layar yang sudah terbuka tidak pernah memuat pesanan baru, dan saringan bawaan "7 hari terakhir" menyembunyikan pesanan lama. API sendiri lengkap.
 2. Pesanan dan Transaksi dibuka dengan "Semua tanggal", terbaru lebih dulu. Mengubah nilai bawaan dari A03.
 3. Daftar diperbarui tiap 30 detik selama layar terlihat, saat admin kembali ke jendela, dan saat menu yang sama diklik lagi. Pembaruan yang gagal tidak menghapus daftar yang sedang tampil. Pesanan juga punya tombol "Muat ulang".
+
+### DEC-042 - rancangan aplikasi petugas
+
+Status: PROPOSED. Pengguna meminta PRD dan mockup (2026-12-26 "Buat PRD dan mockup"). Isinya belum disetujui dan belum ada kode aplikasi atau backend.
+
+1. Aplikasi terpisah `apps/web-operator`, port 5175, dirancang untuk ponsel dahulu (PRD-11).
+2. Satu endpoint baca baru, PUB-48 `GET /operator/schedules`, di Transport Service. Tanpa perubahan database.
+3. Memindai hanya memeriksa; penumpang tercatat naik setelah dikonfirmasi petugas.
+4. Pembaca QR `jsqr` 1.4.0. Cadangannya foto QR, bukan nomor tiket, karena server hanya menerima isi QR.
+5. Teks PRD-05 tentang hasil pindai tidak sah disesuaikan dengan kode (PRD-11 GO-03).

@@ -376,3 +376,11 @@ Status: READY_FOR_REVIEW (DEC-041).
 - Seluruh isi database uji terbaca lewat API: 381 dari 381 pesanan. Pesanan berumur 9 hari ikut tampil.
 - Uji: admin 146/146, pelanggan 188/188, `packages/ui` 58/58; ESLint dan kedua build PASS.
 - NOT RUN: browser selain Chromium, database di komputer pengguna.
+
+### PRD dan mockup aplikasi petugas - 2026-12-26
+
+Status: READY_FOR_REVIEW (DEC-042). Implementasi: NOT_STARTED.
+
+- PRD-11 (DRAFT) dan mockup `docs/mockup/petugas/`: Masuk, Tugas saya, Pindai, Penumpang, serta lima contoh hasil pindai.
+- Mockup dibuka di Chromium pada 320, 360, 390, dan 1440 px: tidak ada luapan ke samping dan tidak ada galat skrip.
+- NOT RUN: axe, kamera sungguhan, perangkat nyata, browser selain Chromium.
