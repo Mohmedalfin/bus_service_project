@@ -21,8 +21,23 @@
     "db:migrate": "node scripts/db/migrate.js",
     "db:seed": "node scripts/db/seed.js",
     "db:verify": "node scripts/db/verify.js",
+    "demo:operator": "node scripts/db/demo-operator.js",
     "keys:dev": "node scripts/generate-dev-keys.js",
-    "start:all": "node scripts/start-all.js"
+    "start:all": "node scripts/start-all.js",
+    "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/*.e2e.js\"",
+    "test:perf": "node tests/performance/search-load.perf.js",
+    "postman:build": "node scripts/testing/build-postman.js",
+    "probe:sandbox-closure": "node scripts/testing/sandbox-closure-probe.js",
+    "web:dev": "npm run dev --workspace apps/web-customer",
+    "web:build": "npm run build --workspace apps/web-customer",
+    "web:test": "npm run test --workspace apps/web-customer",
+    "admin:dev": "npm run dev --workspace apps/web-admin",
+    "admin:build": "npm run build --workspace apps/web-admin",
+    "admin:test": "npm run test --workspace apps/web-admin",
+    "operator:dev": "npm run dev --workspace apps/web-operator",
+    "operator:build": "npm run build --workspace apps/web-operator",
+    "operator:test": "npm run test --workspace apps/web-operator",
+    "ui:test": "npm run test --workspace packages/ui"
   },
   "devDependencies": {
     "eslint": "8.57.1"

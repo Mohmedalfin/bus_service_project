@@ -1,0 +1,87 @@
+/* Laporan: panel periode dan kertas A4. Ukuran di dalam .sheet memakai px tetap; lib/report.js membagi halaman darinya. */
+.report-cols { display: grid; grid-template-columns: minmax(0, 794px) 288px; justify-content: space-between; gap: 24px; align-items: start; }
+.report-side { position: sticky; top: 16px; order: 2; display: grid; gap: 14px; padding: 12px 20px 20px; }
+.report-side-head, .year-step { display: flex; align-items: center; justify-content: space-between; }
+.report-side-head { margin-right: -10px; }
+.year-step { font-size: 18px; }
+.year-step .icon-btn:disabled { opacity: .35; }
+.months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.months button { min-height: 44px; border: 0; border-radius: var(--r-sm); background: none; font-weight: 600; }
+.months .on { background: var(--primary); color: var(--on-primary); }
+.months button:disabled { color: var(--text-disabled); }
+@media (hover: hover) { .months button:not(.on, :disabled):hover { background: var(--primary-soft-hover); } }
+
+.paper { min-width: 0; }
+.paper-in { display: grid; gap: 24px; width: 794px; }
+.sheet { position: relative; width: 794px; height: 1123px; padding: 52px 56px 64px; border-radius: 6px; background: #fff; box-shadow: var(--elev-1), 0 0 0 1px var(--border); overflow: hidden; font-size: 12.5px; line-height: 1.45; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.sheet header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.sheet header p { max-width: 60%; font-size: 12px; text-align: right; color: var(--text-muted); overflow-wrap: anywhere; }
+.sheet h2 { margin-top: 26px; font-size: 24px; line-height: 1.25; font-weight: 300; letter-spacing: -.5px; color: var(--ink-500); }
+.sheet h2 b { display: block; font-size: 32px; font-weight: 800; letter-spacing: -.9px; color: var(--text); }
+.sheet h3 { margin: 26px 0 8px; font-size: 15px; font-weight: 700; }
+.sheet h3:first-child { margin-top: 0; }
+.sheet .rp-two h3:first-child { margin-top: 26px; }
+.sheet h3 small { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+.sheet table { width: 100%; border-collapse: collapse; }
+.sheet th, .sheet td { padding: 5px 0 5px 12px; border-bottom: 1px solid var(--border); text-align: right; font-weight: 500; white-space: nowrap; }
+.sheet th:first-child { padding-left: 0; text-align: left; }
+.sheet thead th { font-size: 11.5px; color: var(--text-muted); }
+.sheet tfoot th, .sheet tfoot td { border-top: 1.5px solid var(--ink-300); border-bottom: 0; font-weight: 700; }
+.sheet .rp-perf { table-layout: fixed; }
+.rp-perf th:first-child { width: 41%; }
+.rp-perf th:last-child { width: 20%; }
+.rp-name { display: flex; align-items: baseline; gap: 8px; }
+.rp-name span { overflow: hidden; text-overflow: ellipsis; }
+.rp-name small { font-size: 11px; color: var(--text-muted); }
+.sheet .future { color: var(--text-muted); }
+.sheet footer { position: absolute; left: 56px; right: 56px; bottom: 30px; display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); }
+.rp-note { margin-top: 12px; padding: 9px 14px; border-radius: var(--r-sm); background: var(--wait-bg); color: var(--wait-fg); }
+.rp-lead { display: grid; grid-template-columns: 1fr 1.25fr; gap: 32px; align-items: center; margin-top: 22px; }
+.rp-lead > div span, .rp-lead > div small { display: block; color: var(--text-muted); }
+.rp-lead strong { display: block; margin: 2px 0 4px; font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: -1.2px; }
+.rp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.rp-read { display: grid; gap: 4px; padding-left: 16px; list-style: disc; color: var(--text-muted); }
+
+.rp-chart { padding-left: 58px; }
+.rp-plot { position: relative; height: 168px; margin-top: 22px; }
+.rp-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border); }
+.rp-grid em { position: absolute; right: 100%; top: -8px; margin-right: 8px; font-size: 11px; font-style: normal; color: var(--text-muted); white-space: nowrap; }
+.rp-bars, .rp-axis { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.rp-bars { position: absolute; inset: 0; }
+.rp-bars > div { position: relative; display: flex; align-items: flex-end; justify-content: center; }
+.rp-bars i { position: relative; width: 62%; max-width: 30px; border-radius: 4px 4px 0 0; background: var(--primary); }
+.rp-bars b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding-bottom: 3px; font-size: 11px; font-style: normal; font-weight: 700; white-space: nowrap; }
+.rp-axis { margin-top: 6px; font-size: 11px; text-align: center; color: var(--text-muted); }
+@media (hover: hover) {
+  .rp-bars > div:hover i { background: var(--primary-active); }
+  .rp-bars > div[data-tip]::after { animation-delay: 0s; }
+  .rp-bars > div:nth-last-child(-n + 4)::after { left: auto; right: 0; transform: none; }
+}
+/* Laporan tahunan memuat dua belas baris bulan. */
+.sheet.tight th, .sheet.tight td { padding-block: 3px; }
+.tight .rp-plot { height: 130px; }
+.sheet.tight h3 { margin-top: 20px; }
+.tight .rp-lead, .sheet.tight h2 { margin-top: 18px; }
+
+.report-cols.even { align-items: stretch; }
+.report-cols.even > .report-side { display: grid; align-content: start; }
+
+@media (max-width: 1279px) {
+  .report-cols { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
+  .report-side { position: static; order: 0; }
+  .paper { width: 100%; max-width: 794px; margin-inline: auto; }
+}
+@media (min-width: 600px) and (max-width: 1279px) {
+  .report-side { grid-template-columns: 1fr 1fr; align-items: center; gap: 12px 24px; }
+  .report-side-head, .months { grid-column: 1 / -1; }
+  .months { grid-template-columns: repeat(6, 1fr); }
+}
+
+/* Cetak: paling akhir karena lebar A4 juga cocok dengan aturan tablet di atas. @page ada di ReportPaper. */
+@media print {
+  html, body { background: #fff; }
+  .shell:has(.sheet) :is(.side, .topbar, .head, .report-side, .skip-link) { display: none; }
+  .shell:has(.sheet) :is(.main, .report-cols, .paper, .paper-in), .shell:has(.sheet) { display: block; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; zoom: 1 !important; }
+  .sheet { width: 210mm; height: 296.8mm; border-radius: 0; box-shadow: none; break-after: page; }
+  .sheet:last-child { break-after: auto; }
+}

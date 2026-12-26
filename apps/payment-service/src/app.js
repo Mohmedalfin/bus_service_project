@@ -8,6 +8,7 @@ const { createNotificationService } = require('./services/notification.service')
 const { createClosureService } = require('./services/closure.service');
 const { createDeliveryAndProjectionService } = require('./services/delivery.service');
 const { createRecoveryWorker } = require('./workers/recovery.worker');
+const { createStatusWorker } = require('./workers/status.worker');
 const { createPublicPaymentController } = require('./controllers/public.controller');
 const { createInternalPaymentController } = require('./controllers/internal.controller');
 const { createPublicRouter } = require('./routes/public.routes');
@@ -90,6 +91,8 @@ function createApp(options = {}) {
     leaseSeconds: config.recoveryLeaseSeconds
   });
 
+  const statusWorker = createStatusWorker({ db, midtransClient, notificationService, logger });
+
   const publicController = createPublicPaymentController({
     checkoutService,
     notificationService,
@@ -140,13 +143,16 @@ function createApp(options = {}) {
     deliveryService
   };
   app.locals.recoveryWorker = recoveryWorker;
+  app.locals.statusWorker = statusWorker;
 
   if (options.startWorker === true && db) {
     recoveryWorker.start();
+    statusWorker.start();
   }
 
   app.closeResources = async () => {
     await recoveryWorker.stop();
+    await statusWorker.stop();
     paymentAuth.clearLimiter();
     if (ownsDb && db && typeof db.closeDatabase === 'function') {
       await db.closeDatabase();

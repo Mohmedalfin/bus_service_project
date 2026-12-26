@@ -12,7 +12,7 @@ Pastikan perangkat baru sudah memasang software berikut:
 
 | Komponen | Versi Minimum / Rekomendasi | Catatan |
 |---|---|---|
-| **Node.js** | `>= 18.8.0` (LTS direkomendasikan, lihat `.nvmrc`) | Pastikan `node -v` dan `npm -v` (`>= 8.18.0`) berjalan di terminal |
+| **Node.js** | `24.12.0` sesuai `.nvmrc` | Gunakan `nvm use 24.12.0`; runtime ini terverifikasi memuat Argon2 dan mendukung frontend. `start:all` pada Windows juga dapat otomatis memakai versi ini dari `NVM_HOME` jika sudah terpasang dan runtime terminal gagal memuat Argon2. Pastikan `node -v` dan `npm -v` berjalan di terminal |
 | **Git** | Terbaru | Untuk clone/pull repository |
 | **MySQL Server** | **MySQL 8.0+** (mis. **Laragon** dengan MySQL `8.0.30`) | Wajib InnoDB, `CHECK` constraints aktif, `FOR UPDATE SKIP LOCKED` |
 | **Postman** *(opsional)* | Terbaru | Untuk menguji koleksi API di folder `postman/` |
@@ -228,6 +228,34 @@ Import koleksi yang tersedia di folder `postman/`:
 
 Semua permintaan client selalu diarahkan ke **API Gateway (`http://127.0.0.1:3000`)**, bukan langsung ke port internal service.
 
+### 7.4. Menjalankan Aplikasi Web
+
+Backend harus sudah berjalan. Buka terminal baru untuk setiap aplikasi:
+
+```bash
+npm run web:dev
+```
+
+```bash
+npm run admin:dev
+```
+
+```bash
+npm run operator:dev
+```
+
+- Pelanggan: `http://127.0.0.1:5173`. Daftar akun baru dari halamannya.
+- Admin: `http://127.0.0.1:5174`. Masuk dengan akun ADMIN dari `npm run db:seed`.
+- Petugas: `http://127.0.0.1:5175`. Buat akunnya di admin, menu Petugas, lalu tugaskan pada jadwal.
+
+Untuk langsung mencoba pemindaian, jalankan:
+
+```bash
+npm run demo:operator
+```
+
+Perintah ini membuat satu jadwal yang berangkat dalam 60 menit, menugaskan semua petugas aktif, lalu menampilkan alamat pesan dan alamat pindainya. Khusus database development lokal. Bila dijalankan lagi, jadwal yang masih sempat dipesan dipakai kembali.
+
 ---
 
 ## 8. Troubleshooting Umum
@@ -238,5 +266,13 @@ Semua permintaan client selalu diarahkan ke **API Gateway (`http://127.0.0.1:300
 | `Access denied for user 'root'@'127.0.0.1'` saat `db:provision` | Password root MySQL tidak kosong | Set `$env:DB_PROVISION_PASSWORD="..."` sebelum menjalankan `npm run db:provision` |
 | `EADDRINUSE` pada port `3000–3008` | Ada proses Node/service lain memakai port tersebut | Hentikan proses lama (`Get-NetTCPConnection -LocalPort 3000`) atau tutup terminal `start:all` sebelumnya |
 | `Invalid configuration for DB_NAME` | Salah nama schema di `.env` | Pastikan `DB_NAME` cocok dengan pemiliknya (`user_db`, `transport_db`, `booking_db`, `payment_db`, `ticket_db`) |
+| Sesi masih habis setelah 15 menit | `apps/auth-service/.env` dibuat sebelum DEC-040 | Ubah `ACCESS_JWT_TTL_SECONDS` menjadi `28800`, lalu jalankan ulang seluruh service |
 | `/health/ready` mengembalikan `503` | File key di `keys/` atau `.env` belum lengkap | Jalankan `npm run keys:dev` dan pastikan seluruh path file key & kredensial DB di `.env` sudah terisi benar |
 | Error `argon2` native binary saat `npm ci` | Versi Node.js berbeda drastis dari target prebuilt | Gunakan Node.js LTS `18.x` / `20.x` (sesuai `.nvmrc`) lalu jalankan ulang `npm ci` |
+
+---
+
+## 8. Catatan deployment: batas jaringan
+
+Hanya API Gateway (`:3000`) yang boleh dijangkau klien. Port service internal `3001`–`3008` terikat ke `127.0.0.1` secara default; pada deployment non-lokal tutup port tersebut dengan firewall/security group dan jangan ubah `HOST` menjadi `0.0.0.0`. Aggregation (`:3008`) menjawab route baca publik tanpa melalui Gateway (DEC-018), sehingga perlindungannya bergantung pada batas jaringan ini. Gunakan HTTPS/TLS untuk akses publik.
+

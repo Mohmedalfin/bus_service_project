@@ -580,6 +580,28 @@ test('Phase 04 E2E (Gateway + Auth + User + Transport + live MySQL *_db_test): P
     assert.equal(int13Res.json.data.assigned, true);
     assert.equal(int13Res.json.data.checkin_window_seconds, 3600);
 
+    // PUB-48: petugas hanya melihat jadwal yang sedang ditugaskan kepadanya, tanpa harga
+    const ownSchedules = (token, query = '') => rawHttpRequest(gwUrl, {
+      method: 'GET',
+      path: `/api/v1/operator/schedules${query}`,
+      headers: { authorization: `Bearer ${token}` }
+    });
+    const own = await ownSchedules(opToken, '?page=1&limit=1');
+    assert.equal(own.status, 200);
+    assert.deepEqual(own.json.data.map((s) => s.schedule_id), [sched1Id]);
+    assert.equal(own.json.meta.pagination.has_more, false);
+    assert.deepEqual(Object.keys(own.json.data[0]).sort(), [
+      'arrival_at', 'boarding_point', 'departure_at', 'destination_city', 'dropping_point',
+      'fleet_code', 'fleet_name', 'origin_city', 'schedule_id', 'status', 'vehicle_type'
+    ]);
+    const departure = own.json.data[0].departure_at;
+    assert.equal((await ownSchedules(opToken, `?to=${departure}`)).json.data.length, 0);
+    assert.equal((await ownSchedules(opToken, `?from=${departure}`)).json.data.length, 1);
+    assert.equal((await ownSchedules(opToken, '?from=kemarin')).status, 400);
+    assert.equal((await ownSchedules(opToken, `?operator_id=${opActiveId}`)).status, 400);
+    assert.equal((await ownSchedules(adminToken)).status, 403);
+    assert.equal((await rawHttpRequest(gwUrl, { method: 'GET', path: '/api/v1/operator/schedules' })).status, 401);
+
     const revokeOk = await rawHttpRequest(gwUrl, {
       method: 'DELETE',
       path: `/api/v1/admin/schedules/${sched1Id}/operators/${opActiveId}`,
@@ -587,6 +609,7 @@ test('Phase 04 E2E (Gateway + Auth + User + Transport + live MySQL *_db_test): P
     });
     assert.equal(revokeOk.status, 200);
     assert.equal(revokeOk.json.data.assigned, false);
+    assert.deepEqual((await ownSchedules(opToken)).json.data, []);
 
     // 5. TR-T29..T31: Projections INT-04 (WIB date), INT-05, INT-06
     const searchRes = await signedInternalRequest(trUrl, {

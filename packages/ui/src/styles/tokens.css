@@ -1,0 +1,73 @@
+/* Token design system (docs/frontend/ui-audit-and-design-system.md). Komponen hanya memakai token semantik. */
+:root {
+  /* Palet dasar */
+  --blue-800: #24479A;
+  --blue-700: #2F5BC0;
+  --blue-600: #3F6FD8;
+  --blue-500: #4A7FE5;
+  --blue-300: #A9C4F5;
+  --blue-100: #E3ECFF;
+  --blue-50:  #F2F6FF;
+  --ink-900: #0F1B3D;
+  --ink-700: #33405F;
+  --ink-500: #525E7A;
+  --ink-300: #B8C0D2;
+  --ink-200: #D5DBE8;
+  --ink-100: #E6EBF5;
+  --ink-50:  #F5F7FC;
+  --white:   #FFFFFF;
+
+  /* Peran */
+  --canvas: var(--ink-50);
+  --surface: var(--white);
+  --surface-muted: #EEF1F7;
+  --text: var(--ink-900);
+  --text-muted: var(--ink-500);
+  --text-disabled: #8791A8;
+  --on-primary: var(--white);
+  --border: var(--ink-100);
+  --border-strong: var(--ink-300);
+  --primary: var(--blue-600);
+  --primary-hover: var(--blue-700);
+  --primary-active: var(--blue-800);
+  --primary-soft: var(--blue-50);
+  --primary-soft-hover: var(--blue-100);
+  --link: var(--blue-700);
+  --focus: var(--blue-500);
+  --route-start: var(--blue-500);
+  --route-end: #F04438;
+  --scrim: rgba(15, 27, 61, .48);
+  --sky: linear-gradient(180deg, #D5E3FF 0%, #EAF1FF 45%, var(--ink-50) 100%); /* hanya layar pembuka dan masuk/daftar */
+
+  /* Status (PRD-05 §4) */
+  --ok-bg: #DDF6E7;   --ok-fg: #146C34;   --ok-solid: #1F8A47;
+  --wait-bg: #FFF4D6; --wait-fg: #855800;
+  --off-bg: #E9EDF4;  --off-fg: #525C73;
+  --bad-bg: #FDE9E8;  --bad-fg: #B42318;  --bad-hover: #912018;
+  --info-bg: var(--blue-50); --info-fg: var(--blue-700);
+
+  /* Tipografi */
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 18px; --fs-xl: 22px; --fs-2xl: 28px; --fs-3xl: 36px;
+
+  /* Jarak (kelipatan 4) */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-12: 48px;
+
+  /* Bentuk dan elevasi. Lengkungan mengikuti mockup: badge, pesan/pilihan, isian, kartu, panel masuk, hero, tombol. */
+  --r-xs: 10px; --r-sm: 12px; --r-md: 18px; --r-lg: 28px; --r-panel: 34px; --r-hero: 36px; --r-full: 999px;
+  --elev-1: 0 6px 20px rgba(15, 27, 61, .08);
+  --elev-nav: 0 14px 34px rgba(15, 27, 61, .16), 0 0 0 1px rgba(230, 235, 245, .9);
+  --elev-bar: 0 -8px 24px rgba(15, 27, 61, .08);
+  --elev-2: 0 16px 40px rgba(15, 27, 61, .18);
+
+  /* Ukuran kontrol */
+  --control: 48px; --control-sm: 44px; --field: 56px;
+  --header: 64px; --content: 1120px; --gutter: 16px;
+
+  /* Gerak */
+  --t-fast: 120ms ease-out; --t-base: 180ms cubic-bezier(.2, .7, .3, 1); --t-slow: 240ms cubic-bezier(.2, .7, .3, 1);
+
+  /* Lapisan */
+  --z-sticky: 10; --z-nav: 30; --z-popover: 40; --z-dialog: 60; --z-toast: 70;
+}
+@media (min-width: 768px) { :root { --gutter: 24px; } }

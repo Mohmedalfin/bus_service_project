@@ -347,7 +347,20 @@ async function queryMetrics(conn, { startUtc, endUtc }) {
   };
 }
 
+async function listUnresolvedAfter(conn, { cursor, limit }) {
+  const [rows] = await conn.execute(
+    `SELECT a.id, a.provider_order_id FROM payment_attempts a
+     INNER JOIN payment_fences f ON f.booking_id = a.booking_id
+     WHERE a.status IN ('PENDING', 'UNKNOWN', 'INITIATING')
+       AND a.dispatch_state <> 'NOT_DISPATCHED' AND a.id > ?
+       AND (f.status = 'OPEN' OR f.close_outcome = 'PENDING_RECONCILIATION')
+     ORDER BY a.id LIMIT ?`, [cursor, limit]
+  );
+  return rows;
+}
+
 module.exports = {
+  listUnresolvedAfter,
   parseJsonColumn,
   toPaymentSummaryDto,
   toPaymentAdminDto,

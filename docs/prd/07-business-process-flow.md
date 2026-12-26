@@ -187,7 +187,7 @@ sequenceDiagram
 **Rules and failure branches**
 
 - User melakukan dummy hash verify untuk unknown email, sesuai PRD-06; outage DB bukan password salah.
-- JWT RS256, TTL usulan 15 menit, tanpa refresh token MVP; login ulang setelah expired.
+- JWT RS256, TTL 8 jam (DEC-040), tanpa refresh token MVP; login ulang setelah expired.
 - Profil tidak boleh mengubah role, status atau credential melalui profile patch.
 
 **Postcondition:** Token valid atau tidak diterbitkan; perubahan profil hanya milik pemegang akun.

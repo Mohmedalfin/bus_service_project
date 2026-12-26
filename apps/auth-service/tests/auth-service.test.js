@@ -253,7 +253,7 @@ test('Auth Service stateless flows: PUB-01, PUB-02, timeout/malformed mapping, r
     assert.equal(reg.json.data.email, 'cust@example.test');
     assert.equal(reg.json.data.access_token, undefined);
 
-    // PUB-02 login issues valid RS256 at+jwt (900s)
+    // PUB-02 login issues valid RS256 at+jwt (8 jam)
     const loginV1 = await httpJsonRequest(authV1.url, {
       method: 'POST',
       path: '/api/v1/auth/login',
@@ -262,7 +262,7 @@ test('Auth Service stateless flows: PUB-01, PUB-02, timeout/malformed mapping, r
     assert.equal(loginV1.status, 200);
     assert.equal(loginV1.headers['cache-control'], 'no-store');
     assert.equal(loginV1.json.data.token_type, 'Bearer');
-    assert.equal(loginV1.json.data.expires_in, 900);
+    assert.equal(loginV1.json.data.expires_in, 28800);
     const tokenV1 = loginV1.json.data.access_token;
 
     // AU-T15: malformed User Service response -> 502, no JWT minted

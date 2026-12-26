@@ -63,6 +63,31 @@ function validateEmptyCommandBody(body) {
   assertAllowedKeys(body, []);
 }
 
+function parseDepartureRange(query) {
+  let fromUtc = null;
+  let toUtc = null;
+  if (query.from !== undefined) {
+    try {
+      fromUtc = parseIsoTimestampToMysqlUtc(String(query.from).trim(), 'from');
+    } catch (_err) {
+      throw new AppError({ code: 'INVALID_QUERY', message: 'Query parameter from tidak valid.', statusCode: 400, retryable: false });
+    }
+  }
+  if (query.to !== undefined) {
+    try {
+      toUtc = parseIsoTimestampToMysqlUtc(String(query.to).trim(), 'to');
+    } catch (_err) {
+      throw new AppError({ code: 'INVALID_QUERY', message: 'Query parameter to tidak valid.', statusCode: 400, retryable: false });
+    }
+  }
+  return { fromUtc, toUtc };
+}
+
+function validateOwnScheduleListQuery(query = {}) {
+  assertAllowedQueryKeys(query, ['page', 'limit', 'from', 'to']);
+  return { ...validatePaginationQuery(query), ...parseDepartureRange(query) };
+}
+
 function validateScheduleListQuery(query = {}) {
   assertAllowedQueryKeys(query, ['page', 'limit', 'status', 'route_id', 'fleet_id', 'from', 'to']);
   const pagination = validatePaginationQuery(query);
@@ -84,29 +109,13 @@ function validateScheduleListQuery(query = {}) {
   const routeId = query.route_id !== undefined ? validateUuidParam(String(query.route_id).trim(), 'route_id') : null;
   const fleetId = query.fleet_id !== undefined ? validateUuidParam(String(query.fleet_id).trim(), 'fleet_id') : null;
 
-  let fromUtc = null;
-  let toUtc = null;
-  if (query.from !== undefined) {
-    try {
-      fromUtc = parseIsoTimestampToMysqlUtc(String(query.from).trim(), 'from');
-    } catch (_err) {
-      throw new AppError({ code: 'INVALID_QUERY', message: 'Query parameter from tidak valid.', statusCode: 400, retryable: false });
-    }
-  }
-  if (query.to !== undefined) {
-    try {
-      toUtc = parseIsoTimestampToMysqlUtc(String(query.to).trim(), 'to');
-    } catch (_err) {
-      throw new AppError({ code: 'INVALID_QUERY', message: 'Query parameter to tidak valid.', statusCode: 400, retryable: false });
-    }
-  }
-
-  return { ...pagination, status, routeId, fleetId, fromUtc, toUtc };
+  return { ...pagination, status, routeId, fleetId, ...parseDepartureRange(query) };
 }
 
 module.exports = {
   validateScheduleCreate,
   validateSchedulePatch,
   validateEmptyCommandBody,
+  validateOwnScheduleListQuery,
   validateScheduleListQuery
 };

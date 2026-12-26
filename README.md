@@ -175,7 +175,7 @@ Pada tahap ini hanya `AGENTS.md` dan `README.md` yang disiapkan. Struktur di ata
 
 ### Prasyarat aktual (Phase 00)
 
-- Node.js `v18.8.0` (tercatat di `.nvmrc`, `engines.node >= 18.8.0`) dan npm `8.18.0`.
+- Runtime lokal yang direkomendasikan: Node.js `24.12.0` sesuai `.nvmrc` (`nvm use 24.12.0`). Batas historis backend pada `engines.node` adalah `>=18.8.0`; frontend memerlukan minimal Node 20. Native Argon2 pada perangkat ini crash dengan Node 20.20.0 dan sudah diverifikasi berjalan dengan Node 24.12.0. Pada Windows, `npm run start:all` otomatis mencoba runtime `.nvmrc` yang sudah terpasang di `NVM_HOME` bila runtime terminal gagal memuat Argon2; tidak mengubah pilihan Node global.
 - Express.js `5.3.0`, `dotenv@16.4.7`, ESLint `8.57.1` (terkunci di `package-lock.json`).
 - MySQL Server `8.0.30` (Laragon, port `3306`, InnoDB) untuk Phase 01 ke atas.
 - Git dan Postman.
@@ -198,9 +198,11 @@ npm run start --workspace apps/api-gateway
 npm run start:all
 ```
 
+Untuk menambahkan perjalanan demo pada tujuh hari berikutnya (kalender WIB), jalankan `node scripts/db/demo-trips.js` setelah foundation seed tersedia. Script khusus database development lokal ini memakai rute dan armada aktif `SBY-JKT`, `JKT-SBY`, `YOG-BDG`, `BUS-001`, dan `TRAVEL-001`; membuat inventaris melalui domain service lalu mempublikasikan jadwal. Jadwal yang sudah cocok dilewati saat dijalankan ulang pada hari yang sama. Data lama tidak dihapus atau digeser; konflik jadwal tetap ditolak.
+
 - `GET /health/live` mengembalikan `200 { "status": "UP" }` pada semua 9 scaffold.
-- `GET /health/ready` mengembalikan `503 { "status": "NOT_READY" }` hingga dependensi bisnis masing-masing service diaktifkan pada fase berikutnya.
-- Rute `/api/v1/*` dan `/internal/v1/*` yang belum diimplementasi mengembalikan `404` dengan error envelope tersanitasi.
+- `GET /health/ready` mengembalikan `200` bila konfigurasi dan dependensi (database, key) service tersedia, dan `503 { "status": "NOT_READY" }` bila belum (mis. smoke test tanpa `.env`).
+- Rute `/api/v1/*` dan `/internal/v1/*` yang tidak terdaftar mengembalikan `404` dengan error envelope tersanitasi; rute `/internal/v1/*` tidak dapat dijangkau lewat Gateway.
 
 Pemeriksaan awal yang bersifat read-only dan dapat dijalankan apabila tool sudah terpasang:
 
@@ -259,22 +261,23 @@ Spesifikasi detail, kontrol per service, dan diagram keamanan berada pada PRD ke
 
 ## 10. Development roadmap
 
-| Fase | Fokus | Status awal |
-|---|---|---|
-| Design | Dokumentasi utama, PRD dan kontrak sistem | IN_PROGRESS |
-| 00 | Project initialization | NOT_STARTED |
-| 01 | Database foundation | NOT_STARTED |
-| 02 | API Gateway foundation | NOT_STARTED |
-| 03 | Auth and User Service | NOT_STARTED |
-| 04 | Transport Service | NOT_STARTED |
-| 05 | Booking Service | NOT_STARTED |
-| 06 | Payment Service | NOT_STARTED |
-| 07 | Ticket dan Ticket Validation Service | NOT_STARTED |
-| 08 | Aggregation Service | READY_FOR_REVIEW |
-| 09 | Integration and testing | NOT_STARTED |
-| 10 | Final audit and demo readiness | NOT_STARTED |
+Status per fase mengikuti sumber kebenaran [docs/progress/development-progress.md](docs/progress/development-progress.md) (disalin di sini 2026-12-19; bila berbeda, ledger yang berlaku).
 
-Status di atas merupakan status awal dokumen, bukan hasil audit repository existing. Setelah development progress tersedia, jadikan dokumen tersebut sebagai sumber status terbaru.
+| Fase | Fokus | Status |
+|---|---|---|
+| 00 | Project initialization | READY_FOR_REVIEW |
+| 01 | Database foundation | READY_FOR_REVIEW |
+| 02 | API Gateway foundation | READY_FOR_REVIEW |
+| 03 | Auth and User Service | APPROVED |
+| 04 | Transport Service | APPROVED |
+| 05 | Booking Service | APPROVED |
+| 06 | Payment Service | BLOCKED (gate penutupan sesi setelah pemilihan metode belum tuntas) |
+| 07 | Ticket dan Ticket Validation Service | BLOCKED (mengikuti gate Phase 06) |
+| 08 | Aggregation Service | READY_FOR_REVIEW |
+| 09 | Integration and testing | APPROVED dengan deviasi tercatat |
+| 10 | Final audit and demo readiness | APPROVED |
+
+Pengujian terintegrasi: `npm run test:e2e` (proses nyata + MySQL, tanpa provider), `npm run test:perf` (opt-in), `npm run postman:build` lalu import `postman/travel-booking.postman_collection.json` (lihat `postman/README.md`). Bukti provider Sandbox nyata dijalankan manual: `RUN_MIDTRANS_SANDBOX=1 node --test tests/database/phase07-ticket.test.js` (lihat `docs/SETUP-NEW-DEVICE.md`).
 
 ## 11. Panduan kontribusi dan AI Agent
 

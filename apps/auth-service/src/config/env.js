@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const dotenv = require('dotenv');
 const {
+  ACCESS_JWT_TTL_SECONDS,
   ConfigError,
   loadAppConfig,
   parseStrictInt,
@@ -99,9 +100,9 @@ function loadConfig(options = {}) {
     { min: 100, max: 30000 }
   );
   const accessJwtTtlSeconds = parseStrictInt(
-    merged.ACCESS_JWT_TTL_SECONDS ?? 900,
+    merged.ACCESS_JWT_TTL_SECONDS ?? ACCESS_JWT_TTL_SECONDS,
     'ACCESS_JWT_TTL_SECONDS',
-    { min: 900, max: 900 }
+    { min: 900, max: ACCESS_JWT_TTL_SECONDS }
   );
   const serviceAssertionTtlSeconds = parseStrictInt(
     merged.SERVICE_ASSERTION_TTL_SECONDS ?? 60,

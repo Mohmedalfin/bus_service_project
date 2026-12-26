@@ -4,7 +4,7 @@ const {
   validateUuidParam,
   validatePaginationQuery
 } = require('../validators/common.validator');
-const { validateEmptyCommandBody } = require('../validators/schedule.validator');
+const { validateEmptyCommandBody, validateOwnScheduleListQuery } = require('../validators/schedule.validator');
 const { validateCheckinContextQuery } = require('../validators/projection.validator');
 
 function createAssignmentController({ assignmentService }) {
@@ -59,6 +59,17 @@ function createAssignmentController({ assignmentService }) {
     }
   }
 
+  async function listOwnSchedules(req, res, next) {
+    try {
+      res.setHeader('Cache-Control', 'no-store');
+      const query = validateOwnScheduleListQuery(req.query);
+      const result = await assignmentService.listOwnSchedules({ operatorId: req.actor.id, ...query });
+      sendSuccess(res, req, 200, result.items, { pagination: result.pagination });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async function getAssignmentEvidence(req, res, next) {
     try {
       res.setHeader('Cache-Control', 'no-store');
@@ -93,6 +104,7 @@ function createAssignmentController({ assignmentService }) {
 
   return Object.freeze({
     listAssignments,
+    listOwnSchedules,
     assignOperator,
     revokeOperator,
     getAssignmentEvidence,

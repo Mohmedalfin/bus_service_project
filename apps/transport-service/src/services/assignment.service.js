@@ -27,6 +27,14 @@ function createAssignmentService({ db, userClient, checkinWindowSeconds = 3600 }
     });
   }
 
+  async function listOwnSchedules({ operatorId, fromUtc, toUtc, page, limit, offset }) {
+    const rows = await db.withConnection((conn) => assignmentRepo.listSchedulesByOperator(conn, { operatorId, fromUtc, toUtc, limit, offset }));
+    return {
+      items: rows.slice(0, limit).map(assignmentRepo.toOperatorScheduleDto),
+      pagination: { page, limit, has_more: rows.length > limit }
+    };
+  }
+
   async function assignOperator({ scheduleId, operatorId, actor, context }) {
     // Verify target operator is ACTIVE OPERATOR via User Service INT-03 OUTSIDE SQL transaction.
     const targetIdentity = await userClient.lookupIdentity({
@@ -205,6 +213,7 @@ function createAssignmentService({ db, userClient, checkinWindowSeconds = 3600 }
 
   return Object.freeze({
     listActiveAssignments,
+    listOwnSchedules,
     assignOperator,
     revokeOperator,
     getAssignmentEvidence,

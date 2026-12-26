@@ -15,12 +15,12 @@ function generateKeys() {
   });
 }
 
-test('GW-T01/T02: Public registry has exactly 47 unique routes and disambiguates all 7 booking variants', () => {
-  assert.equal(PUBLIC_ROUTES.length, 47);
+test('GW-T01/T02: Public registry has exactly 48 unique routes and disambiguates all 7 booking variants', () => {
+  assert.equal(PUBLIC_ROUTES.length, 48);
   const ids = new Set(PUBLIC_ROUTES.map((r) => r.id));
   const keys = new Set(PUBLIC_ROUTES.map((r) => `${r.method} ${r.path}`));
-  assert.equal(ids.size, 47);
-  assert.equal(keys.size, 47);
+  assert.equal(ids.size, 48);
+  assert.equal(keys.size, 48);
 
   const uuid = 'a0000000-0000-4000-8000-000000000001';
   assert.equal(matchPublicRoute('POST', '/api/v1/bookings').route.owner, 'booking-service');

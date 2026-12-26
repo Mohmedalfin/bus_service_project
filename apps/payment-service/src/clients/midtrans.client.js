@@ -179,10 +179,7 @@ function createMidtransClient({
   timeoutMs = 10000,
   nodeEnv = 'development'
 }) {
-  async function createCheckout({ orderId, grossAmount, startTimeMysqlUtc, durationMinutes }) {
-    if (!Number.isInteger(durationMinutes) || durationMinutes < 5) {
-      throw new AppError({ code: 'INVALID_STATE', message: 'Sisa waktu checkout kurang dari minimum lima menit.', statusCode: 409, retryable: false });
-    }
+  function assertCheckoutConfigured() {
     if (!serverKey) {
       throw new AppError({ code: 'UPSTREAM_UNAVAILABLE', message: 'MIDTRANS_SERVER_KEY belum dikonfigurasi.', statusCode: 503, retryable: false });
     }
@@ -194,6 +191,13 @@ function createMidtransClient({
         retryable: false
       });
     }
+  }
+
+  async function createCheckout({ orderId, grossAmount, startTimeMysqlUtc, durationMinutes }) {
+    if (!Number.isInteger(durationMinutes) || durationMinutes < 5) {
+      throw new AppError({ code: 'INVALID_STATE', message: 'Sisa waktu checkout kurang dari minimum lima menit.', statusCode: 409, retryable: false });
+    }
+    assertCheckoutConfigured();
 
     const payload = {
       transaction_details: {
@@ -329,6 +333,7 @@ function createMidtransClient({
   }
 
   return Object.freeze({
+    assertCheckoutConfigured,
     createCheckout,
     queryStatus,
     closeCheckout,

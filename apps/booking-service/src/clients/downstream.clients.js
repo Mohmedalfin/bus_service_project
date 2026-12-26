@@ -58,10 +58,34 @@ function createPaymentClient({
     throw new AppError({ code: 'UPSTREAM_UNAVAILABLE', message: 'Gagal membaca bukti penutupan pembayaran.', statusCode: 503, retryable: true });
   }
 
+  async function createReconciliationCase(bookingId, command, context) {
+    assertEnabled();
+    const res = await sendSignedInternalRequest({
+      origin: paymentServiceUrl,
+      audience: 'payment-service',
+      scope: 'INT-33',
+      method: 'POST',
+      targetPath: `/internal/v1/bookings/${bookingId}/reconciliation-cases`,
+      bodyObject: command,
+      serviceSigningKey,
+      serviceAssertionTtlSeconds,
+      timeoutMs,
+      context
+    });
+    if ((res.statusCode === 200 || res.statusCode === 201) && res.json && res.json.data) {
+      return res.json.data;
+    }
+    if ([400, 404, 409, 422].includes(res.statusCode)) {
+      throw new AppError({ code: 'CASE_REJECTED', message: 'Payment Service menolak kasus pembayaran.', statusCode: 409, retryable: false });
+    }
+    throw new AppError({ code: 'UPSTREAM_UNAVAILABLE', message: 'Gagal mencatat kasus pembayaran.', statusCode: 503, retryable: true });
+  }
+
   return Object.freeze({
     isEnabled: () => Boolean(paymentEnabled),
     closeBookingFence,
-    getCloseEvidence
+    getCloseEvidence,
+    createReconciliationCase
   });
 }
 

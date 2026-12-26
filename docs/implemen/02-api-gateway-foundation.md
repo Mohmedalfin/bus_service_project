@@ -30,7 +30,7 @@ Pada fase ini Auth/User dan owner bisnis belum diimplementasikan. Hasil yang dit
 | ID | Decision / proposed default | Source / verification |
 |---|---|---|
 | GW-D01 | Explicit method + path allowlist, 47 PUB routes; no wildcard or internal proxy | PRD-05 |
-| GW-D02 | Access JWT RS256, 900 s, tolerance <=5 s; public-key-only gateway | PRD-06, RD-D07 |
+| GW-D02 | Access JWT RS256, maks. 28800 s (DEC-040; semula 900 s), tolerance <=5 s; public-key-only gateway | PRD-06, RD-D07 |
 | GW-D03 | Separate service/actor JWS helper, no domain signing capability in Gateway | PRD-06 §5 |
 | GW-D04 | Loopback default, trust proxy off, exact configured origins; no CORS if none | PRD-06 §6 |
 | GW-D05 | Route body caps 8/64/256 KiB, query <=4 KiB; bounded headers/depth/keys | PRD-06; parser tests |

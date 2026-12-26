@@ -7,7 +7,7 @@ const BODY_CAP = Object.freeze({
   LAYOUT: 256 * 1024
 });
 
-// Complete 47-route public registry derived strictly from PRD-05 and Phase 02 §6.2.
+// Complete 48-route public registry derived strictly from PRD-05.
 const RAW_PUBLIC_ROUTES = [
   ['PUB-01', 'POST', '/api/v1/auth/register', 'auth-service', 'GUEST', 'register', 'KEY', BODY_CAP.AUTH, 'command', true],
   ['PUB-02', 'POST', '/api/v1/auth/login', 'auth-service', 'GUEST', 'login', null, BODY_CAP.AUTH, 'command', true],
@@ -55,7 +55,8 @@ const RAW_PUBLIC_ROUTES = [
   ['PUB-44', 'GET', '/api/v1/bookings/:booking_id', 'aggregation-service', 'CUSTOMER_OR_ADMIN', 'protected_read', null, BODY_CAP.NONE, 'read', true],
   ['PUB-45', 'GET', '/api/v1/admin/bookings', 'aggregation-service', 'ADMIN', 'protected_read', null, BODY_CAP.NONE, 'read', true],
   ['PUB-46', 'GET', '/api/v1/admin/dashboard', 'aggregation-service', 'ADMIN', 'protected_read', null, BODY_CAP.NONE, 'read', true],
-  ['PUB-47', 'GET', '/api/v1/operator/schedules/:schedule_id/manifest', 'aggregation-service', 'OPERATOR', 'protected_read', null, BODY_CAP.NONE, 'read', true]
+  ['PUB-47', 'GET', '/api/v1/operator/schedules/:schedule_id/manifest', 'aggregation-service', 'OPERATOR', 'protected_read', null, BODY_CAP.NONE, 'read', true],
+  ['PUB-48', 'GET', '/api/v1/operator/schedules', 'transport-service', 'OPERATOR', 'protected_read', null, BODY_CAP.NONE, 'read', true]
 ];
 
 function compileRoute(tuple) {

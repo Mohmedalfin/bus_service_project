@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const crypto = require('node:crypto');
-const { createLogger, createPublicKeyRing, createServiceTrustRegistry, verifyServiceAssertion,
+const { ACCESS_JWT_TTL_SECONDS, createLogger, createPublicKeyRing, createServiceTrustRegistry, verifyServiceAssertion,
   verifyActorAssertion, signAccessJwt, verifyAccessJwt } = require('@travel-booking/shared-utils');
 const { createOwnerClient } = require('../src/clients/owner.client');
 const { createApp } = require('../src/app');
@@ -70,7 +70,7 @@ test('AGG-T49/51/52/54: signed read binding, actor propagation, redirects/JSON l
   t.after(async () => { await app.closeResources(); await new Promise((resolve) => server.close(resolve)); });
   const url = `http://127.0.0.1:${server.address().port}/api/v1/trips?origin_city=A&destination_city=B&date=2026-12-20`;
   const before = count;
-  const expired = signAccessJwt({ sub: actor.id, role: 'CUSTOMER', kid: 'access-k1', privateKeyPem: pair.privateKey, nowSeconds: Math.floor(Date.now() / 1000) - 2000 });
+  const expired = signAccessJwt({ sub: actor.id, role: 'CUSTOMER', kid: 'access-k1', privateKeyPem: pair.privateKey, nowSeconds: Math.floor(Date.now() / 1000) - ACCESS_JWT_TTL_SECONDS - 60 });
   assert.equal((await fetch(url, { headers: { authorization: `Bearer ${expired}` } })).status, 401);
   assert.equal((await fetch(url, { headers: { authorization: 'Bearer invalid' } })).status, 401);
   assert.equal((await fetch(url + '&date=2026-12-21')).status, 400);
