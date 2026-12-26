@@ -89,6 +89,18 @@ test('AGG-T19/20/21/24: history uses one page projection; forbidden roles never 
   assert.equal((await f.get(`/bookings?customer_id=${adminId}`)).status, 400);
 });
 
+test('history: WIB calendar dates reach Booking as UTC instants, and are omitted when absent', async (t) => {
+  const f = await fixture(t);
+  const seen = [];
+  f.overrides.history = ({ query }) => { seen.push(query); return envelope([], { pagination: { page: query.page, limit: query.limit, has_more: false } }); };
+  assert.equal((await f.get('/admin/bookings?from=2026-12-26&to=2026-12-27&status=CONFIRMED', 'ADMIN', adminId)).status, 200);
+  assert.equal((await f.get('/bookings?from=2026-12-26&to=2026-12-27')).status, 200);
+  assert.equal((await f.get('/bookings')).status, 200);
+  const range = { from: '2026-12-25T17:00:00.000Z', to: '2026-12-26T17:00:00.000Z' };
+  assert.deepEqual(seen, [{ page: 1, limit: 20, status: 'CONFIRMED', ...range }, { page: 1, limit: 20, ...range }, { page: 1, limit: 20 }]);
+  assert.equal((await f.get('/bookings?from=2026-12-26')).status, 400);
+});
+
 test('AGG-T25/26/27/28/29/30/31/32/33/47: ownership-first composition and critical/optional failures', async (t) => {
   const f = await fixture(t);
   const path = `/bookings/${bookingId}`;

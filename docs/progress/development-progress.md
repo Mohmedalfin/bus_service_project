@@ -293,7 +293,7 @@ Status: APPROVED (DEC-033; instruksi pengguna 2026-12-26 "lanjut mulai A02").
 
 ### A02 Jadwal - 2026-12-26
 
-Status: READY_FOR_REVIEW (DEC-034). A03 sampai A05 NOT_STARTED.
+Status: APPROVED (DEC-034; instruksi pengguna 2026-12-26 "Lanjut mulai A03, kerjakan dengan baik dan sesuai.")
 
 - Hasil: `/jadwal` (papan 3/7 hari, daftar, buat dan ubah draf dengan pratinjau bentrok) dan `/jadwal/:id` (ringkasan, denah, pesanan, syarat terbit, terbitkan, batalkan draf, petugas bertugas).
 - Backend nyata + MySQL lewat browser: PASS. Bentrok terlihat di form dan ditolak server, berangkat tepat saat tiba diterima, draf tidak terlihat pelanggan, setelah terbit pelanggan menemukan jadwal dan denahnya, perubahan setelah terbit ditolak (`SCHEDULE_IMMUTABLE`), kursi yang ditahan pelanggan tampil terisi, tugaskan/lepas petugas, batalkan draf.
@@ -301,3 +301,14 @@ Status: READY_FOR_REVIEW (DEC-034). A03 sampai A05 NOT_STARTED.
 - axe WCAG 2.1 A/AA + praktik baik, luapan halaman, dan bilah gulir horizontal di setiap kotak: 114 tampilan (320 sampai 1440 px) 0 temuan. Target sentuh 44 px: 2 temuan, sel kalender 39 x 44 px pada lebar 320 px dengan bilah gulir klasik (komponen bersama, tidak diubah). Batang perjalanan di papan dikecualikan karena lebarnya mengikuti lama perjalanan; jadwal yang sama dapat dibuka dari daftar.
 - Batasan: papan memuat 100 baris per permintaan. Dengan ratusan armada dan jadwal dalam satu rentang, muat ulang berkali-kali dalam satu menit dapat terkena batas 120 permintaan/menit di Gateway; layar menampilkan pesan tunggu.
 - NOT RUN: browser selain Chromium, perangkat nyata, pembaca layar.
+
+### A03 Pesanan dan pembayaran - 2026-12-26
+
+Status: READY_FOR_REVIEW (DEC-035). A04 dan A05 NOT_STARTED.
+
+- Hasil: `/pesanan` (status, tanggal dibuat, rincian: perjalanan, penumpang, tiket, pembayaran, riwayat), `/pembayaran` (Transaksi dan Kasus dengan status, tanggal, dan rincian), jumlah kasus di menu, dan pesanan pada detail jadwal kini dapat dibuka. Semuanya hanya baca.
+- Perbaikan backend dengan persetujuan: saringan tanggal pesanan di Aggregation Service, dengan uji baru. Fokus tombol "Buat Jadwal" setelah form ditutup juga diperbaiki karena kadang hilang.
+- Backend nyata + MySQL lewat browser, penyedia pembayaran tiruan lokal: 15/15 PASS. Mencakup pesanan lunas sampai tiket terbit, nominal tidak cocok menjadi kasus, bayar setelah dibatalkan menjadi pesanan bermasalah, dan pelanggan ditolak server.
+- Uji: admin 96/96, `packages/ui` 58/58, pelanggan 185/185, backend 73/73, database fase 08 PASS. ESLint dan kedua build PASS.
+- axe WCAG 2.1 A/AA + praktik baik dan luapan horizontal: 128 tampilan (320 sampai 1440 px) 0 temuan. Target sentuh 44 px: 1 temuan, sel kalender 39 x 44 px pada 320 px seperti pada A02.
+- NOT RUN: Midtrans Sandbox sungguhan untuk layar ini, tiket yang sudah dipindai pada alur nyata (hanya uji komponen), browser selain Chromium, perangkat nyata, pembaca layar.

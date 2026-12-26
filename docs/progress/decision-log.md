@@ -101,7 +101,7 @@ Status: APPROVED (instruksi pengguna 2026-12-26 "lanjut mulai A02"). Backend, da
 
 ### DEC-034 - perilaku A02
 
-Status: PROPOSED, menunggu persetujuan fase A02. Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
+Status: APPROVED (instruksi pengguna 2026-12-26 "Lanjut mulai A03, kerjakan dengan baik dan sesuai.") Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
 
 1. `meta.pagination.has_more` (Transport, User) dan `meta.has_more` (Aggregation, PRD-05 §3) sama-sama diterima klien admin. Tanpa ini daftar A01 berhenti di 20 baris pertama dan papan di 100 jadwal pertama. Menyeragamkan backend ke PRD-05 memerlukan persetujuan tersendiri karena uji Phase 03 memeriksa bentuk yang sekarang.
 2. Bentrok dan kota terakhir armada dihitung dari jadwal armada itu 30 hari ke belakang. Armada yang menganggur lebih lama tidak diberi saran lokasi. Papan mengambil data 7 hari sebelum rentang yang tampil; perjalanan yang lebih lama dari 7 hari tidak akan terlihat di papan, tetapi tetap ada di daftar.
@@ -111,3 +111,15 @@ Status: PROPOSED, menunggu persetujuan fase A02. Backend, database, dan kontrak 
 6. Simpan dan Terbitkan ditahan bila pemeriksaan di layar menemukan masalah yang pasti. Bila pemeriksaannya sendiri gagal dimuat, tombol tetap aktif dan server yang memutuskan.
 7. Kode dan label status pesanan dipindah ke `packages/ui` supaya pelanggan dan admin melihat kode yang sama.
 8. Tooltip baru dibuat saat disorot. Sebelumnya kotak tak terlihatnya dihitung sebagai isi dan memunculkan bilah gulir horizontal pada dialog di Windows.
+
+### DEC-035 - perilaku A03
+
+Status: PROPOSED, menunggu persetujuan fase A03, kecuali butir 1 yang APPROVED (jawaban pengguna 2026-12-26 "Perbaiki"). Tidak ada pustaka baru, dan kontrak API serta database tidak berubah.
+
+1. Aggregation Service mengubah `from`/`to` (tanggal WIB) menjadi instan UTC sebelum memanggil INT-19. Sebelumnya setiap saringan tanggal pada PUB-43 dan PUB-45 dijawab 503.
+2. Pesanan dan Transaksi dibuka dengan 7 hari terakhir (mockup Pesanan: hari ini). Kasus dibuka tanpa batas tanggal supaya kasus lama tidak luput.
+3. Kolom "Referensi" pada mockup Transaksi dihapus karena nomor order Midtrans adalah `BKG-` diikuti ID pesanan. Nomor lengkapnya ada di rincian. Kolom "Dibuat" diganti "Batas bayar" (G-13), dan ada saringan status.
+4. Rincian adalah panel di atas daftarnya dengan alamat sendiri (`/pesanan/:id`, `/pembayaran/transaksi/:id`, `/pembayaran/kasus/:id`). Saringan, halaman, dan posisi gulir daftar tetap saat panel ditutup.
+5. Angka di menu Pembayaran menghitung kasus OPEN dan NEEDS_REVIEW, paling banyak "99+", dan diperbarui saat masuk atau keluar dari layar itu. Bila gagal dimuat, angkanya tidak ditampilkan.
+6. Riwayat pesanan hanya memuat kejadian yang waktunya ada di API. Waktu penutupan memakai `updated_at` karena nilai itu hanya berubah bersama status pesanan.
+7. Celah G-14 (pesanan bermasalah tidak menjadi kasus) dan G-15 (batas baris) dicatat dan belum diperbaiki; keduanya memerlukan persetujuan perubahan backend.

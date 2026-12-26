@@ -24,4 +24,3 @@ export const assignOperator = (id, operatorId, token) => explain(apiRequest({ me
 export const releaseOperator = (id, operatorId, token) => apiRequest({ method: 'DELETE', path: `${at(id)}/operators/${operatorId}`, token });
 
 export const getSeats = (id, { token, signal }) => apiRequest({ path: `/trips/${encodeURIComponent(id)}/seats`, token, signal });
-export const listBookings = list('/admin/bookings');

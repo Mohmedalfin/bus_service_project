@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Badge, bookingCode, Button, durationLabel, formatDateTime, formatRupiah, formatTime, Icon, placeSeats, Skeleton, StateMessage, useAsync } from '@travel-booking/ui';
+import { Badge, Button, durationLabel, formatDateTime, formatRupiah, formatTime, Icon, placeSeats, Skeleton, StateMessage, useAsync } from '@travel-booking/ui';
 import { describeError } from '../api/errors.js';
 import { getFleet, getRoute } from '../api/masters.js';
-import { getSchedule, getSeats, listBookings } from '../api/schedules.js';
+import { listBookings } from '../api/orders.js';
+import { getSchedule, getSeats } from '../api/schedules.js';
+import { BookingTable } from '../components/BookingTable.jsx';
 import { Coach } from '../components/Coach.jsx';
 import { CrewPanel } from '../components/CrewPanel.jsx';
 import { PagedList } from '../components/PagedList.jsx';
 import { PanelFailure } from '../components/PanelFailure.jsx';
 import { PublishPanel } from '../components/PublishPanel.jsx';
-import { BOOKING_STATUS, SCHEDULE_STATUS } from '../config/status.js';
+import { SCHEDULE_STATUS } from '../config/status.js';
 import { useNow } from '../hooks/useNow.js';
 import { usePagedList } from '../hooks/usePagedList.js';
 import { filled, nextDayMark, shortDateOf } from '../lib/schedule.js';
@@ -64,22 +66,7 @@ function BookingsPanel({ schedule }) {
     <section aria-labelledby="orders-title" className="orders">
       <h2 className="heading" id="orders-title">Pesanan pada jadwal ini</h2>
       <PagedList list={list} label="Pesanan jadwal" empty={<p className="muted">{schedule.status === 'DRAFT' ? 'Pesanan masuk setelah jadwal diterbitkan.' : 'Belum ada pesanan untuk jadwal ini.'}</p>}>
-        {(items) => (
-          <table className="rows">
-            <thead><tr><th>Kode</th><th>Dibuat</th><th>Kursi</th><th className="act">Total</th><th>Status</th></tr></thead>
-            <tbody>
-              {items.map((b) => (
-                <tr key={b.id}>
-                  <td className="code"><b>{bookingCode(b.id)}</b></td>
-                  <td>{formatDateTime(b.created_at)}</td>
-                  <td className="hide-s">{b.seat_count}</td>
-                  <td className="act">{b.total_amount === null ? <span className="muted">Belum ada</span> : formatRupiah(b.total_amount)}</td>
-                  <td className="st-cell"><Badge tone={BOOKING_STATUS[b.status].tone}>{BOOKING_STATUS[b.status].label}</Badge></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        {(items) => <BookingTable items={items} />}
       </PagedList>
     </section>
   );

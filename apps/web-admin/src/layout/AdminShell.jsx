@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { Brand, BRAND, Dialog, Icon, initials, Skeleton, ToastProvider, useIsWide } from '@travel-booking/ui';
-import { titleFor } from '../config/screens.js';
+import { titleFor, viewOf } from '../config/screens.js';
+import { useOpenCases } from '../hooks/useOpenCases.js';
 import { useSession } from '../session/SessionProvider.jsx';
 import { LogoutDialog } from './LogoutDialog.jsx';
 import { SidebarContent } from './Sidebar.jsx';
@@ -9,6 +10,8 @@ import { SidebarContent } from './Sidebar.jsx';
 function Shell() {
   const { user } = useSession();
   const { pathname } = useLocation();
+  const view = viewOf(pathname);
+  const openCases = useOpenCases(view === '/pembayaran');
   const navigationType = useNavigationType();
   const wide = useIsWide();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -27,9 +30,11 @@ function Shell() {
     if (navigationType !== 'POP') { // tombol kembali browser memulihkan posisi gulirnya sendiri
       window.scrollTo(0, 0);
     }
-    mainRef.current?.focus({ preventScroll: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- hanya path yang memicu
-  }, [pathname]);
+    if (!document.querySelector('.scrim[data-state="open"]')) { // tautan langsung ke rincian: fokus sudah di panelnya
+      mainRef.current?.focus({ preventScroll: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hanya perpindahan layar yang memicu
+  }, [view]);
 
   useEffect(() => {
     if (wide) {
@@ -49,7 +54,7 @@ function Shell() {
           <Link className="side-brand" to="/">
             <Brand /><b className="brand brand-short" aria-hidden="true">{BRAND.lead[0]}<span>{BRAND.accent[0]}</span></b>
           </Link>
-          <SidebarContent pathname={pathname} onLogout={askLogout} />
+          <SidebarContent pathname={pathname} openCases={openCases} onLogout={askLogout} />
         </aside>
       ) : (
         <header className="topbar">
@@ -58,10 +63,10 @@ function Shell() {
           <span className="avatar" aria-hidden="true">{initials(user.full_name)}</span>
         </header>
       )}
-      <main className="app-main main" ref={mainRef} tabIndex={-1}><Outlet /></main>
+      <main className="app-main main" ref={mainRef} tabIndex={-1}><Outlet context={{ openCases }} /></main>
       {!wide && (
         <Dialog open={menuOpen} onClose={() => setMenuOpen(false)} title={<><Brand /><span className="sr-only">, menu</span></>} className="dialog-menu">
-          <SidebarContent pathname={pathname} onNavigate={() => setMenuOpen(false)} onLogout={askLogout} />
+          <SidebarContent pathname={pathname} openCases={openCases} onNavigate={() => setMenuOpen(false)} onLogout={askLogout} />
         </Dialog>
       )}
       <LogoutDialog open={leaving} onClose={() => setLeaving(false)} />

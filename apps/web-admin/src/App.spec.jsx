@@ -136,7 +136,8 @@ describe('rangka', () => {
     expect(document.title).toBe(`${label} · Admin NusaTrans`);
     if (phase) {
       expect(screen.getByText('Layar ini belum tersedia')).toBeInTheDocument();
-      expect(fetchFn.mock.calls.map(([url]) => url)).toEqual(['/api/v1/users/me']);
+      // Jumlah kasus di menu boleh diminta; layarnya sendiri belum meminta data apa pun.
+      expect(fetchFn.mock.calls.map(([url]) => url).filter((url) => !url.startsWith('/api/v1/admin/payment-cases'))).toEqual(['/api/v1/users/me']);
     } else {
       expect(screen.queryByText('Layar ini belum tersedia')).not.toBeInTheDocument();
     }

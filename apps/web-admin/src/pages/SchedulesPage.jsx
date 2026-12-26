@@ -84,6 +84,15 @@ export function SchedulesPage() {
     }
   }, [departureKey]);
 
+  // Setelah form tertutup dan tombolnya kembali ada, fokus dikembalikan ke tombol itu.
+  const hadForm = useRef(form);
+  useEffect(() => {
+    if (hadForm.current && !form) {
+      createRef.current?.querySelector('button')?.focus();
+    }
+    hadForm.current = form;
+  }, [form]);
+
   function closeForm() {
     setDraft(null);
     if (editId) {
@@ -91,7 +100,6 @@ export function SchedulesPage() {
       return;
     }
     update({ form: '' }, { replace: true });
-    requestAnimationFrame(() => createRef.current?.querySelector('button')?.focus());
   }
   function saved() {
     notify('Draf jadwal disimpan');

@@ -5,7 +5,7 @@ import { useSession } from '../session/SessionProvider.jsx';
 
 // Isi sidebar: menu dan akun. Dipakai panel tetap (tablet/desktop) dan laci (ponsel). data-tip menampilkan nama menu
 // saat sidebar menyempit menjadi rel ikon.
-export function SidebarContent({ pathname, onNavigate, onLogout }) {
+export function SidebarContent({ pathname, openCases, onNavigate, onLogout }) {
   const { user } = useSession();
   return (
     <>
@@ -18,6 +18,7 @@ export function SidebarContent({ pathname, onNavigate, onLogout }) {
               return (
                 <Link key={path} to={path} className={`side-link${active ? ' on' : ''}`} aria-current={active ? 'page' : undefined} data-tip={label} data-tip-pos="side" onClick={onNavigate}>
                   <Icon name={icon} /><span className="side-text">{label}</span>
+                  {path === '/pembayaran' && openCases && <><span className="sr-only">{`, ${openCases} kasus terbuka`}</span><span className="count-pill" aria-hidden="true">{openCases}</span></>}
                 </Link>
               );
             })}

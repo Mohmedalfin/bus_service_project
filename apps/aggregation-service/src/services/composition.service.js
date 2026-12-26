@@ -25,7 +25,9 @@ function createCompositionService({ client }) {
     return { data: operation === 'trip' ? dto.trip(response.data, id) : dto.seats(response.data, id) };
   }
   async function history({ query, context, actor }) {
-    const response = await read('history', query, context, actor);
+    // API publik memakai tanggal WIB; Booking Service (INT-19) hanya menerima instan UTC.
+    const period = dateRange(query);
+    const response = await read('history', period ? { ...query, from: period.start_utc, to: period.end_utc } : query, context, actor);
     dto.check(Array.isArray(response.data) && response.data.length <= query.limit);
     return { data: dto.array(response.data, (v) => dto.historyItem(v, actor.role === 'ADMIN')), meta: dto.pagination(response.meta, query) };
   }

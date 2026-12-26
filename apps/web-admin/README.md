@@ -1,7 +1,7 @@
 # web-admin — Konsol admin
 
 Spesifikasi: [`docs/prd/10-frontend-admin.md`](../../docs/prd/10-frontend-admin.md). Acuan visual: `docs/mockup/admin/`.
-Status: A00 dan A01 APPROVED; A02 (Jadwal) READY_FOR_REVIEW. Empat menu lain dikerjakan pada A03 dan A04; sampai saat itu layarnya menampilkan pemberitahuan, bukan contoh data.
+Status: A00 sampai A02 APPROVED; A03 (Pesanan, Pembayaran) READY_FOR_REVIEW. Ringkasan dan Laporan dikerjakan pada A04; sampai saat itu layarnya menampilkan pemberitahuan, bukan contoh data.
 
 ## Menjalankan
 
