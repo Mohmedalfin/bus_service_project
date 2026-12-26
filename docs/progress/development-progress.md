@@ -337,7 +337,7 @@ Status: APPROVED (DEC-037; instruksi pengguna 2026-12-26 "Setujui, mulai A05").
 
 ### A05 Keadaan khusus, aksesibilitas, E2E - 2026-12-26
 
-Status: READY_FOR_REVIEW (DEC-038). Fase terakhir konsol admin.
+Status: APPROVED (DEC-038; instruksi pengguna 2026-12-26 "Setujui A05"). Fase terakhir konsol admin.
 
 - Hasil: pengingat sebelum sesi berakhir, penjelasan saat server mati ketika halaman dimuat ulang, tautan "Langsung ke isi", dukungan mode kontras tinggi, dan nilai pilihan yang tidak lagi terpotong. Panduan perangkat baru kini memuat cara menjalankan kedua aplikasi web.
 - Alur utama lewat browser ke backend nyata + MySQL, penyedia pembayaran tiruan lokal: 14/14 PASS. Admin membuat armada, rute, petugas, dan jadwal lalu menerbitkannya; pelanggan mendaftar, memesan dua kursi, dan membayar; petugas check-in satu tiket (pemakaian ulang ditolak); Ringkasan dan Laporan bertambah tepat Rp250.000, 1 pesanan, 1 terkonfirmasi, 2 kursi, 2 tiket, dan 1 check-in; petugas dan pelanggan ditolak server di data admin. Check-in dikirim lewat API karena aplikasi petugas di luar lingkup.

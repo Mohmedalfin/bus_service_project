@@ -1,7 +1,7 @@
 # web-admin — Konsol admin
 
 Spesifikasi: [`docs/prd/10-frontend-admin.md`](../../docs/prd/10-frontend-admin.md). Acuan visual: `docs/mockup/admin/`.
-Status: A00 sampai A04 APPROVED, A05 READY_FOR_REVIEW.
+Status: A00 sampai A05 APPROVED.
 
 ## Menjalankan
 

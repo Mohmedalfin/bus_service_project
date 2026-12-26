@@ -147,7 +147,7 @@ Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A05"). Backend, 
 
 ### DEC-038 - perilaku A05
 
-Status: PROPOSED. Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
+Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui A05", jawaban atas "Setujui A05 dan DEC-038?"). Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
 
 1. Dua menit sebelum sesi berakhir muncul pengingat di atas layar, juga saat formulir terbuka. Isian yang belum disimpan tetap hilang ketika sesi berakhir; menyimpannya di browser tidak dilakukan karena dapat memuat data pribadi.
 2. Bila server tidak menjawab saat halaman dimuat ulang, layar Masuk menyebutkan alasannya. Sebelumnya layar itu muncul tanpa penjelasan. Perubahan ada di `packages/ui`, jadi berlaku juga di aplikasi pelanggan.
