@@ -140,6 +140,39 @@ describe('rangka', () => {
     expect(document.title).toBe(`${label} · Admin NusaTrans`);
   });
 
+  it('server mati saat muat ulang: alasannya disebut dan sesi tidak dibuang', async () => {
+    save();
+    mockFetch(() => fail(503, 'UPSTREAM_UNAVAILABLE'));
+    open('/rute');
+    await loginHeading();
+    expect(screen.getByText(/Server belum dapat dihubungi. Muat ulang halaman/)).toBeInTheDocument();
+    expect(sessionStorage.getItem(KEY)).not.toBeNull();
+  });
+
+  it('dua menit sebelum sesi berakhir admin diingatkan', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    save(5 * 60000);
+    mockFetch(signedIn);
+    open('/rute');
+    await screen.findByRole('heading', { level: 1, name: 'Rute' });
+    await act(async () => { await vi.advanceTimersByTimeAsync(2 * 60000); });
+    expect(screen.queryByText(/Sesi berakhir pukul/)).not.toBeInTheDocument();
+    await act(async () => { await vi.advanceTimersByTimeAsync(70000); });
+    expect(screen.getByText(/Sesi berakhir pukul \d\d:\d\d WIB/)).toBeInTheDocument();
+  });
+
+  it('tautan lewati menu memindah fokus ke isi', async () => {
+    save();
+    mockFetch(signedIn);
+    open('/rute');
+    const link = await screen.findByRole('link', { name: 'Langsung ke isi' });
+    const user = userEvent.setup();
+    await user.tab();
+    expect(link).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('main')).toHaveFocus();
+  });
+
   it('alamat tidak dikenal menampilkan 404 di dalam rangka', async () => {
     mockFetch(signedIn);
     open('/tidak-ada');

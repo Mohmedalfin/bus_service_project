@@ -228,6 +228,21 @@ Import koleksi yang tersedia di folder `postman/`:
 
 Semua permintaan client selalu diarahkan ke **API Gateway (`http://127.0.0.1:3000`)**, bukan langsung ke port internal service.
 
+### 7.4. Menjalankan Aplikasi Web
+
+Backend harus sudah berjalan. Buka terminal baru untuk setiap aplikasi:
+
+```bash
+npm run web:dev
+```
+
+```bash
+npm run admin:dev
+```
+
+- Pelanggan: `http://127.0.0.1:5173`. Daftar akun baru dari halamannya.
+- Admin: `http://127.0.0.1:5174`. Masuk dengan akun ADMIN dari `npm run db:seed`.
+
 ---
 
 ## 8. Troubleshooting Umum

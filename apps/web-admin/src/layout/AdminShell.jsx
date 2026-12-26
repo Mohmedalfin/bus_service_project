@@ -5,6 +5,7 @@ import { titleFor, viewOf } from '../config/screens.js';
 import { useOpenCases } from '../hooks/useOpenCases.js';
 import { useSession } from '../session/SessionProvider.jsx';
 import { LogoutDialog } from './LogoutDialog.jsx';
+import { SessionNote } from './SessionNote.jsx';
 import { SidebarContent } from './Sidebar.jsx';
 
 const CASE_VIEWS = ['/', '/pembayaran'];
@@ -51,6 +52,7 @@ function Shell() {
 
   return (
     <div className="shell">
+      <a className="skip-link" href="#isi" onClick={(event) => { event.preventDefault(); mainRef.current.focus(); }}>Langsung ke isi</a>
       {wide ? (
         <aside className="side">
           <Link className="side-brand" to="/">
@@ -65,12 +67,13 @@ function Shell() {
           <span className="avatar" aria-hidden="true">{initials(user.full_name)}</span>
         </header>
       )}
-      <main className="app-main main" ref={mainRef} tabIndex={-1}><Outlet context={{ cases }} /></main>
+      <main id="isi" className="app-main main" ref={mainRef} tabIndex={-1}><Outlet context={{ cases }} /></main>
       {!wide && (
         <Dialog open={menuOpen} onClose={() => setMenuOpen(false)} title={<><Brand /><span className="sr-only">, menu</span></>} className="dialog-menu">
           <SidebarContent pathname={pathname} openCases={cases.label} onNavigate={() => setMenuOpen(false)} onLogout={askLogout} />
         </Dialog>
       )}
+      <SessionNote />
       <LogoutDialog open={leaving} onClose={() => setLeaving(false)} />
     </div>
   );

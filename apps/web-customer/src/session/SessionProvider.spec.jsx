@@ -55,6 +55,15 @@ describe('SessionProvider', () => {
     expect(sessionStorage.length).toBe(0);
   });
 
+  it('server tidak menjawab saat memulihkan: token tetap ada dan alasannya disebut', async () => {
+    saveSession({ accessToken: 't', expiresAt: Date.now() + 60000 });
+    mockFetch(() => fail(503, 'UPSTREAM_UNAVAILABLE'));
+    renderProbe();
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('anonymous'));
+    expect(screen.getByTestId('notice')).toHaveTextContent('Server belum dapat dihubungi');
+    expect(sessionStorage.length).toBe(1);
+  });
+
   it('sesi tersimpan milik non-pelanggan dibuang', async () => {
     saveSession({ accessToken: 'adm', expiresAt: Date.now() + 60000 });
     mockFetch(() => ok({ ...CUSTOMER, role: 'ADMIN' }));

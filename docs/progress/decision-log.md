@@ -135,7 +135,7 @@ Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui, perbaiki kasus", lalu 
 
 ### DEC-037 - perilaku A04
 
-Status: PROPOSED. Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
+Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A05"). Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
 
 1. Laporan dua halaman untuk operasional biasa, misalnya 5 rute dan 5 armada. Bila rute atau armadanya banyak, tabel berlanjut ke halaman berikutnya tanpa memotong baris, dan baris Jumlah hanya di bagian terakhir. Tidak ada baris yang disembunyikan (AD-14 diperjelas).
 2. Kode rute diambil dari PUB-14 karena PUB-18 tidak memuatnya. Kode membedakan dua rute dengan kota yang sama. Bila permintaan ini gagal, laporan dianggap belum lengkap (AD-15).
@@ -144,3 +144,14 @@ Status: PROPOSED. Backend, database, dan kontrak API tidak berubah; tidak ada pu
 5. Laporan periode yang sudah berakhir disimpan bersama jam pembuatannya. Tombol muat ulang membuatnya lagi, karena check-in atau pembayaran dapat tercatat belakangan.
 6. "Perlu ditangani" memuat draf yang berangkat dalam 36 jam dan tiga kasus terbaru, lalu tautan ke semua kasus. Kasus belum dapat ditutup (G-01), jadi tanpa batas ini daftarnya akan terus memanjang.
 7. "Kursi terjual" diberi keterangan "Menurut waktu berangkat". Mockup menulis jumlah jadwal, tetapi angka itu di PUB-46 ikut menghitung draf dan jadwal batal.
+
+### DEC-038 - perilaku A05
+
+Status: PROPOSED. Backend, database, dan kontrak API tidak berubah; tidak ada pustaka baru.
+
+1. Dua menit sebelum sesi berakhir muncul pengingat di atas layar, juga saat formulir terbuka. Isian yang belum disimpan tetap hilang ketika sesi berakhir; menyimpannya di browser tidak dilakukan karena dapat memuat data pribadi.
+2. Bila server tidak menjawab saat halaman dimuat ulang, layar Masuk menyebutkan alasannya. Sebelumnya layar itu muncul tanpa penjelasan. Perubahan ada di `packages/ui`, jadi berlaku juga di aplikasi pelanggan.
+3. Tautan "Langsung ke isi" menjadi perhentian Tab pertama di konsol.
+4. Pada mode kontras tinggi, keadaan yang hanya dibedakan warna (menu aktif, kursi terisi, garis jam sekarang, batang keterisian) memakai warna sistem. Kertas laporan mempertahankan warnanya supaya sama dengan PDF.
+5. Nilai pada kotak pilihan membungkus ke baris berikutnya, tidak dipotong dengan titik-titik.
+6. Sel kalender tetap 39 x 44 px pada lebar 320 px dengan bilah gulir klasik. Tujuh sel 44 px tidak muat di sana; ukuran ini masih di atas batas WCAG 2.2 AA (24 px).

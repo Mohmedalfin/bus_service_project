@@ -76,3 +76,27 @@
   .login-side .heading { display: block; max-width: 28ch; text-align: center; text-wrap: balance; }
   .login-form { align-self: center; }
 }
+
+/* Tautan lewati menu: baru terlihat saat difokus dengan keyboard. */
+.skip-link { position: fixed; z-index: var(--z-toast); top: 12px; left: 12px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: var(--r-full); background: var(--ink-900); color: #fff; font-weight: 600; text-decoration: none; }
+.skip-link:not(:focus) { transform: translateY(-80px); }
+/* Pengingat sesi, di atas dialog supaya terbaca saat formulir terbuka. */
+.session-note { position: fixed; z-index: var(--z-toast); top: 68px; left: 16px; right: 16px; display: flex; justify-content: center; pointer-events: none; }
+.session-note p { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid currentColor; border-radius: var(--r-md); background: var(--wait-bg); color: var(--wait-fg); font-size: var(--fs-sm); font-weight: 600; box-shadow: var(--elev-2); }
+@media (min-width: 768px) { .session-note { top: 12px; } }
+/* Nilai pilihan membungkus, bukan terpotong, saat teks diperbesar atau jarak hurufnya diperlebar. */
+.picker-value { white-space: normal; overflow-wrap: anywhere; }
+
+/* Kontras tinggi: warna latar dibuang peramban, jadi keadaan yang hanya dibedakan warna memakai warna sistem. */
+@media (forced-colors: active) {
+  .side-link.on, .options-segmented > .on, .options-chips > .on, .months .on, .fleet-item.on, .calendar td button.on, .seat-cell.taken { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .side-link.on .icon, .fleet-item.on * { color: inherit; }
+  .now > div, .now-row::after, .trip-bar.pub::after, .legend .pub, .meter i::before, .bars i { forced-color-adjust: none; background: Highlight; }
+  .now span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .meter i { border: 1px solid CanvasText; }
+  .trip-bar.done { border-style: dotted; }
+  .legend .done { border-style: dotted; }
+  .toast, .session-note p, .skip-link { border: 1px solid CanvasText; }
+  .sheet { forced-color-adjust: none; color: var(--text); } /* pratinjau harus sama dengan PDF */
+  .tf-box:focus-within, .city .picker:focus-within { outline: 2px solid Highlight; outline-offset: 2px; }
+}

@@ -2,14 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiRequest, setUnauthorizedHandler } from '../api/client.js';
 
 const EXPIRED = 'Sesi Anda berakhir. Silakan masuk kembali.';
-const ANONYMOUS = { status: 'anonymous', user: null, token: null, notice: null };
+const UNREACHABLE = 'Server belum dapat dihubungi. Muat ulang halaman untuk memulihkan sesi Anda.';
+const ANONYMOUS = { status: 'anonymous', user: null, token: null, expiresAt: null, notice: null };
 
 /**
  * Siklus hidup sesi satu aplikasi: pulihkan, masuk, kedaluwarsa, keluar. Setiap aplikasi hanya melayani satu `role`;
  * akun dengan peran lain ditolak dengan `roleError` tanpa menyimpan token. `store` dan `roleError` harus konstanta modul.
  */
 export function useTokenSession({ store, role, roleError }) {
-  const [state, setState] = useState({ status: 'loading', user: null, token: null, notice: null });
+  const [state, setState] = useState({ ...ANONYMOUS, status: 'loading' });
   const timer = useRef(null);
 
   const drop = useCallback((notice = null) => {
@@ -44,12 +45,13 @@ export function useTokenSession({ store, role, roleError }) {
           return;
         }
         arm(saved.expiresAt);
-        setState({ status: 'authenticated', user: data, token: saved.accessToken, notice: null });
+        setState({ status: 'authenticated', user: data, token: saved.accessToken, expiresAt: saved.expiresAt, notice: null });
       })
       .catch((error) => {
-        // 401 sudah ditangani handler; galat jaringan: tetap anonim tetapi token dipertahankan untuk muat ulang.
+        // 401 sudah ditangani handler; server tidak menjawab: tetap anonim tetapi token dipertahankan untuk muat ulang.
         if (!controller.signal.aborted && error.status !== 401) {
-          setState(ANONYMOUS);
+          const temporary = !error.status || error.status === 429 || error.status >= 500;
+          setState({ ...ANONYMOUS, notice: temporary ? UNREACHABLE : null });
         }
       });
     return () => controller.abort();
@@ -66,7 +68,7 @@ export function useTokenSession({ store, role, roleError }) {
     const expiresAt = Date.now() + Number(data.expires_in) * 1000;
     store.saveSession({ accessToken: data.access_token, expiresAt });
     arm(expiresAt);
-    setState({ status: 'authenticated', user: data.user, token: data.access_token, notice: null });
+    setState({ status: 'authenticated', user: data.user, token: data.access_token, expiresAt, notice: null });
     return data.user;
   }, [store, role, roleError, arm]);
 

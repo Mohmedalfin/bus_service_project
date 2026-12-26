@@ -325,7 +325,7 @@ Status: APPROVED (DEC-036; instruksi pengguna 2026-12-26 "Setujui, mulai A04").
 
 ### A04 Ringkasan dan Laporan PDF - 2026-12-26
 
-Status: READY_FOR_REVIEW (DEC-037). A05 NOT_STARTED.
+Status: APPROVED (DEC-037; instruksi pengguna 2026-12-26 "Setujui, mulai A05").
 
 - Hasil: `/` (angka hari ini, 7, atau 30 hari; keberangkatan hari ini; hal yang perlu ditangani; status pesanan) dan `/laporan` (bulanan atau tahunan, pratinjau A4, simpan PDF lewat dialog cetak browser). Layar "belum tersedia" dihapus karena semua menu sudah dibuat.
 - Backend nyata + MySQL lewat browser: 17/17 PASS. Angka Ringkasan, jumlah dan setiap minggu pada laporan, laporan tahunan, serta kinerja rute dan armada dibandingkan dengan hitungan SQL terpisah. Saat Payment Service dimatikan, Ringkasan menulis "Tidak tersedia" dan laporan tidak ditampilkan.
@@ -334,3 +334,15 @@ Status: READY_FOR_REVIEW (DEC-037). A05 NOT_STARTED.
 - axe WCAG 2.1 A/AA + praktik baik, luapan, bilah gulir horizontal, target sentuh 44 px, dan isi kertas yang terpotong: 64 tampilan (320 sampai 1440 px) 0 temuan.
 - Batasan: laporan bulanan butuh sekitar 33 permintaan. Membuka tiga atau empat bulan berbeda dalam satu menit dapat terkena batas 120 permintaan/menit di Gateway; layar menampilkan pesan tunggu.
 - NOT RUN: dialog cetak sungguhan (nama file diuji lewat judul dokumen), browser selain Chromium, perangkat nyata, pembaca layar. Suite database tidak diulang karena backend tidak berubah.
+
+### A05 Keadaan khusus, aksesibilitas, E2E - 2026-12-26
+
+Status: READY_FOR_REVIEW (DEC-038). Fase terakhir konsol admin.
+
+- Hasil: pengingat sebelum sesi berakhir, penjelasan saat server mati ketika halaman dimuat ulang, tautan "Langsung ke isi", dukungan mode kontras tinggi, dan nilai pilihan yang tidak lagi terpotong. Panduan perangkat baru kini memuat cara menjalankan kedua aplikasi web.
+- Alur utama lewat browser ke backend nyata + MySQL, penyedia pembayaran tiruan lokal: 14/14 PASS. Admin membuat armada, rute, petugas, dan jadwal lalu menerbitkannya; pelanggan mendaftar, memesan dua kursi, dan membayar; petugas check-in satu tiket (pemakaian ulang ditolak); Ringkasan dan Laporan bertambah tepat Rp250.000, 1 pesanan, 1 terkonfirmasi, 2 kursi, 2 tiket, dan 1 check-in; petugas dan pelanggan ditolak server di data admin. Check-in dikirim lewat API karena aplikasi petugas di luar lingkup.
+- Keadaan khusus (API tiruan): 20/20 PASS. Mencakup 403, 429, 503, dan server mati di setiap menu, rincian tidak dikenal, token ditolak lalu kembali ke saringan yang sama, data rusak, pemakaian dengan papan ketik di 15 alamat, gerak dikurangi, dan jarak teks WCAG 1.4.12.
+- axe WCAG 2.1 A/AA + praktik baik dan luapan halaman: 534 tampilan (320 sampai 1440 px) 0 pelanggaran. Target sentuh 44 px: hanya sel kalender pada 320 px (DEC-038 butir 6).
+- Uji: admin 142/142, `packages/ui` 58/58, pelanggan 186/186, backend 75/75. ESLint, kedua build, dan `npm audit --omit=dev` PASS. Alur A00 sampai A03 diulang PASS.
+- Batasan: batas 120 permintaan/menit di Gateway berlaku per akun. Memuat ulang halaman Laporan mengambil semua harinya lagi, jadi dua kali dalam satu menit bersama layar lain dapat mencapai batas itu; laporan yang tertahan menampilkan waktu tunggu dan pulih lewat "Muat Ulang" (terjadi saat E2E).
+- NOT RUN: Midtrans Sandbox sungguhan, dialog cetak sungguhan, pembaca layar, browser selain Chromium, perangkat nyata. Suite database tidak diulang karena backend tidak berubah.

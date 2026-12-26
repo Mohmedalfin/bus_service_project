@@ -10,8 +10,8 @@ const store = createSessionStore('tb.admin-session.v1');
 const NOT_ADMIN = new ApiError({ status: 403, code: 'NOT_ADMIN_ACCOUNT', message: 'Akun ini bukan akun admin.' });
 
 export function SessionProvider({ children }) {
-  const { status, user, token, notice, login, logout } = useTokenSession({ store, role: 'ADMIN', roleError: NOT_ADMIN });
-  const value = useMemo(() => ({ status, user, token, notice, login, logout }), [status, user, token, notice, login, logout]);
+  const { status, user, token, expiresAt, notice, login, logout } = useTokenSession({ store, role: 'ADMIN', roleError: NOT_ADMIN });
+  const value = useMemo(() => ({ status, user, token, expiresAt, notice, login, logout }), [status, user, token, expiresAt, notice, login, logout]);
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 

@@ -3,7 +3,7 @@
 | Metadata | Nilai |
 |---|---|
 | Dokumen | `docs/prd/10-frontend-admin.md` |
-| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00"). A00 APPROVED (2026-12-26 "Setujui A00, mulai A01"); A01 APPROVED (2026-12-26 "lanjut mulai A02"); A02 APPROVED (2026-12-26 "Lanjut mulai A03"); A03 APPROVED (2026-12-26 "Setujui, perbaiki kasus"); A04 READY_FOR_REVIEW; A05 NOT_STARTED |
+| Status | APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00"). A00 APPROVED (2026-12-26 "Setujui A00, mulai A01"); A01 APPROVED (2026-12-26 "lanjut mulai A02"); A02 APPROVED (2026-12-26 "Lanjut mulai A03"); A03 APPROVED (2026-12-26 "Setujui, perbaiki kasus"); A04 APPROVED (2026-12-26 "Setujui, mulai A05"); A05 READY_FOR_REVIEW |
 | Tanggal | 2026-12-26 |
 | Acuan visual | `docs/mockup/admin/` (9 layar) |
 | Acuan gaya | `docs/frontend/ui-audit-and-design-system.md` (DEC-029) |
@@ -61,7 +61,10 @@ Konsol untuk satu peran, **ADMIN**: menyusun jadwal, menjaga armada, rute, dan p
 | AD-10 | Daftar memakai Sebelumnya dan Berikutnya dari `has_more`. Jumlah total tidak ditampilkan karena API tidak menyediakannya. |
 | AD-11 | Setiap pembuatan petugas mengirim `Idempotency-Key`; kunci yang sama dipakai saat mencoba ulang. Kata sandi awal tidak disimpan atau dicatat. |
 | AD-12 | Waktu WIB dan uang rupiah bulat. Pesan 401, 403, 409, 429, dan 503 mengikuti pola aplikasi pelanggan. |
-| AD-13 | Panel detail dan dialog dapat ditutup dengan Escape, fokus kembali ke pemicunya, dan target sentuh minimal 44 px. |
+| AD-13 | Panel detail dan dialog dapat ditutup dengan Escape, fokus kembali ke pemicunya, dan target sentuh minimal 44 px. Pengecualian: sel kalender pada layar 320 px (DEC-038). |
+| AD-22 | Dua menit sebelum sesi berakhir, admin diingatkan untuk menyimpan. Sesi tetap 15 menit dan tidak dapat diperpanjang (PRD-06). |
+| AD-23 | Bila server mati saat halaman dimuat ulang, layar Masuk menyebutkan alasannya dan sesi tidak dibuang. |
+| AD-24 | Setiap layar dapat dipakai dengan papan ketik saja, mulai dari tautan "Langsung ke isi", dan tetap terbaca pada mode kontras tinggi serta saat jarak teks diperlebar. |
 
 ## 5. Laporan PDF
 
