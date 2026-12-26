@@ -249,7 +249,7 @@ Status: READY_FOR_REVIEW.
 
 - Commit `075c813` (popup Snap, worker status, preflight checkout) digabung dengan `bffe728` (A00, `packages/ui`). Konflik hanya di `config/env.js` dan dua catatan progres; isi kedua sisi dipertahankan. `API_BASE_URL` tetap di `packages/ui`, `SNAP_CLIENT_KEY` di aplikasi pelanggan.
 - PASS setelah penggabungan: ESLint; backend 72/72; database 18/18; E2E backend 30/30; pelanggan 182/182; `packages/ui` 55/55; admin 32/32; kedua build; alur pelanggan di browser ke backend nyata dengan penyedia tiruan lokal 22/22 (jalur redirect).
-- Temuan, belum diubah: bila `snap.js` gagal dimuat (diblokir atau jaringan), tombol bayar menampilkan galat umum dan tidak beralih ke redirect.
+- Diperbaiki atas instruksi pengguna "Perbaiki popup": bila `snap.js` gagal dimuat (diblokir atau jaringan), PayPage beralih ke redirect dengan transaksi yang sama, bukan galat umum. Popup tidak lagi terbuka setelah halaman ditinggalkan, dan menutup popup yang tidak terbuka tidak menimbulkan galat. Uji pelanggan 185/185 PASS; di Chromium dengan `snap.js` diblokir, halaman beralih ke URL redirect PASS (API tiruan).
 - NOT RUN: popup Snap asli, karena host Midtrans tidak dapat dijangkau dari lingkungan ini.
 
 ## Frontend admin (PRD-10)

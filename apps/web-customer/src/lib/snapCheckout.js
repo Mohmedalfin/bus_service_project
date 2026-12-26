@@ -34,11 +34,21 @@ function loadSnap() {
 
 export const snapCheckout = {
   get enabled() { return Boolean(SNAP_CLIENT_KEY); },
-  async open(token, onUpdate) {
+  // Melempar galat bila popup tidak dapat dibuka; pemanggil beralih ke redirect.
+  async open(token, onUpdate, signal) {
     const snap = await loadSnap();
+    if (signal?.aborted) {
+      return; // halaman sudah ditinggalkan selagi skrip dimuat
+    }
     snap.pay(token, {
       language: 'id', onSuccess: onUpdate, onPending: onUpdate, onError: onUpdate, onClose: onUpdate
     });
   },
-  close() { window.snap?.hide(); }
+  close() {
+    try {
+      window.snap?.hide();
+    } catch {
+      // popup memang tidak sedang terbuka; halaman tetap boleh ditutup
+    }
+  }
 };

@@ -85,14 +85,20 @@ export function PayPage() {
         markPaying(bookingId);
         if (snapCheckout.enabled && payment.checkout.snap_token) {
           setPay({ phase: 'popup', message: null });
-          await snapCheckout.open(payment.checkout.snap_token, () => {
+          const opened = await snapCheckout.open(payment.checkout.snap_token, () => {
             if (!controller.signal.aborted) {
               setPay({ phase: 'idle', message: null });
               reload();
             }
-          });
-          reload();
-          return;
+          }, controller.signal).then(() => true, () => false);
+          if (controller.signal.aborted) {
+            return;
+          }
+          if (opened) {
+            reload();
+            return;
+          }
+          // snap.js diblokir atau jaringan putus: lanjut ke halaman Midtrans dengan transaksi yang sama.
         }
         setPay({ phase: 'redirecting', message: null });
         navigation.goTo(payment.checkout.redirect_url);

@@ -185,11 +185,27 @@ describe('PayPage (layar 06)', () => {
       });
       renderPage();
       await user.click(await screen.findByRole('button', { name: /Bayar Sekarang/ }));
-      expect(snapCheckout.open).toHaveBeenCalledWith('test-token', expect.any(Function));
+      expect(snapCheckout.open).toHaveBeenCalledWith('test-token', expect.any(Function), expect.any(AbortSignal));
       expect(goTo).not.toHaveBeenCalled();
       await act(async () => onUpdate({ transaction_status: 'settlement' }));
       expect(screen.getByText('Menunggu pembayaran')).toBeInTheDocument();
       expect(screen.queryByText('HALAMAN PESANAN')).not.toBeInTheDocument();
+    });
+
+    it('popup gagal dimuat: beralih ke halaman Midtrans tanpa membuat pembayaran kedua', async () => {
+      const user = userEvent.setup();
+      vi.spyOn(snapCheckout, 'enabled', 'get').mockReturnValue(true);
+      vi.spyOn(snapCheckout, 'open').mockRejectedValue(new Error('diblokir'));
+      let posts = 0;
+      api({
+        'GET /bookings/:id/status': () => env(makeBooking()),
+        'POST /bookings/:id/payment': () => { posts += 1; return env({ ...checkout(), checkout: { ...checkout().checkout, snap_token: 'test-token' } }, 201); }
+      });
+      renderPage();
+      await user.click(await screen.findByRole('button', { name: /Bayar Sekarang/ }));
+      await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith(checkout().checkout.redirect_url));
+      expect(posts).toBe(1);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
     it('201: mengirim body kosong tanpa nominal, menandai booking, lalu mengalihkan ke host Snap tepercaya', async () => {
