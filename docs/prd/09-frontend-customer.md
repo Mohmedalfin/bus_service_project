@@ -41,7 +41,7 @@ Membangun antarmuka **pelanggan** yang menjalankan alur: masuk/daftar → cari p
 | FE-02 | Harga dan total ditampilkan dari respons server (`unit_price`, `total_amount`); frontend tidak menghitung atau mengirim nominal. |
 | FE-03 | Pembuatan booking mengirim `Idempotency-Key` UUID unik per niat pesan; retry (timeout/202) memakai **kunci yang sama**, pesanan baru memakai kunci baru. |
 | FE-04 | Hold ditampilkan dengan hitung mundur dari `expires_at` server; saat habis, UI memuat ulang status dan tidak mengasumsikan kursi masih milik pengguna. |
-| FE-05 | Pembayaran: PUB-32 → arahkan ke `checkout.redirect_url` (Snap Sandbox). Setelah kembali, UI memuat PUB-30/PUB-33 dan **polling** sampai status final; redirect kembali tidak dianggap bukti bayar. |
+| FE-05 | Pembayaran: atas permintaan pengguna 2026-12-26, PUB-32 → Snap Sandbox popup memakai `checkout.snap_token` dan public client key agar pelanggan tetap di aplikasi. Redirect tepercaya tetap fallback bila popup belum dikonfigurasi. Callback popup/kembali hanya memicu pemuatan status server; PUB-30/PUB-33 dipantau dan callback bukan bukti bayar. |
 | FE-06 | Status perantara dipetakan ke pesan jelas: booking `CREATING`/`CLOSING`, payment `INITIATING`/`UNKNOWN`, `issuance_status` belum `ISSUED`. Tidak menampilkan "berhasil" pada kondisi ambigu. |
 | FE-07 | Pembatalan (PUB-31) menampilkan `202 CLOSING` sebagai "sedang diproses"; kursi dianggap dilepas hanya setelah `CANCELLED`. |
 | FE-08 | E-ticket hanya tampil bila `status` tiket `ISSUED`/`USED`; `USED` ditandai dan QR disembunyikan. |
@@ -54,7 +54,7 @@ Membangun antarmuka **pelanggan** yang menjalankan alur: masuk/daftar → cari p
 
 - Token akses JWT RS256 berlaku 15 menit, tanpa refresh token. Karena pembayaran mengarahkan keluar SPA dan kembali, token disimpan di `sessionStorage` (usulan, lihat D-F03); tidak di `localStorage`, tidak di URL, tidak di log.
 - Saat 401, hapus token dan arahkan ke login dengan pengembalian ke halaman sebelumnya.
-- Tidak ada secret di bundle: hanya `VITE_API_BASE_URL`. Midtrans client key tidak diperlukan (checkout memakai `redirect_url` dari server).
+- Tidak ada secret di bundle. `VITE_API_BASE_URL`, `VITE_CHECKOUT_HOSTS` dan `VITE_MIDTRANS_CLIENT_KEY` adalah konfigurasi publik. Server key/signature secret tidak boleh disalin ke frontend. Snap token hanya dalam memori selama checkout, tidak di URL aplikasi/storage/log.
 - Render hanya teks (tanpa `dangerouslySetInnerHTML`); validasi input di klien bersifat bantu, kebenaran tetap di server.
 - QR, token, dan `redirect_url` tidak dicatat di console atau analytics.
 - CORS: Gateway hanya mengizinkan origin persis dari `ALLOWED_ORIGINS` (tanpa wildcard). Pengembangan memakai proxy dev server ke `:3000` atau mengisi `ALLOWED_ORIGINS=http://localhost:5173`.

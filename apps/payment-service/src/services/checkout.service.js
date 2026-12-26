@@ -36,6 +36,14 @@ function createCheckoutService({
       });
       return {
         redirect_url: redirectUrl,
+        snap_token: attempt.checkout_token_ciphertext ? decryptCheckoutField({
+          envelope: attempt.checkout_token_ciphertext,
+          paymentId: attempt.id,
+          bookingId: attempt.booking_id,
+          providerOrderId: attempt.provider_order_id,
+          fieldName: 'checkout_token',
+          keyRing: checkoutKeyRing
+        }) : null,
         expires_at: formatUtcTimestamp(attempt.provider_expires_at || attempt.booking_expires_at)
       };
     } catch (_err) {
@@ -210,6 +218,9 @@ function createCheckoutService({
     if (eligibility.customer_id !== actor.id || eligibility.booking_id !== bookingId) {
       throw new AppError({ code: 'NOT_FOUND', message: 'Pemesanan tidak ditemukan.', statusCode: 404, retryable: false });
     }
+
+    // Configuration failures are known before dispatch; do not persist an ambiguous attempt.
+    midtransClient.assertCheckoutConfigured?.();
 
     const bookingExpiresAt = eligibility.expires_at ? parseIsoTimestampToMysqlUtc(eligibility.expires_at, 'expires_at') : null;
 

@@ -51,6 +51,18 @@ Status: APPROVED (instruksi pengguna 2026-12-26 "Setujui UI dan DEC-029"). Dasar
 
 Revisi DEC-029 (2026-12-26, instruksi pengguna "Benar, kerjakan"): lengkungan dan navbar dikembalikan ke gaya mockup awal (tombol kapsul, isian 18 px, kartu 28 px, navbar 26 px dengan menu aktif 18 px selebar isinya). Radius kecil 6/10/16 px pada rancangan pertama dibatalkan. Tata letak, warna, tipografi, alur, dan logika tidak berubah.
 
+### DEC-CHECKOUT-PREFLIGHT-20261226
+
+Status: VERIFIED_LOCAL. Validasi konfigurasi checkout dipindahkan sebelum pembuatan attempt/dispatch, setelah ownership Booking diverifikasi. Kegagalan konfigurasi yang diketahui lokal harus mengembalikan galat eksplisit, bukan menciptakan UNKNOWN. MIDTRANS_ENABLED_PAYMENTS tetap kosong sesuai DEC-009/011/020; tidak mengasumsikan persetujuan aktivasi atau mereset transaksi ambigu. Tidak ada perubahan aturan bisnis maupun kontrak galat publik.
+
+### DEC-BCA-SANDBOX-DEMO-20261226
+
+Status: APPROVED (jawaban pengguna: "Aktifkan BCA VA Sandbox untuk pengujian"). Aktifkan bca_va hanya pada konfigurasi development lokal; pengguna telah diberi tahu konsekuensi pembatalan VA pending dapat menunggu expiry/rekonsiliasi manual sementara kursi tetap ditahan. Ini menggantikan blokir konfigurasi lokal sebelumnya untuk keperluan demo, tanpa mengubah proteksi pelepasan kursi atau menganggap gate DEC-020 lulus. Bukti checkout nyata 201 dan halaman Sandbox 200, booking uji dibatalkan sampai CANCELLED; tidak melakukan pembayaran. Transaksi lama UNKNOWN tidak direset atau diulang.
+
+### DEC-SNAP-POPUP-STATUS-20261226
+
+Status: VERIFIED_LOCAL; scope berdasarkan instruksi pengguna agar checkout tetap di aplikasi dan status setelah bayar/refresh benar. Snap JS Sandbox popup memakai public client key dan checkout.snap_token khusus owner eligible (kontrak PRD-05 diperbarui). Callback tidak menjadi bukti bayar. Worker status read-only ke provider, batch/cursor/interval terbatas, memakai pipeline verifikasi fakta/delivery existing agar development tidak bergantung pada webhook publik. Tidak mengubah deadline, release safety atau aturan finalisasi; tidak menyatakan gate DEC-020 lulus. Bukti: pembayaran pengguna settlement menjadi CONFIRMED/ISSUED, 43 frontend + 11 Payment test, lint dan build lulus. Visual popup asli masih menunggu uji pengguna.
+
 ### DEC-030 - rancangan frontend admin
 
 Status: scope perancangan APPROVED (instruksi pengguna 2026-12-26 "kamu bisa rancang dulu untuk dari sisi admin"); isi desain, D-A01 sampai D-A04, dan pelaksanaan fase A00 APPROVED (instruksi pengguna 2026-12-26 "Setujui, mulai A00").
