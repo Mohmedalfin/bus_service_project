@@ -76,6 +76,7 @@ describe('masuk (O1)', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(5100); });
     expect(await loginHeading()).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toHaveValue('');
+    expect(screen.queryByText(/Sesi Anda berakhir/)).not.toBeInTheDocument();
     expect(sessionStorage.length).toBe(0);
   });
 

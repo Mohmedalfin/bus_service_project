@@ -122,7 +122,7 @@ describe('perlindungan rute', () => {
     await screen.findByRole('heading', { level: 1, name: 'Armada' });
     await act(async () => { await vi.advanceTimersByTimeAsync(5100); });
     expect(await loginHeading()).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Sesi Anda berakhir');
+    expect(screen.queryByText(/Sesi Anda berakhir/)).not.toBeInTheDocument();
     expect(sessionStorage.length).toBe(0);
   });
 

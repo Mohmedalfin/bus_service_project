@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiRequest, setUnauthorizedHandler } from '../api/client.js';
 
-const EXPIRED = 'Sesi Anda berakhir. Silakan masuk kembali.';
 const UNREACHABLE = 'Server belum dapat dihubungi. Muat ulang halaman untuk memulihkan sesi Anda.';
 const ANONYMOUS = { status: 'anonymous', user: null, token: null, expiresAt: null, notice: null, expired: false };
 
@@ -22,7 +21,7 @@ export function useTokenSession({ store, role, roleError }) {
   // `expired` membedakan sesi yang habis dari keluar biasa: aplikasi langsung membuka halaman masuk.
   const expire = useCallback(() => {
     drop();
-    setState({ ...ANONYMOUS, notice: EXPIRED, expired: true });
+    setState({ ...ANONYMOUS, expired: true });
   }, [drop]);
 
   const arm = useCallback((expiresAt) => {

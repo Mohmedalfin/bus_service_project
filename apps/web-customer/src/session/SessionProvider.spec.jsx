@@ -51,7 +51,7 @@ describe('SessionProvider', () => {
     mockFetch(() => fail(401, 'INVALID_TOKEN'));
     renderProbe();
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('anonymous'));
-    expect(screen.getByTestId('notice')).toHaveTextContent('Sesi Anda berakhir');
+    expect(screen.getByTestId('notice')).toHaveTextContent('-');
     expect(sessionStorage.length).toBe(0);
   });
 
@@ -93,7 +93,7 @@ describe('SessionProvider', () => {
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('authenticated'));
     await act(async () => { await vi.advanceTimersByTimeAsync(5100); });
     expect(screen.getByTestId('status')).toHaveTextContent('anonymous');
-    expect(screen.getByTestId('notice')).toHaveTextContent('Sesi Anda berakhir');
+    expect(screen.getByTestId('notice')).toHaveTextContent('-');
   });
 });
 

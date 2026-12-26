@@ -175,6 +175,7 @@ Status: APPROVED (pengguna 2026-12-26: "Setuju"). Dasarnya permintaan pengguna 2
 3. Saat sesi habis, kedua aplikasi langsung membuka halaman Masuk, termasuk dari layar pelanggan yang boleh dibuka tamu dan setelah perangkat bangun dari tidur. Draf pesanan dihapus seperti saat keluar, karena memuat nama penumpang.
 4. Email dan kata sandi di Masuk dan Daftar terkunci sampai disentuh. `autocomplete="off"` diuji dan tidak mencegah Chromium mengisinya. Pengelola kata sandi tidak dimatikan.
 5. Peringatan dua menit sebelum sesi admin habis (AD-22) semula dipertahankan, lalu dihapus atas permintaan pengguna 2026-12-26 ("hapus saja"). Isian formulir yang belum disimpan hilang saat sesi habis.
+6. Tulisan "Sesi Anda berakhir" di halaman Masuk dihapus dari ketiga aplikasi atas permintaan pengguna 2026-12-26, karena menetap sampai halaman dimuat ulang. Tulisan "Server belum dapat dihubungi" tetap ada.
 
 ### DEC-041 - Pesanan dan Transaksi langsung terlihat dan selalu terbaru
 
